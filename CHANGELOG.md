@@ -8,7 +8,7 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 
 ### Added
 
-- `engine/snug/monitor`: the external display and the device pose (`Pose`, `poseTransform`, `FloorShadow`), moved out of `snug-demo` now that a second Snug video uses them.
+- `engine/snug/monitor` (the external display and the device pose: `Pose`, `poseTransform`, `FloorShadow`) and `engine/snug/touch` (the finger, its contact mark and the tap ripple, now with a colour option), moved out of `snug-demo` now that a second Snug video uses them.
 
 ## [1.2.0] - 2026-11-16
 
