@@ -29,19 +29,27 @@ export const AppIcon: React.FC<{ brand: Brand; x: number; y: number; size: numbe
   </div>
 );
 
-/** 两枚图标中间的乘号：两道细杠从中心长出来，k 是 0–1 的进度 */
-export const Cross: React.FC<{ x: number; y: number; size: number; k: number; op?: number }> = ({ x, y, size, k, op = 1 }) => (
+/** 两枚图标中间的乘号：两道细杠从中心长出来，k 是 0–1 的进度。plus 时画成加号；weight 是杠的粗细占边长的几成 */
+export const Cross: React.FC<{ x: number; y: number; size: number; k: number; op?: number; plus?: boolean; weight?: number }> = ({
+  x,
+  y,
+  size,
+  k,
+  op = 1,
+  plus = false,
+  weight = 0.11,
+}) => (
   <div style={{ position: "absolute", left: x, top: y, width: 0, height: 0, opacity: op }}>
-    {[45, -45].map((a) => (
+    {(plus ? [0, 90] : [45, -45]).map((a) => (
       <div
         key={a}
         style={{
           position: "absolute",
           left: -size / 2,
-          top: -size * 0.055,
+          top: (-size * weight) / 2,
           width: size,
-          height: size * 0.11,
-          borderRadius: size * 0.055,
+          height: size * weight,
+          borderRadius: (size * weight) / 2,
           background: C.ink,
           transform: `rotate(${a * k}deg) scaleX(${k})`,
         }}

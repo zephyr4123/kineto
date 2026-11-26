@@ -10,9 +10,9 @@ import { type BackKey, Backdrop } from "./backdrop";
 // 前一场演到某一帧停在这里，后一场从同一帧、同一个姿态、同一格画面接着演，看不出换了场景。
 
 /** 主角位：一台手机居中 */
-export const HERO: Pose = { x: 540, y: 1070, w: 580 };
+export const HERO: Pose = { x: 540, y: 1105, w: 560 };
 /** 主角位上慢慢推近之后停的地方 */
-export const HERO_NEAR: Pose = { x: 540, y: 1078, w: 606 };
+export const HERO_NEAR: Pose = { x: 540, y: 1118, w: 584 };
 /** 亮相那一下底色从手机身后晕开 */
 export const STAGE = { x: HERO.x, y: HERO.y } as const;
 /** 双机位：Mac 在左，Windows 在右 */
