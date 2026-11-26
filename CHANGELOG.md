@@ -6,6 +6,10 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 
 ## [Unreleased]
 
+### Added
+
+- `engine/snug/monitor`: the external display and the device pose (`Pose`, `poseTransform`, `FloorShadow`), moved out of `snug-demo` now that a second Snug video uses them.
+
 ## [1.2.0] - 2026-11-16
 
 ### Added
