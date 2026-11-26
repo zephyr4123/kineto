@@ -1,0 +1,25 @@
+{
+  "id": "snug-sunlogin",
+  "title": "Snug × 向日葵 联合发布",
+  "description": "",
+  "status": "draft",
+  "tags": [],
+  "createdAt": "2026-11-26T14:14:46.447Z",
+  "updatedAt": "2026-11-26T14:25:15.294Z",
+  "assets": {
+    "clipOrig": "sha256:c5e8e29d7bd15a6556f8a08689714d1660fb8fbcfcf44cda2bf047225691e6cc",
+    "clipMac": "sha256:eb1a53e4ad9e1b1f8179913874e784d3e6ddfeb54145e7e24e17aa2b95a7297c",
+    "clipWin": "sha256:9f0d073c5c376a53bc33c8eb660257af6c974a381453be824c227835f056bee5",
+    "clipApps": "sha256:e6e655a2983d4ab8eaec3345a09af5066a53e94ad431399bde1e85a5754c8b46",
+    "clipMacAll": "sha256:72d7bb48cdb0f6d8f65375d1999c03b65b64d2f44d94e9578333d79d901213c6",
+    "clipEnd": "sha256:c0159f9354cabe73210c77001ece2889a14e8da520075a7bda1a656dd6fde418",
+    "clipWinDesk": "sha256:4dfea3b10f3e20696ac0e395386fc5a5b89f7e2a986cf305f2b9ee1aed7e313d",
+    "macDesk": "sha256:dbf0409a1b4d78ab342fb861f15d1dc9d1ca7a1992aae85ce4b5281e0cb4bdf0",
+    "music": "sha256:1343a20399c4a4836e6a29ba8f78018f97628014d02eff45c1df701ba8e24812",
+    "sunloginIcon": "sha256:2234d8564941be1e0e690abc466b2a315eabf3e3a3e67ccd0288d363c93c51f3",
+    "fontSerif": "sha256:050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "fontDisplay": "sha256:413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682",
+    "fontMono": "sha256:48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "snugIcon": "sha256:fcb5a60b0f4b68270c6025d522aec3484c27333257840082a4bfa676826512aa"
+  }
+}
