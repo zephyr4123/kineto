@@ -16,4 +16,4 @@
 - [Snug 三屏实录演示](snug-demo-direction.md) — 实录不演绎、先打码；居中字标点题、标明三块屏，不分章；手指可视化、鼠标指针抹干净；字讲究不套模板；配乐不剪歌；收尾点 Star
 - [交付放 out/<id>/](deliverables-in-out.md) — 成片、封面、投稿页都复制到 out/<id>/ 再汇报，不只报 .kineto/cache 路径
 - [Snug × 向日葵联合发布](snug-sunlogin-direction.md) — 基于向日葵原片重做；实录高清化复用、亮色加橙、出向日葵 App 图标；「官方适配」口径待主人确认
-- [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账；设备走位衔接、动作卡底鼓、对位要实测
+- [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账；设备走位衔接、动作卡底鼓、对位要实测；前后对比要挑明谁是原样、加了什么才变
