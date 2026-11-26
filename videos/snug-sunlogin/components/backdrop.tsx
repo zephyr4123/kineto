@@ -10,7 +10,11 @@ const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.16  0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`,
 )}")`;
 
-const Layer: React.FC<{ pal: Palette; frame: number }> = ({ pal, frame }) => {
+/** 画幅：默认是成片的竖幅，横版封面传自己的宽高 */
+type Size = { w: number; h: number };
+const PORTRAIT: Size = { w: W, h: H };
+
+const Layer: React.FC<{ pal: Palette; frame: number; size: Size }> = ({ pal, frame, size: { w, h } }) => {
   const t = frame / 60;
   const drift = (a: number, b: number) => Math.sin(t * a + b) * 26;
   return (
@@ -20,8 +24,8 @@ const Layer: React.FC<{ pal: Palette; frame: number }> = ({ pal, frame }) => {
         <div
           style={{
             position: "absolute",
-            left: W / 2 - 1500,
-            top: H * 0.5 - 1500,
+            left: w / 2 - 1500,
+            top: h * 0.5 - 1500,
             width: 3000,
             height: 3000,
             background: `repeating-conic-gradient(from 0deg, ${pal.shape} 0deg 3.2deg, transparent 3.2deg 10deg)`,
@@ -35,8 +39,8 @@ const Layer: React.FC<{ pal: Palette; frame: number }> = ({ pal, frame }) => {
       <div
         style={{
           position: "absolute",
-          left: W / 2 - 780,
-          top: H * 0.5 - 780,
+          left: w / 2 - 780,
+          top: h * 0.5 - 780,
           width: 1560,
           height: 1560,
           borderRadius: "50%",
@@ -59,8 +63,8 @@ const Layer: React.FC<{ pal: Palette; frame: number }> = ({ pal, frame }) => {
       <div
         style={{
           position: "absolute",
-          left: 700 + drift(0.19, 2),
-          top: 1090 + drift(0.23, 3),
+          left: w - 380 + drift(0.19, 2),
+          top: h - 830 + drift(0.23, 3),
           width: 450,
           height: 880,
           borderRadius: 100,
@@ -78,10 +82,10 @@ export type BackKey = readonly [frame: number, pal: Palette, mode?: "fade" | "bl
 const FADE = 26;
 const BLOOM = 34;
 
-export const Backdrop: React.FC<{ g: number; keys: readonly BackKey[] }> = ({ g, keys }) => {
+export const Backdrop: React.FC<{ g: number; keys: readonly BackKey[]; size?: Size }> = ({ g, keys, size = PORTRAIT }) => {
   let i = 0;
   while (i + 1 < keys.length && g >= keys[i + 1][0]) i++;
-  const [f, pal, mode = "fade", origin = { x: W / 2, y: H / 2 }] = keys[i];
+  const [f, pal, mode = "fade", origin = { x: size.w / 2, y: size.h / 2 }] = keys[i];
   const prev = i > 0 ? keys[i - 1][1] : null;
   const dur = mode === "bloom" ? BLOOM : FADE;
   const k = prev ? interpolate(g, [f, f + dur], [0, 1], { ...clamp, easing: mode === "bloom" ? outExpo : undefined }) : 1;
@@ -90,9 +94,9 @@ export const Backdrop: React.FC<{ g: number; keys: readonly BackKey[] }> = ({ g,
   const mask = mode === "bloom" && k < 1 ? `radial-gradient(circle at ${origin.x}px ${origin.y}px, #000 ${Math.max(0, reach - 260)}px, transparent ${reach}px)` : undefined;
   return (
     <AbsoluteFill>
-      {prev && k < 1 ? <Layer pal={prev} frame={g} /> : null}
+      {prev && k < 1 ? <Layer pal={prev} frame={g} size={size} /> : null}
       <AbsoluteFill style={mask ? { maskImage: mask } : { opacity: k }}>
-        <Layer pal={pal} frame={g} />
+        <Layer pal={pal} frame={g} size={size} />
       </AbsoluteFill>
       {/* 暗角 */}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 88% 72% at 50% 46%, rgba(60,40,20,0) 60%, rgba(60,40,20,0.07) 100%)" }} />
