@@ -74,8 +74,8 @@ export const Connect: React.FC = () => {
   const to = onPhone(DESK_PHONE, SW / 2, SH / 2);
   return (
     <AbsoluteFill>
-      <Headline g={g} at={CONNECT_FROM + 6} out={CONNECT_END - 2} lines={["连上向日葵，自动就绪"]} y={184} size={88} />
-      <Note g={g} at={EXTRA_AT + 6} out={CONNECT_END - 2} lines={["电脑上多出一块", "手机比例的屏幕"]} x={84} y={1196} />
+      <Headline g={g} at={CONNECT_FROM + 6} out={CONNECT_END - 2} lines={["连接即就绪"]} y={176} size={104} />
+      <Note g={g} at={EXTRA_AT + 6} out={CONNECT_END - 2} lines={["自动创建手机屏"]} x={84} y={1190} size={54} />
       {/* 电脑上的那块屏：先画，被显示器挡着，从它身后往右滑出来 */}
       {g >= EXTRA_AT ? (
         <Panel x={EXTRA.x - (1 - out) * (EXTRA.w + 60)} y={EXTRA.y} w={EXTRA.w} op={Math.min(1, out * 3)}>

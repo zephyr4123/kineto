@@ -88,10 +88,10 @@ export const Restore: React.FC = () => {
   const mon = { ...MON, ry: flip(g, 0), w: MON.w * land * punch(g, BACK, 0.02, 18) };
   return (
     <AbsoluteFill>
-      <Headline g={g} at={RESTORE_FROM + 6} out={RESTORE_END - 2} lines={["断开远控，自动还原"]} y={184} size={88} />
+      <Headline g={g} at={RESTORE_FROM + 6} out={RESTORE_END - 2} lines={["断开即还原"]} y={176} size={104} />
       {/* 两行各跟着自己说的那件事出来：屏缩回去时一行，窗口飞回来时一行 */}
-      <Note g={g} at={BACK - 44} out={RESTORE_END - 2} lines={["手机屏自动移除"]} x={84} y={1196} />
-      <Note g={g} at={BACK - 2} out={RESTORE_END - 2} lines={["窗口回到电脑桌面"]} x={84} y={1196 + 46 * 1.42} />
+      <Note g={g} at={BACK - 44} out={RESTORE_END - 2} lines={["手机屏移除"]} x={84} y={1190} size={54} />
+      <Note g={g} at={BACK - 2} out={RESTORE_END - 2} lines={["窗口归位"]} x={84} y={1190 + 54 * 1.42} size={54} />
       {gone < 1 ? (
         <Panel x={EXTRA.x - gone * (EXTRA.w + 60)} y={EXTRA.y} w={EXTRA.w} ry={flip(g, 3)} op={1 - gone ** 3}>
           {g < TURN + 3 ? <Footage src={assets.clipMac} segs={CHROME} /> : <Footage src={assets.clipWin} segs={TASKS} />}

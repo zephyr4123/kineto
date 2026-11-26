@@ -1,9 +1,7 @@
-import { Fragment } from "react";
-import { AbsoluteFill, interpolate } from "remotion";
-import { backOut, clamp, easeIn, inOutQuint, outExpo, prog, punch } from "../../../engine/motion";
+import { AbsoluteFill } from "remotion";
+import { backOut, easeIn, inOutQuint, outExpo, prog, punch } from "../../../engine/motion";
 import { Monitor } from "../../../engine/snug/monitor";
 import { type Repo, RepoCard } from "../../../engine/snug/repo";
-import { Contact, Finger, Ripple } from "../../../engine/snug/touch";
 import { assets } from "../assets.gen";
 import { AppIcon, Cross, Wordmark } from "../components/brand";
 import { Splash } from "../components/desk";
@@ -11,13 +9,16 @@ import { Footage, retime } from "../components/footage";
 import { mixPose } from "../components/keys";
 import { Phone } from "../components/phone";
 import { DESK_PHONE, HOLD, MON, useG } from "../components/stage";
-import { beat, C, MONO, NOTE, REPO_URL, SANS, SERIF, SNUG_URL, T, TOUCH, W } from "../theme";
+import { Poke } from "../components/touch";
+import { beat, C, MAINTAINER, NOTE, SANS, SERIF, T, W } from "../theme";
 import { HALF_GAP, NAME_TOP, SIZE, Y } from "./Lockup";
 import { RESTORE_END } from "./Restore";
 
 // 落版。显示器和手机往中间收拢、缩成 Snug 的图标（图标画的就是这几块屏），向日葵的图标从右边靠过来，中间一个乘号，
-// 下面升起字标 —— 和开场是同一个画面。随后这一组整体缩小、让到上面，适配版的 GitHub 仓库卡片升上来，一根手指点亮 Star；
-// 最后是两个仓库的地址和许可，跟着歌自己的渐弱收尾。
+// 下面升起字标 —— 和开场是同一个画面。随后这一组整体缩小、让到上面，下面依次升起两张 GitHub 仓库卡片：
+// 先是向日葵版（大的那张，上面写明由向日葵官方独立开发与维护），再是 Snug 原版（小一号）。
+// 两个仓库各归各的：向日葵版是向日葵那边基于 Snug 做的适配，开发和维护都在他们那边，所以它排在前面、先点它的 Star。
+// 一根手指先点亮向日葵版的 Star，再点原版的；最后一行是许可和系统要求，跟着歌自己的渐弱收尾。
 
 export const OUTRO_FROM = RESTORE_END;
 export const OUTRO_LEN = T.end - OUTRO_FROM;
@@ -27,21 +28,33 @@ const POP = OUTRO_FROM + 24;
 const PAIR = beat(49);
 const NAME_AT = beat(50);
 const CARD_AT = beat(51);
+const SECOND_AT = beat(51.75);
 const STAR = beat(53);
+const STAR_2 = beat(54);
 
 /** 卡片上来时，图标和字标那一组缩到多大、往上让多少 */
 const SMALL = 0.8;
-const RISE = 262;
-const CARD = { x: 90, y: 990 };
-/** Star 按钮的中心 */
+const RISE = 350;
+/** 仓库卡片是 900×250；原版那张缩成 MINOR 倍，居中摆在下面 */
+const CARD = { x: 90, y: 940 };
+const MINOR = 0.86;
+const CARD_2 = { x: (W - 900 * MINOR) / 2, y: 1326 };
+/** 两张卡片上 Star 按钮的中心（按钮在卡片里的 100, 175） */
 const STAR_AT = { x: CARD.x + 100, y: CARD.y + 175 };
+const STAR_2_AT = { x: CARD_2.x + 100 * MINOR, y: CARD_2.y + 175 * MINOR };
 
-export const REPO_CARD: Repo = { owner: "skyvense", name: "snug-sunlogin", desc: "让手机远程连上电脑时，拥有一块为手机而生的屏幕", lang: "Swift · MIT", dot: "#f05138" };
-export const LICENSE_LINE = "MIT 开源，macOS 14+ 与 Windows 11";
-const ADDRESSES = [
-  ["向日葵版", REPO_URL],
-  ["Snug 原版", SNUG_URL],
-] as const;
+// 卡片上的简介取各自 GitHub 仓库简介的第一句
+const SUNLOGIN_REPO: Repo = { owner: "skyvense", name: "snug-sunlogin", desc: "Snug 的向日葵（AweSun）移植版", lang: "Swift · MIT", dot: "#f05138" };
+const SNUG_REPO: Repo = { owner: "zephyr4123", name: "snug", desc: "让远程 Mac 在任意设备上获得原生级体验", lang: "Swift · MIT", dot: "#f05138" };
+export const LICENSE_LINE = "MIT 开源　macOS 14+ / Windows 11";
+
+/** 卡片上方的一行：这是哪一版、谁在做。strong 时后半句也用正文色（向日葵版那行要读得清） */
+const Caption: React.FC<{ x: number; y: number; k: number; label: string; text: string; size: number; strong?: boolean }> = ({ x, y, k, label, text, size, strong = false }) => (
+  <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "baseline", gap: size * 0.5, whiteSpace: "nowrap", opacity: k, transform: `translateY(${(1 - k) * 16}px)` }}>
+    <span style={{ fontFamily: SERIF, fontWeight: 900, fontSize: size, letterSpacing: "0.02em", color: C.ink }}>{label}</span>
+    <span style={{ fontFamily: SANS, fontWeight: strong ? 600 : 500, fontSize: size * 0.84, letterSpacing: "0.03em", color: strong ? C.ink : C.ink2 }}>{text}</span>
+  </div>
+);
 
 const DESK = retime(
   [
@@ -61,16 +74,9 @@ export const Outro: React.FC = () => {
   const cross = prog(g, PAIR + 10, 22, backOut);
   // 卡片晚半拍再上来，等字标那一组先让开
   const card = prog(g, CARD_AT + 12, 34, outExpo);
+  const second = prog(g, SECOND_AT + 12, 34, outExpo);
   // 图标和字标那一组让到上面
   const up = prog(g, CARD_AT - 8, 40, inOutQuint);
-  const k = (at: number, dur = 26) => prog(g, at, dur, outExpo);
-  // 手指：从右下伸过来，按下 Star，停一下抬走
-  const fx = interpolate(g, [STAR - 46, STAR - 2], [STAR_AT.x + 620, STAR_AT.x], { ...clamp, easing: inOutQuint });
-  const fy = interpolate(g, [STAR - 46, STAR - 2], [STAR_AT.y + 420, STAR_AT.y], { ...clamp, easing: inOutQuint });
-  const lift = interpolate(g, [STAR - 46, STAR - 2, STAR + 10, STAR + 24], [1, 0, 0, 1], { ...clamp, easing: inOutQuint });
-  const press = interpolate(g, [STAR - 3, STAR, STAR + 8, STAR + 12], [0, 1, 1, 0], clamp);
-  const hand = interpolate(g, [STAR - 46, STAR - 36, STAR + 24, STAR + 40], [0, 1, 1, 0], clamp);
-  const away = interpolate(g, [STAR + 10, STAR + 40], [0, 1], { ...clamp, easing: inOutQuint });
   return (
     <AbsoluteFill>
       {melt < 1 ? (
@@ -91,33 +97,40 @@ export const Outro: React.FC = () => {
           <Wordmark g={g} at={NAME_AT} note={NOTE} />
         </div>
       </AbsoluteFill>
+      <Caption x={CARD.x + 8} y={CARD.y - 76} k={prog(g, CARD_AT + 20, 30, outExpo)} label="向日葵版" text={MAINTAINER} size={46} strong />
       <div style={{ position: "absolute", left: CARD.x, top: CARD.y, opacity: card, transform: `translateY(${(1 - card) * 130}px)` }}>
-        <RepoCard starred={g >= STAR} burst={prog(g, STAR, 22, outExpo)} repo={REPO_CARD} />
+        <RepoCard starred={g >= STAR} burst={prog(g, STAR, 22, outExpo)} repo={SUNLOGIN_REPO} />
       </div>
-      {hand > 0 ? (
-        <div style={{ position: "absolute", left: 0, top: 0, opacity: hand }}>
-          <Ripple x={STAR_AT.x} y={STAR_AT.y} t={g - STAR} size={1.5} color={TOUCH.color} />
-          <Contact x={STAR_AT.x} y={STAR_AT.y} press={press} size={1.3} rgb={TOUCH.rgb} />
-          <div style={{ position: "absolute", left: fx + away * 260, top: fy + away * 300, transform: "scale(1.25)", transformOrigin: "0 0" }}>
-            <Finger lift={lift} press={press} />
-          </div>
-        </div>
-      ) : null}
-      {/* 两个仓库的地址并排写清楚：这一版在哪、原版在哪；最后一行是许可和系统要求 */}
-      <div style={{ position: "absolute", left: 0, width: W, top: CARD.y + 306, display: "flex", flexDirection: "column", alignItems: "center", whiteSpace: "nowrap" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "auto auto", columnGap: 26, rowGap: 14, alignItems: "baseline" }}>
-          {ADDRESSES.map(([label, url], i) => {
-            const o = k(STAR + 28 + i * 10);
-            return (
-              <Fragment key={label}>
-                <div style={{ textAlign: "right", fontFamily: SERIF, fontWeight: 800, fontSize: 34, letterSpacing: "0.02em", color: C.ink, opacity: o, transform: `translateY(${(1 - o) * 14}px)` }}>{label}</div>
-                <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 32, color: C.ink, opacity: o, transform: `translateY(${(1 - o) * 14}px)` }}>{url}</div>
-              </Fragment>
-            );
-          })}
-        </div>
-        <div style={{ marginTop: 34, fontFamily: SANS, fontWeight: 500, fontSize: 36, letterSpacing: "0.03em", color: C.ink2, opacity: k(STAR + 52) }}>{LICENSE_LINE}</div>
+      <Caption x={CARD_2.x + 8} y={CARD_2.y - 66} k={prog(g, SECOND_AT + 20, 30, outExpo)} label="原版" text="Snug 开源项目" size={40} />
+      <div style={{ position: "absolute", left: CARD_2.x, top: CARD_2.y, opacity: second, transform: `translateY(${(1 - second) * 130}px) scale(${MINOR})`, transformOrigin: "0 0" }}>
+        <RepoCard starred={g >= STAR_2} burst={prog(g, STAR_2, 22, outExpo)} repo={SNUG_REPO} />
       </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width: W,
+          top: CARD_2.y + 250 * MINOR + 62,
+          textAlign: "center",
+          fontFamily: SANS,
+          fontWeight: 500,
+          fontSize: 36,
+          letterSpacing: "0.03em",
+          color: C.ink2,
+          whiteSpace: "nowrap",
+          opacity: prog(g, STAR + 20, 26, outExpo),
+        }}
+      >
+        {LICENSE_LINE}
+      </div>
+      <Poke
+        g={g}
+        stops={[
+          { at: STAR, ...STAR_AT },
+          { at: STAR_2, ...STAR_2_AT },
+        ]}
+        lead={46}
+      />
     </AbsoluteFill>
   );
 };

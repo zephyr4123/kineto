@@ -4,7 +4,7 @@ import { Backdrop } from "../components/backdrop";
 import { AppIcon, Cross, Wordmark } from "../components/brand";
 import { Footage, type Seg } from "../components/footage";
 import { Phone } from "../components/phone";
-import { C, PAL, SANS, SERIF, W } from "../theme";
+import { C, NOTE, PAL, SANS, SERIF, W } from "../theme";
 import { LICENSE_LINE } from "./Outro";
 
 // 竖版封面 1080×1920（小红书、视频号的信息流按 3:4 裁中间，要紧的字和手机都放在 240–1680 之间，裁掉的只有最底下那一行）。
@@ -28,7 +28,7 @@ export const Cover: React.FC = () => (
     </div>
     <div style={{ position: "absolute", left: 0, width: W, top: 640, textAlign: "center", whiteSpace: "nowrap" }}>
       <div style={{ fontFamily: SERIF, fontWeight: 900, fontSize: 124, lineHeight: 1.16, letterSpacing: "0.02em", color: C.ink }}>手机专属屏幕</div>
-      <div style={{ marginTop: 14, fontFamily: SANS, fontWeight: 500, fontSize: 46, letterSpacing: "0.02em", color: C.ink2 }}>向日葵远控电脑，窗口铺满手机</div>
+      <div style={{ marginTop: 14, fontFamily: SANS, fontWeight: 500, fontSize: 46, letterSpacing: "0.05em", color: C.ink2 }}>{NOTE}</div>
     </div>
     <Phone pose={{ x: 222, y: 1392, w: 306, ry: 30 }} dim={0.12}>
       <Footage src={assets.clipWin} segs={freeze(60)} />

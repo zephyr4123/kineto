@@ -103,7 +103,7 @@ export const Apps: React.FC = () => {
     .sort((a, b) => Math.abs(b.i - p) - Math.abs(a.i - p));
   return (
     <AbsoluteFill>
-      <Headline g={g} at={APPS_FROM + 2} out={APPS_END - 2} lines={["任意 App 都能用"]} y={176} size={96} sub="窗口自动铺满，字号跟着放大" />
+      <Headline g={g} at={APPS_FROM + 2} out={APPS_END - 2} lines={["任意 App"]} y={168} size={108} sub="字号放大　无需缩放" />
       {items.map(({ i, pose, dim, node, hand }) => (
         <Phone key={i} pose={pose} dim={dim} hand={hand}>
           {node}

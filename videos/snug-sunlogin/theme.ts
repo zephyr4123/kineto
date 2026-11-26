@@ -99,8 +99,8 @@ export const PAL = {
 } satisfies Record<string, Palette>;
 
 export const NAME = "Snug · 向日葵版";
-// 字标下面那一句。适配版的 README 写明它是向日葵技术人员以个人身份维护、「非向日葵官方产品」，
-// 所以片子里只说事实「适配了向日葵远程控制」，不写「官方」二字
-export const NOTE = "现已适配向日葵远程控制";
-export const REPO_URL = "github.com/skyvense/snug-sunlogin";
-export const SNUG_URL = "github.com/zephyr4123/snug";
+// 字标下面那一句。口径是主人定的（2026-11-26），和 Snug 的 README 一致：「向日葵官方适配……由向日葵官方独立开发与维护」。
+// 适配版自己的 README 和仓库简介写的是「个人作品，非向日葵官方产品」，两边说法不一，这里照主人的口径写
+export const NOTE = "向日葵官方适配";
+/** 落版上向日葵版那张仓库卡片的来历：谁做的、谁在维护 */
+export const MAINTAINER = "向日葵官方独立开发与维护";

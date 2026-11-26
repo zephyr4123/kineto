@@ -271,8 +271,8 @@ export const Fit: React.FC = () => {
   return (
     <AbsoluteFill>
       <Equation g={g} />
-      <Headline g={g} at={T.say - 8} out={T.drop - 6} lines={["整块桌面缩进手机"]} y={296} size={84} sub="要看清，先放大，再拖动" subAt={T.pinch - 6} />
-      <Headline g={g} at={T.drop - 2} out={FIT_END - 2} lines={["手机专属屏幕"]} y={292} size={96} sub="一块与手机同比例的竖屏，窗口自动铺满" subAt={T.drop + 18} />
+      <Headline g={g} at={T.say - 8} out={T.drop - 6} lines={["整屏缩放"]} y={292} size={96} sub="字迹难辨" subAt={T.pinch - 6} />
+      <Headline g={g} at={T.drop - 2} out={FIT_END - 2} lines={["手机专属屏幕"]} y={292} size={96} sub="同比例竖屏　窗口铺满" subAt={T.drop + 18} />
       <Halo g={g} at={T.drop} delay={0} />
       <Halo g={g} at={T.drop} delay={9} />
       <Phone

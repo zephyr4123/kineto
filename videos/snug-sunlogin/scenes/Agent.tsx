@@ -64,7 +64,7 @@ export const Agent: React.FC = () => {
   const term = poseAt(g, TERM_POSE);
   return (
     <AbsoluteFill>
-      <Headline g={g} at={AGENT_FROM + 2} out={AGENT_END - 2} lines={["AI Agent 在手机上接着用"]} y={176} size={76} sub="终端铺满竖屏，手机键盘直接输入" />
+      <Headline g={g} at={AGENT_FROM + 2} out={AGENT_END - 2} lines={["随身 AI Agent"]} y={170} size={100} sub="竖屏终端　手机键盘输入" />
       {g < AGENT_FROM + 26 ? (
         <Phone pose={side} dim={shelf(-1).dim}>
           <Footage src={assets.clipMac} segs={BROWSER} />

@@ -104,3 +104,35 @@ export const Pinch: React.FC<{ g: number; from: number; to: number; c: P; r0: nu
     </>
   );
 };
+
+/** 画面上（不在手机里）要点的一处：at 帧按下，坐标是成片的像素 */
+export type Stop = { at: number; x: number; y: number };
+
+/**
+ * 画在整幅画面上的一根手指，依次点 stops 里的几处：点系统标志、点仓库卡片上的 Star 这些不在手机屏幕里的东西。
+ * 第一处之前 lead 帧从右下伸进来，两处之间悬着挪过去，点完最后一处往右下收走。相邻两处至少隔 16 帧。
+ */
+export const Poke: React.FC<{ g: number; stops: readonly Stop[]; lead?: number; scale?: number }> = ({ g, stops, lead = 44, scale = 1.25 }) => {
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (g < first.at - lead || g > last.at + 40) return null;
+  const frames = [first.at - lead, ...stops.flatMap((s) => [s.at - 2, s.at + 10]), last.at + 40];
+  const xs = [first.x + 560, ...stops.flatMap((s) => [s.x, s.x]), last.x + 260];
+  const ys = [first.y + 400, ...stops.flatMap((s) => [s.y, s.y]), last.y + 300];
+  const x = interpolate(g, frames, xs, { ...clamp, easing: inOutQuint });
+  const y = interpolate(g, frames, ys, { ...clamp, easing: inOutQuint });
+  const lift = Math.min(...stops.map((s) => interpolate(g, [s.at - 26, s.at - 2, s.at + 10, s.at + 26], [1, 0, 0, 1], { ...clamp, easing: inOutQuint })));
+  const press = Math.max(...stops.map((s) => interpolate(g, [s.at - 3, s.at, s.at + 8, s.at + 12], [0, 1, 1, 0], clamp)));
+  const on = interpolate(g, [first.at - lead, first.at - lead + 10, last.at + 24, last.at + 40], [0, 1, 1, 0], clamp);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, opacity: on }}>
+      {stops.map((s) => (
+        <Ripple key={s.at} x={s.x} y={s.y} t={g - s.at} size={1.5} color={TOUCH.color} />
+      ))}
+      <Contact x={x} y={y} press={press} size={1.3} rgb={TOUCH.rgb} />
+      <div style={{ position: "absolute", left: x, top: y, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
+        <Finger lift={lift} press={press} />
+      </div>
+    </div>
+  );
+};
