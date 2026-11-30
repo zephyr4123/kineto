@@ -18,4 +18,4 @@
 - [Snug × 向日葵联合发布](snug-sunlogin-direction.md) — 基于向日葵原片重做；实录高清化复用、亮色加橙、出向日葵 App 图标；口径写「向日葵官方适配」、落版先展示向日葵仓库；双系统用 logo 交互
 - [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账；设备走位衔接、动作卡底鼓、对位要实测；前后对比要挑明谁是原样、加了什么才变
 - [宣传片扬长避短](promo-play-to-strengths.md) — 缺点和细微差异不上画面，限制留给 README；不演不等于演反的
-- [Snug × 连连控推广片](snug-asklink-direction.md) — 复用 snug-demo 三屏实录，只补连连控的 5%：Mac 界面截图、手机切屏实录、对方要讲的卖点；官方邀请和送会员不进片
+- [Snug × 连连控推广片](snug-asklink-direction.md) — 主题是「已适配连连控」而不是再介绍 Snug；复用 snug-demo 三屏实录，只补连连控的 5%；榜单写「远控第一」在前加「免费榜 Top 5」；官方邀请和送会员不进片
