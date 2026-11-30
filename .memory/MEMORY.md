@@ -19,3 +19,4 @@
 - [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账；设备走位衔接、动作卡底鼓、对位要实测；前后对比要挑明谁是原样、加了什么才变
 - [宣传片扬长避短](promo-play-to-strengths.md) — 缺点和细微差异不上画面，限制留给 README；不演不等于演反的
 - [Snug × 连连控推广片](snug-asklink-direction.md) — 主题是「已适配连连控」而不是再介绍 Snug；复用 snug-demo 三屏实录，只补连连控的 5%；榜单写「远控第一」在前加「免费榜 Top 5」；官方邀请和送会员不进片
+- [方向没定不开工](align-before-build.md) — 新片子先写方案文档 videos/<id>/brief.md，对着文档调，主人说开干再做
