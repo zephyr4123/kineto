@@ -9,7 +9,7 @@
 - [代码画界面的宣传片](video-ui-fidelity.md) — 要有真实交互、终端排满整行、现代 iPhone、底色跟品牌走
 - [剪配乐顺着歌的段落](video-music-edit.md) — 每段放够再换段，不来回硬切；接点在小节头、前后小节频谱相近
 - [宣传片画面文字](video-caption-copy.md) — 写成功能名一样的短语，不写口语句子（被指出三次）、不写中二对仗；能用图形交互表达的不写字；不看图说话；无信息的副标题砍掉；中文是主角要大；对比度 ≥ 4.5:1
-- [多 feature 用总分结构](video-feature-structure.md) — 每章先一屏章节卡点题再演；四张卡底、版式、转场各不相同，免得像 PPT
+- [多 feature 用总分结构](video-feature-structure.md) — 每章先一屏章节卡点题再演；四张卡底、版式、转场各不相同，免得像 PPT；卖点按角度分模块、每条配视觉交互，不整屏贴字
 - [Snug 宣传片定位](snug-promo-positioning.md) — UU远程 的 iPhone 插件，通篇只讲 iPhone 原生手感；四章：原生手势 / 流转自如 / 万窗皆宜 / 开箱即用；手势先演原版再演 Snug；不拉踩，不放生活场景、UU 功能介绍、AI 卖点
 - [投稿文案标题三要素](publish-copy-titles.md) — 标题和正文第一句要有项目名、开源、一句话主旨
 - [UU远程 界面事实](uu-remote-ui-facts.md) — 竖屏黑边、横屏右侧工具栏、键盘弹出整体上推、电脑键盘排布，及各自出处
