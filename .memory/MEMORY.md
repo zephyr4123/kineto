@@ -22,3 +22,4 @@
 - [方向没定不开工](align-before-build.md) — 新片子先写方案文档 videos/<id>/brief.md，对着文档调，主人说开干再做
 - [例子不是范围](examples-are-not-scope.md) — 主人随口举的例子是抛砖引玉；自己把全集查清、分类后再给方案
 - [配色与背景](video-backgrounds.md) — 亮色为主、暗色只做过渡；背景随场景换但色调统一、动效要丰富；定配色前先画对比图给主人选
+- [配乐来自网易云](music-from-netease.md) — 主人指定本机网易云目录里的文件，.ncm 先还原成 mp3；他已购买，不强调版权
