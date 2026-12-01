@@ -1,6 +1,6 @@
 import { Img, interpolate, staticFile } from "remotion";
-import { clamp, outExpo, prog } from "../../../engine/motion";
-import { assets } from "../assets.gen";
+import { clamp, outExpo, prog } from "../../motion";
+import { useDesk } from "./rig";
 
 // 贴在画面里的标记：屏幕上的「聚光」（窗口以外压暗一点、四角取景框）和窗口在设备之间飞的轨迹。
 
@@ -49,14 +49,16 @@ export const Spotlight: React.FC<{ frame: number; at: number; out: number; l: nu
 };
 
 type Pt = { x: number; y: number };
-const ICON = { ghostty: assets.iconGhostty, safari: assets.iconSafari, chatgpt: assets.iconChatgpt, claude: assets.iconClaude } as const;
-export type IconName = keyof typeof ICON;
 
 /**
  * 窗口在两台设备之间飞：App 图标沿一道弧线走，身后拖几道渐隐的残影，走过的地方留一串细点，落地时一圈细环。
- * 和录像里真实的飞行同一时刻起落，只是把「从哪到哪」画出来。世界坐标。
+ * 和录像里真实的飞行同一时刻起落，只是把「从哪到哪」画出来。世界坐标。icon 是 rig.icons 里的名字。
  */
-export const Flight: React.FC<{ frame: number; at: number; dur: number; from: Pt; to: Pt; icon: IconName; bend?: number }> = ({ frame, at, dur, from, to, icon, bend = 0.28 }) => {
+export const Flight: React.FC<{ frame: number; at: number; dur: number; from: Pt; to: Pt; icon: string; bend?: number }> = ({ frame, at, dur, from, to, icon, bend = 0.28 }) => {
+  const { icons } = useDesk();
+  const src = icons[icon];
+  // 名字写错时 staticFile(undefined) 只会渲出一张裂图，在这里直接报出来
+  if (!src) throw new Error(`Flight：rig.icons 里没有「${icon}」，现有 ${Object.keys(icons).join("、")}`);
   const t = frame - at;
   if (t < -2 || t > dur + 30) return null;
   const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2);
@@ -97,11 +99,11 @@ export const Flight: React.FC<{ frame: number; at: number; dur: number; from: Pt
       ) : null}
       {t <= dur + 8
         ? ghosts.map((gh, i) => (
-            <Img key={i} src={staticFile(ICON[icon])} style={{ position: "absolute", left: gh.p.x - icon64 / 2, top: gh.p.y - icon64 / 2, width: icon64, height: icon64, opacity: gh.o * icoScale }} />
+            <Img key={i} src={staticFile(src)} style={{ position: "absolute", left: gh.p.x - icon64 / 2, top: gh.p.y - icon64 / 2, width: icon64, height: icon64, opacity: gh.o * icoScale }} />
           ))
         : null}
       <Img
-        src={staticFile(ICON[icon])}
+        src={staticFile(src)}
         style={{
           position: "absolute",
           left: p.x - icon64 / 2,

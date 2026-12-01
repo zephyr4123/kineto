@@ -1,7 +1,7 @@
 import { AbsoluteFill, interpolate, random } from "remotion";
 import { clamp } from "../../../engine/motion";
+import type { Cam } from "../../../engine/snug/desk/stage";
 import { H, type Palette, W } from "../theme";
-import type { Cam } from "./stage";
 
 // 影棚式的浅色底：上浅下略深的一整幅「无缝背景纸」+ 设备身后一团柔光 + 两块很淡的品牌形状
 // （Snug 图标里的显示器和手机，圆角矩形）+ 一层细颗粒 + 很淡的暗角。

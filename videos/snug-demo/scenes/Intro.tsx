@@ -1,9 +1,9 @@
 import { interpolate } from "remotion";
 import { clamp, outExpo, prog } from "../../../engine/motion";
-import { screenPoint } from "../components/devices";
-import { DESK, DESK_OUT, TOP_ROW } from "../components/layouts";
+import { screenPoint } from "../../../engine/snug/desk/devices";
+import { DESK, DESK_OUT, TOP_ROW } from "../../../engine/snug/desk/layouts";
+import { glide, type ShotKey } from "../../../engine/snug/desk/stage";
 import { Scene } from "../components/scene";
-import { glide, type ShotKey } from "../components/stage";
 import { Headline, Label, Lockup } from "../components/type";
 import { ROLL } from "../edl";
 import { ACTS, PAL, sec } from "../theme";

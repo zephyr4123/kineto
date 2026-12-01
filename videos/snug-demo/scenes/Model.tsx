@@ -1,6 +1,6 @@
-import { cam, MODEL, tilt, withCam } from "../components/layouts";
+import { cam, MODEL, tilt, withCam } from "../../../engine/snug/desk/layouts";
+import type { ShotKey } from "../../../engine/snug/desk/stage";
 import { Scene } from "../components/scene";
-import type { ShotKey } from "../components/stage";
 import { Headline } from "../components/type";
 import { at } from "../edl";
 import { ACTS, PAL, sec } from "../theme";

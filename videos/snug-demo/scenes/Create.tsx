@@ -1,12 +1,12 @@
 import { outExpo } from "../../../engine/motion";
-import { phonePt, screenPoint } from "../components/devices";
-import { cam, MON_HERO, PHONE_MAX, READ, TOP_ROW, tilt, withCam } from "../components/layouts";
-import { Flight, Spotlight } from "../components/marks";
+import { phonePt, screenPoint } from "../../../engine/snug/desk/devices";
+import { TOUCH_TAPS } from "../../../engine/snug/desk/footage";
+import { cam, MON_HERO, PHONE_MAX, READ, TOP_ROW, tilt, withCam } from "../../../engine/snug/desk/layouts";
+import { Flight, Spotlight } from "../../../engine/snug/desk/marks";
+import type { ShotKey } from "../../../engine/snug/desk/stage";
 import { Scene } from "../components/scene";
-import type { ShotKey } from "../components/stage";
 import { Echo, Headline, Label } from "../components/type";
 import { at, EVENTS, WINDOWS } from "../edl";
-import { TOUCH_TAPS } from "../touch";
 import { ACTS, PAL, sec } from "../theme";
 
 // 在 Ghostty 卡片上点「新建窗口」→ 外接屏上新窗口全屏出生、退出全屏缩小、滑走 → 手机上铺满、字号 +2 →

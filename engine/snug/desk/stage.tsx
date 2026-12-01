@@ -1,7 +1,7 @@
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
-import { clamp } from "../../../engine/motion";
-import { H, W } from "../theme";
-import { Footage, IPhone, MacBook, Monitor, type Pose, type Screen, shownWidth } from "./devices";
+import { clamp } from "../../motion";
+import { Footage, IPhone, MacBook, Monitor, type Pose, shownWidth } from "./devices";
+import { type Screen, type Size, useDesk } from "./rig";
 
 // 舞台：三台设备的版式和镜头按关键帧走。一个镜头 = 三台设备各自的位置 + 镜头看哪、推多近；
 // 关键帧之间逐项插值，所以版式之间是连贯的「变形」，设备自己滑到新位置，不是硬切。
@@ -11,7 +11,11 @@ export type Shot = { mon: Pose; mac: Pose; phone: Pose; cam?: Cam };
 /** [片子里的帧, 镜头, 走到这一帧用的缓动] */
 export type ShotKey = readonly [number, Shot, ((t: number) => number)?];
 
-export const CAM0: Cam = { x: W / 2, y: H / 2, z: 1 };
+/** 版式是按竖屏 1080×1920 写的，没说画面尺寸的地方都按这个算 */
+const PORTRAIT: Size = { w: 1080, h: 1920 };
+/** 不推不摇的镜头：对着画面正中、一比一 */
+export const centerCam = (size: Size): Cam => ({ x: size.w / 2, y: size.h / 2, z: 1 });
+export const CAM0: Cam = centerCam(PORTRAIT);
 /** 版式切换默认的缓动：两头慢、中间快，像摄影机摇过去 */
 export const glide = Easing.bezier(0.65, 0, 0.25, 1);
 
@@ -28,9 +32,9 @@ const lerpPose = (frame: number, f0: number, f1: number, a: Pose, b: Pose, ease:
   };
 };
 
-/** 取第 frame 帧的镜头 */
-export const shotAt = (keys: readonly ShotKey[], frame: number): Required<Shot> => {
-  const full = (s: Shot): Required<Shot> => ({ ...s, cam: s.cam ?? CAM0 });
+/** 取第 frame 帧的镜头；关键帧没写镜头的用 cam0 */
+export const shotAt = (keys: readonly ShotKey[], frame: number, cam0: Cam = CAM0): Required<Shot> => {
+  const full = (s: Shot): Required<Shot> => ({ ...s, cam: s.cam ?? cam0 });
   if (frame <= keys[0][0]) return full(keys[0][1]);
   for (let i = 1; i < keys.length; i++) {
     const [f1, b, ease = glide] = keys[i];
@@ -51,17 +55,20 @@ export const shotAt = (keys: readonly ShotKey[], frame: number): Required<Shot> 
 };
 
 /** 世界坐标 → 画面坐标 */
-export const toScreen = (cam: Cam, p: { x: number; y: number }) => ({
-  x: (p.x - cam.x) * cam.z + W / 2,
-  y: (p.y - cam.y) * cam.z + H / 2,
+export const toScreen = (cam: Cam, p: { x: number; y: number }, size: Size = PORTRAIT) => ({
+  x: (p.x - cam.x) * cam.z + size.w / 2,
+  y: (p.y - cam.y) * cam.z + size.h / 2,
 });
 
 /** 世界：镜头的推拉摇移作用在这一层上，设备、飞行的图标、贴着设备的标注都放在里面 */
-export const World: React.FC<{ cam: Cam; children: React.ReactNode }> = ({ cam, children }) => (
-  <AbsoluteFill style={{ transform: `translate(${W / 2}px, ${H / 2}px) scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`, transformOrigin: "0 0" }}>
-    {children}
-  </AbsoluteFill>
-);
+export const World: React.FC<{ cam: Cam; children: React.ReactNode }> = ({ cam, children }) => {
+  const { size } = useDesk();
+  return (
+    <AbsoluteFill style={{ transform: `translate(${size.w / 2}px, ${size.h / 2}px) scale(${cam.z}) translate(${-cam.x}px, ${-cam.y}px)`, transformOrigin: "0 0" }}>
+      {children}
+    </AbsoluteFill>
+  );
+};
 
 /**
  * 三台设备 + 各自的录像。offset/length 是场景在成片里的起止（帧）；shot 由场景按关键帧算好传进来。

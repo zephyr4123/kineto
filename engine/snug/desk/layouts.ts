@@ -1,4 +1,4 @@
-import type { Pose } from "./devices";
+import type { Pose } from "../monitor";
 import type { Cam, Shot } from "./stage";
 
 // 版式：三台设备各放哪、多大（世界坐标 = 1080×1920 画面，镜头不推时一比一）。

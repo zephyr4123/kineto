@@ -1,11 +1,13 @@
 import { AbsoluteFill, Img, staticFile } from "remotion";
+import { Freeze } from "../../../engine/snug/desk/devices";
+import { TOUCH_DRAGS } from "../../../engine/snug/desk/footage";
+import { Hand } from "../../../engine/snug/desk/hand";
+import { DeskProvider } from "../../../engine/snug/desk/rig";
+import { CAM0, Devices, type Shot } from "../../../engine/snug/desk/stage";
 import { assets } from "../assets.gen";
 import { Backdrop } from "../components/backdrop";
-import { Freeze } from "../components/devices";
-import { CAM0, Devices, type Shot } from "../components/stage";
-import { Hand } from "../components/touch";
 import { at, srcAt } from "../edl";
-import { TOUCH_DRAGS } from "../touch";
+import { RIG } from "../rig";
 import { C, DISPLAY, PAL, SANS, SERIF, TAGLINE } from "../theme";
 
 // 两张封面：横版 1920×1080（B 站、YouTube），竖版 1080×1920（抖音；小红书、视频号的信息流按 3:4 裁中间，
@@ -21,14 +23,17 @@ const T = srcAt(G);
 const META = "MIT 开源 · 免费 · macOS 14+";
 const SCREENS = "MacBook、外接 4K 屏、iPhone";
 
+// 封面不走场景骨架（没有镜头、底也是自己铺的），设备和手指要的 rig 在这里自己包上
 const Desk: React.FC<{ shot: Shot }> = ({ shot }) => (
-  <Devices
-    shot={{ ...shot, cam: CAM0 }}
-    offset={0}
-    length={1}
-    still={(screen, shown) => <Freeze screen={screen} t={T} shown={shown} />}
-    phoneHand={<Hand g={G} />}
-  />
+  <DeskProvider rig={RIG}>
+    <Devices
+      shot={{ ...shot, cam: CAM0 }}
+      offset={0}
+      length={1}
+      still={(screen, shown) => <Freeze screen={screen} t={T} shown={shown} />}
+      phoneHand={<Hand g={G} />}
+    />
+  </DeskProvider>
 );
 
 const Brand: React.FC<{ size: number }> = ({ size }) => (

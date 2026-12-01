@@ -1,12 +1,12 @@
 import { outExpo } from "../../../engine/motion";
-import { screenPoint } from "../components/devices";
-import { cam, DUAL, MAC_HERO, PHONE_CENTER, TOP_ROW, tilt, withCam } from "../components/layouts";
-import { Flight, Spotlight } from "../components/marks";
+import { screenPoint } from "../../../engine/snug/desk/devices";
+import { TOUCH_SWIPES } from "../../../engine/snug/desk/footage";
+import { cam, DUAL, MAC_HERO, PHONE_CENTER, TOP_ROW, tilt, withCam } from "../../../engine/snug/desk/layouts";
+import { Flight, Spotlight } from "../../../engine/snug/desk/marks";
+import type { ShotKey } from "../../../engine/snug/desk/stage";
 import { Scene } from "../components/scene";
-import type { ShotKey } from "../components/stage";
 import { Headline, Label } from "../components/type";
 import { at, EVENTS, WINDOWS } from "../edl";
-import { TOUCH_SWIPES } from "../touch";
 import { ACTS, PAL, sec } from "../theme";
 
 // 上滑指示条回资源库，点 Safari —— 一个动作，两块 Mac 屏一起变：Claude 的窗口飞回外接屏、恢复全屏（正好踩在鼓回来的第 11 小节上），

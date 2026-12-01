@@ -1,86 +1,64 @@
 import { Video } from "@remotion/media";
 import { staticFile } from "remotion";
-import { FloorShadow, MON_RATIO, Monitor, type Pose, poseTransform } from "../../../engine/snug/monitor";
-import { BODY_H, BODY_W, DISPLAY_H, DISPLAY_TOP, Phone, SW, UUToolbar } from "../../../engine/snug/phone";
-import { assets } from "../assets.gen";
-import { SEGMENTS } from "../edl";
-import { FPS } from "../theme";
+import { FloorShadow, MON_RATIO, Monitor, type Pose, poseTransform } from "../monitor";
+import { BODY_H, BODY_W, Phone, SW, UUToolbar } from "../phone";
+import { type Display, type Ladder, type Screen, UU_DISPLAY, useDesk } from "./rig";
 
 // 三台设备：外接显示器（照 Studio Display：铝框、细黑边、细脚架）、MacBook（黑边、刘海、铝制机身）、iPhone（engine/snug/phone）。
 // 位置都用「屏幕中心 + 屏幕宽」描述（手机用机身中心 + 机身宽），镜头和版式只管这几个数。显示器和姿态的定义在 engine/snug/monitor。
+// 放什么录像、按哪张剪辑表放、手机上远程画面占哪一条，都从 rig 读（见 rig.tsx）。
 
 export { FloorShadow, MON_RATIO, Monitor, type Pose };
 
 export const MAC_RATIO = 1964 / 3024;
 const RIM = (BODY_W - SW) / 2;
 
-export type Screen = "external" | "builtin" | "phone";
-
-// 每块屏备几档清晰度（Lanczos 预先缩好，相邻两档差 2 倍）。设备在画面上多宽就挑不小于这个宽度的最小一档：
-// 浏览器把 4K 画面硬缩到几百像素宽时只做双线性，细字会糊成一片、还会闪；这样挑，浏览器最多只缩 2 倍，字就清楚
-const LADDER: Record<Screen, readonly (readonly [number, string])[]> = {
-  external: [
-    [480, assets.external480],
-    [960, assets.external960],
-    [1920, assets.external1920],
-    [3840, assets.external],
-  ],
-  builtin: [
-    [756, assets.builtin756],
-    [1512, assets.builtin1512],
-    [3024, assets.builtin],
-  ],
-  phone: [
-    [540, assets.phoneScreen540],
-    [1080, assets.phoneScreen],
-  ],
-};
-
-/** 画面上显示 shown 像素宽时用哪一档 */
-export const pickSource = (screen: Screen, shown: number) => {
-  const ladder = LADDER[screen];
-  return (ladder.find(([w]) => w >= shown) ?? ladder[ladder.length - 1])[1];
-};
+/** 画面上显示 shown 像素宽时用哪一档：不小于这个宽度的最小一档，都不够宽就用最大的 */
+export const pickSource = (ladder: Ladder, shown: number) => (ladder.find(([w]) => w >= shown) ?? ladder[ladder.length - 1])[1];
 
 /**
  * 一块屏的录像：按剪辑表每段放一个 <Video>，三块屏用同一张表，所以三块屏永远对齐。
  * offset 是这个场景在成片里的起点（帧），只放和场景重叠的段；shown 是这块屏此刻在画面上的宽度（像素）。
  */
 export const Footage: React.FC<{ screen: Screen; offset: number; length: number; shown: number }> = ({ screen, offset, length, shown }) => {
-  const src = pickSource(screen, shown);
+  const { edl, fps, sources } = useDesk();
+  const src = pickSource(sources[screen], shown);
   return (
     <>
-      {SEGMENTS.filter((s) => s.to > offset && s.from < offset + length).map((s) => (
-        <Video
-          key={`${s.from}-${src}`}
-          src={staticFile(src)}
-          from={s.from - offset}
-          trimBefore={Math.round(s.src[0] * FPS)}
-          durationInFrames={Math.round((s.src[1] - s.src[0]) * FPS)}
-          playbackRate={s.rate}
-          muted
-          premountFor={30}
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-          objectFit="fill"
-        />
-      ))}
+      {edl.segments
+        .filter((s) => s.to > offset && s.from < offset + length)
+        .map((s) => (
+          <Video
+            key={`${s.from}-${src}`}
+            src={staticFile(src)}
+            from={s.from - offset}
+            trimBefore={Math.round(s.src[0] * fps)}
+            durationInFrames={Math.round((s.src[1] - s.src[0]) * fps)}
+            playbackRate={s.rate}
+            muted
+            premountFor={30}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+            objectFit="fill"
+          />
+        ))}
     </>
   );
 };
 
 /** 落版里的定格：从素材第 t 秒起以极慢的速度放，看上去是静止的最后一帧 */
-export const Freeze: React.FC<{ screen: Screen; t: number; shown: number }> = ({ screen, t, shown }) => (
-  <Video
-    src={staticFile(pickSource(screen, shown))}
-    trimBefore={Math.round(t * FPS)}
-    playbackRate={0.04}
-    muted
-    style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-    objectFit="fill"
-  />
-);
-
-
+export const Freeze: React.FC<{ screen: Screen; t: number; shown: number }> = ({ screen, t, shown }) => {
+  const { fps, sources } = useDesk();
+  return (
+    <Video
+      src={staticFile(pickSource(sources[screen], shown))}
+      trimBefore={Math.round(t * fps)}
+      playbackRate={0.04}
+      muted
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+      objectFit="fill"
+    />
+  );
+};
 
 /** MacBook：黑边、刘海（压在录像的菜单栏中间，那里本来就空着）、铝制机身 */
 export const MacBook: React.FC<{ pose: Pose; children: React.ReactNode; overlay?: React.ReactNode }> = ({ pose, children, overlay }) => {
@@ -161,8 +139,9 @@ export const MacBook: React.FC<{ pose: Pose; children: React.ReactNode; overlay?
 };
 
 /**
- * iPhone：机身中心 (x, y)、机身宽 w。children 是远程画面（440×774 点），overlay 用同一套点坐标叠在远程画面上（会被屏幕边缘裁掉），
+ * iPhone：机身中心 (x, y)、机身宽 w。children 是远程画面，overlay 用同一套点坐标叠在远程画面上（会被屏幕边缘裁掉），
  * hand 也用同一套点坐标，但画在屏幕外面一层、不裁切（手指要能伸出屏幕边）。
+ * 远程画面占屏幕的哪一条（UU远程 是 440×774 点）、它以外画什么界面，由 rig 的 display 和 chrome 决定。
  */
 export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?: React.ReactNode; hand?: React.ReactNode }> = ({
   pose,
@@ -170,17 +149,18 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
   overlay,
   hand,
 }) => {
+  const { display = UU_DISPLAY, chrome } = useDesk();
   const s = pose.w / BODY_W;
   return (
     <>
       <FloorShadow x={pose.x} y={pose.y + (BODY_H / 2) * s + 40 * s} w={pose.w * 0.95} op={pose.op ?? 1} />
       <div style={{ position: "absolute", left: 0, top: 0, opacity: pose.op ?? 1 }}>
         <Phone x={pose.x} y={pose.y} scale={s} rotate={pose.rot ?? 0} tiltX={pose.rx ?? 0} tiltY={pose.ry ?? 0}>
-          <div style={{ position: "absolute", left: 0, top: DISPLAY_TOP, width: SW, height: DISPLAY_H, overflow: "hidden", background: "#f4f5f8" }}>
+          <div style={{ position: "absolute", left: 0, top: display.top, width: SW, height: display.h, overflow: "hidden", background: "#f4f5f8" }}>
             {children}
             {overlay}
           </div>
-          <UUToolbar />
+          {chrome === undefined ? <UUToolbar /> : chrome}
         </Phone>
         {hand ? (
           <div
@@ -195,7 +175,7 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
               pointerEvents: "none",
             }}
           >
-            <div style={{ position: "absolute", left: RIM, top: RIM + DISPLAY_TOP, width: SW, height: DISPLAY_H }}>{hand}</div>
+            <div style={{ position: "absolute", left: RIM, top: RIM + display.top, width: SW, height: display.h }}>{hand}</div>
           </div>
         ) : null}
       </div>
@@ -203,15 +183,15 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
   );
 };
 
-/** 录像像素（1080×1900）→ 远程画面里的点 */
-export const phonePt = (px: number, py: number) => ({ x: (px * SW) / 1080, y: (py * DISPLAY_H) / 1900 });
+/** 手机屏录像的像素（1080×1900）→ 远程画面里的点 */
+export const phonePt = (px: number, py: number, display: Display = UU_DISPLAY) => ({ x: (px * SW) / 1080, y: (py * display.h) / 1900 });
 
 /** 设备屏幕上归一化坐标 (u, v) 在世界里的位置（不计立体旋转）；手机的 (u, v) 指远程画面 */
-export const screenPoint = (kind: "mon" | "mac" | "phone", p: Pose, u: number, v: number) => {
+export const screenPoint = (kind: "mon" | "mac" | "phone", p: Pose, u: number, v: number, display: Display = UU_DISPLAY) => {
   if (kind === "phone") {
     const s = p.w / BODY_W;
     const px = RIM + u * SW;
-    const py = RIM + DISPLAY_TOP + v * DISPLAY_H;
+    const py = RIM + display.top + v * display.h;
     return { x: p.x + (px - BODY_W / 2) * s, y: p.y + (py - BODY_H / 2) * s };
   }
   const h = p.w * (kind === "mon" ? MON_RATIO : MAC_RATIO);

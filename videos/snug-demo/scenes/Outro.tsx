@@ -1,11 +1,11 @@
 import { interpolate } from "remotion";
 import { clamp, inOutQuint, outExpo, prog } from "../../../engine/motion";
+import { Freeze } from "../../../engine/snug/desk/devices";
+import { cam, MODEL, OUTRO, withCam } from "../../../engine/snug/desk/layouts";
+import type { ShotKey } from "../../../engine/snug/desk/stage";
 import { RepoCard } from "../../../engine/snug/repo";
-import { Freeze } from "../components/devices";
-import { cam, MODEL, OUTRO, withCam } from "../components/layouts";
+import { Contact, Finger, Ripple } from "../../../engine/snug/touch";
 import { Scene } from "../components/scene";
-import type { ShotKey } from "../components/stage";
-import { Contact, Finger, Ripple } from "../components/touch";
 import { Lockup } from "../components/type";
 import { FREEZE_AT } from "../edl";
 import { ACTS, bar, C, CREDIT, MONO, PAL, REPO_URL, SERIF, sec } from "../theme";

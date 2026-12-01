@@ -1,9 +1,9 @@
 import { outExpo } from "../../../engine/motion";
-import { screenPoint } from "../components/devices";
-import { cam, PHONE_CENTER, PHONE_LEFT, QUIT, tilt, withCam } from "../components/layouts";
-import { Flight, Spotlight } from "../components/marks";
+import { screenPoint } from "../../../engine/snug/desk/devices";
+import { cam, PHONE_CENTER, PHONE_LEFT, QUIT, tilt, withCam } from "../../../engine/snug/desk/layouts";
+import { Flight, Spotlight } from "../../../engine/snug/desk/marks";
+import type { ShotKey } from "../../../engine/snug/desk/stage";
 import { Scene } from "../components/scene";
-import type { ShotKey } from "../components/stage";
 import { Echo, Headline, Label } from "../components/type";
 import { at, EVENTS, WINDOWS } from "../edl";
 import { ACTS, PAL, sec } from "../theme";
