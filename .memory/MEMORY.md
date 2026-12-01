@@ -6,7 +6,7 @@
 - [审查力度按活的大小](review-proportional.md) — 小活不开审查子 agent，靠测试和实跑取证
 - [不走 issue-driven](no-issue-driven.md) — 本项目不为干活、记技术债开 issue，问题在汇报里说
 - [GitHub 账号锁定](gh-account-lock.md) — 专用 gh 配置 + ship 自锁，不受别的会话切号影响；推送 403 先查这里
-- [代码画界面的宣传片](video-ui-fidelity.md) — 要有真实交互、终端排满整行、现代 iPhone、底色跟品牌走
+- [代码画界面的宣传片](video-ui-fidelity.md) — 要有真实交互、终端排满整行、现代 iPhone、底色跟品牌走；真实页面照应用里的真页面高仿，别家图标名称照实
 - [剪配乐顺着歌的段落](video-music-edit.md) — 每段放够再换段，不来回硬切；接点在小节头、前后小节频谱相近
 - [宣传片画面文字](video-caption-copy.md) — 写成功能名一样的短语，不写口语句子（被指出三次）、不写中二对仗；能用图形交互表达的不写字；不看图说话；无信息的副标题砍掉；中文是主角要大；对比度 ≥ 4.5:1
 - [多 feature 用总分结构](video-feature-structure.md) — 每章先一屏章节卡点题再演；四张卡底、版式、转场各不相同，免得像 PPT；卖点按角度分模块、每条配视觉交互，不整屏贴字
