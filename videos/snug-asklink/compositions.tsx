@@ -1,6 +1,10 @@
 import { Composition, Sequence } from "remotion";
 import { CHART_FROM, CHART_LEN } from "./scenes/Chart";
+import { CoverLandscape, CoverPortrait } from "./scenes/Cover";
+import { HANDS_FROM, HANDS_LEN } from "./scenes/Hands";
+import { LINK_FROM, LINK_LEN } from "./scenes/Link";
 import { MCP_FROM, MCP_LEN } from "./scenes/Mcp";
+import { OUTRO_FROM, OUTRO_LEN } from "./scenes/Outro";
 import { OPEN_FROM, OPEN_LEN } from "./scenes/Open";
 import { FPS, H, W } from "./theme";
 import { Video, VIDEO_FRAMES } from "./Video";
@@ -21,7 +25,10 @@ const windowOf = (from: number): React.FC => {
 
 const OpenStep = windowOf(OPEN_FROM);
 const ChartStep = windowOf(CHART_FROM);
+const HandsStep = windowOf(HANDS_FROM);
+const LinkStep = windowOf(LINK_FROM);
 const McpStep = windowOf(MCP_FROM);
+const OutroStep = windowOf(OUTRO_FROM);
 
 export const Compositions: React.FC = () => {
   return (
@@ -29,7 +36,13 @@ export const Compositions: React.FC = () => {
       <Composition id="snug-asklink" component={Video} durationInFrames={VIDEO_FRAMES} fps={FPS} width={W} height={H} />
       <Composition id="snug-asklink-open" component={OpenStep} durationInFrames={OPEN_LEN} fps={FPS} width={W} height={H} />
       <Composition id="snug-asklink-chart" component={ChartStep} durationInFrames={CHART_LEN} fps={FPS} width={W} height={H} />
+      <Composition id="snug-asklink-link" component={LinkStep} durationInFrames={LINK_LEN} fps={FPS} width={W} height={H} />
+      <Composition id="snug-asklink-hands" component={HandsStep} durationInFrames={HANDS_LEN} fps={FPS} width={W} height={H} />
       <Composition id="snug-asklink-mcp" component={McpStep} durationInFrames={MCP_LEN} fps={FPS} width={W} height={H} />
+      <Composition id="snug-asklink-outro" component={OutroStep} durationInFrames={OUTRO_LEN} fps={FPS} width={W} height={H} />
+      {/* 封面是只有一帧的 composition（kineto render 照样出 PNG）。不用 <Still>：它的帧率固定为 1，手机里那一格要按 60 帧从录屏里取 */}
+      <Composition id="snug-asklink-cover" component={CoverLandscape} durationInFrames={1} fps={FPS} width={1920} height={1080} />
+      <Composition id="snug-asklink-cover-portrait" component={CoverPortrait} durationInFrames={1} fps={FPS} width={W} height={H} />
     </>
   );
 };

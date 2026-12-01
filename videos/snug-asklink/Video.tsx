@@ -5,7 +5,10 @@ import { assets } from "./assets.gen";
 import { Aurora } from "./components/backdrop";
 import { Equation } from "./components/brand";
 import { Chart, CHART_FROM, CHART_LEN } from "./scenes/Chart";
+import { Hands, HANDS_FROM, HANDS_LEN } from "./scenes/Hands";
+import { Link, LINK_FROM, LINK_LEN } from "./scenes/Link";
 import { Mcp, MCP_FROM, MCP_LEN } from "./scenes/Mcp";
+import { Outro, OUTRO_FROM, OUTRO_LEN } from "./scenes/Outro";
 import { Open, OPEN_FROM, OPEN_LEN } from "./scenes/Open";
 import { FPS, MUSIC_FROM, T } from "./theme";
 
@@ -17,7 +20,11 @@ export const VIDEO_FRAMES = T.end;
 const SCENES = [
   { name: "开场", Scene: Open, from: OPEN_FROM, len: OPEN_LEN },
   { name: "下载", Scene: Chart, from: CHART_FROM, len: CHART_LEN },
+  // 三屏的桌面排在前面：入场时两块 Mac 屏从手机后面的两侧滑进来，手机这时还是上一步的那一台
+  { name: "上手", Scene: Hands, from: HANDS_FROM, len: HANDS_LEN },
+  { name: "连上 · 装进手机 · 加上 Snug", Scene: Link, from: LINK_FROM, len: LINK_LEN },
   { name: "交给 AI", Scene: Mcp, from: MCP_FROM, len: MCP_LEN },
+  { name: "落版", Scene: Outro, from: OUTRO_FROM, len: OUTRO_LEN },
 ] as const;
 
 const VOLUME = 0.62;
