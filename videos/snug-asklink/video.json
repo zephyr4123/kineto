@@ -5,7 +5,7 @@
   "status": "draft",
   "tags": [],
   "createdAt": "2026-11-30T16:24:16.029Z",
-  "updatedAt": "2026-12-01T03:49:39.114Z",
+  "updatedAt": "2026-12-01T04:32:43.681Z",
   "assets": {
     "external": "sha256:d1d9e6628485deccb47d4ba1554f298c4d3fd7396b0c2dbbbe7228c520ccdcd9",
     "builtin": "sha256:9b72a29d1dbd146e6b5cb0e1f5a6779d7ced40bcb65b690f3ae540ef83f1ad23",
@@ -33,6 +33,10 @@
     "desktop4k": "sha256:88e9b5d974528d832d90e675044a06052145dbaa7dbd65373b86a3016d0b5797",
     "fillTablet": "sha256:b7870c81064538c0058e3204dd05cc9efbaa230a4f4a45dd47dd17468cbf94fe",
     "fillLandscape": "sha256:31898950c67e78c31c9261578db1b9cef64928f40edfd4208ae00b2f56f1513c",
-    "fillLaptop": "sha256:4b84c13f6a306f42d8db1483ccce72c5d2d8edaa0e7dd34824e48c6204216e92"
+    "fillLaptop": "sha256:4b84c13f6a306f42d8db1483ccce72c5d2d8edaa0e7dd34824e48c6204216e92",
+    "chartMeeting": "sha256:e74d040b476e5ebf8676ec9c1b8d5417387a094334d132169c338f9f8c95949a",
+    "chartFeishu": "sha256:7279b6f937c1b5de9fa62d72e09ba110a1b5179fec1a9653782d515fcead7c8e",
+    "chartWecom": "sha256:352d1da16b99468477bf9927999c9f2fee309542708b17d4979ba1702c5332c6",
+    "chartDingtalk": "sha256:6c1df42adda1007f74bab1f2fd8fdd5da3bd0b140360242345e8b6bdc5f8e969"
   }
 }
