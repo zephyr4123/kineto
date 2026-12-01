@@ -32,7 +32,7 @@
     "@remotion/media": "4.0.540",
     "@remotion/renderer": "4.0.540",
     "@remotion/transitions": "4.0.540",
-    "mediabunny": "1.65.0",
+    "mediabunny": "1.66.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.540",
