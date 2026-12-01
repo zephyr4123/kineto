@@ -3,7 +3,7 @@ import { Glyph } from "../../../engine/Glyph";
 import { backOut, outExpo, prog, punch, typed } from "../../../engine/motion";
 import { type Repo, RepoCard } from "../../../engine/snug/repo";
 import { assets } from "../assets.gen";
-import { GetButton } from "../components/chart/parts";
+import { StoreButton } from "../components/chart/store";
 import { APPLE } from "../components/mcp/icons";
 import { Fingers } from "../components/pointer";
 import { REPO_AT } from "../seams";
@@ -77,7 +77,7 @@ export const Outro: React.FC = () => {
         </div>
       </div>
       <div style={{ opacity: store, transform: `translateY(${(1 - store) * 110}px)` }}>
-        <GetButton g={g} x={GET.x} y={GET.y} w={GET.w} h={GET.h} show={store} tapAt={AT.get} doneAt={AT.got} />
+        <StoreButton g={g} x={GET.x} y={GET.y} w={GET.w} h={GET.h} show={store} tapAt={AT.get} doneAt={AT.got} />
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: STORE.y + STORE.h + 96, textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 48, color: C.ink, whiteSpace: "nowrap" }}>
         {url}

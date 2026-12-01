@@ -1,28 +1,41 @@
-// 榜单卡片的版式（画面坐标，1080×1920）。卡片有两个样子：
-// 列表（五行排行）和只剩连连控之后的大卡（图标居中放大，名称和按钮排在下面）。
-// 两个样子用的是同一批东西（图标、名次、名称、按钮），场景里按进度在两组位置之间插值。
+// Mac App Store「排行榜」页面的版式，单位是点（pt），照本机 App Store 窗口的截图逐项量的（2026-12-01，macOS 27）：
+// 侧栏宽 220，工具栏高 52，一行高 81，图标框 64（图标本身占其中 80%），「获取」胶囊 65.5×26。
+// 真实窗口右边还有一栏付费榜；这里窗口只画到免费榜这一栏的右缘。
 
-export const CARD = { x: 70, w: 940, r: 44 } as const;
-/** 列表：卡片的顶边和高 */
-export const LIST = { y: 520, h: 1030 } as const;
-/** 大卡：卡片的顶边和高 */
-export const HERO = { y: 560, h: 816 } as const;
+export const WIN = { w: 692, h: 567, r: 14 } as const;
+export const SIDEBAR = { w: 220, bg: "#F3F2F3" } as const;
+export const TOOLBAR = { h: 52 } as const;
+/** 返回按钮：圆心和直径 */
+export const BACK = { x: 245.75, y: 25.75, d: 36.5 } as const;
+/** 大标题、标题下的分隔线、栏目名（y 都是这一行字的中线） */
+export const HEAD = { x: 262.5, titleY: 80, titleSize: 34, ruleY: 108, ruleX: 260, sectionY: 133, sectionSize: 22 } as const;
+/** 一行：first 是第 1 行的中线，往下每行加 pitch。icon、rank、get 的 x 是中心，text 的 x 是左边 */
+export const ROW = {
+  first: 193.75,
+  pitch: 81,
+  icon: { x: 292, s: 64 },
+  rank: { x: 345.5, size: 17 },
+  text: { x: 370.5, w: 230, nameDy: -9, nameSize: 15, subDy: 10.75, subSize: 13 },
+  get: { x: 646, w: 65.5, h: 26 },
+  iap: { dy: 23.25, size: 7 },
+  rule: { x0: 334, x1: 679.5, dy: 40.5 },
+} as const;
+export const rowY = (i: number) => ROW.first + i * ROW.pitch;
 
-/** 卡片顶到表头分隔线 */
-export const HEAD = 196;
-/** 卡片顶到第一行的顶 */
-export const BODY = HEAD + 14;
-/** 列表里一行的高 */
-export const ROW = 160;
+/** 颜色：都是从截图上取的 */
+export const INK = "#272727";
+export const GRAY = "#808080";
+export const BLUE = "#3478F6";
+export const PILL = "#F2F2F7";
+export const RULE = "#E6E6E6";
 
-/** 列表里一行各样东西的横向位置（rank、icon、get 是中心，text 是左边） */
-export const COL = { rank: 152, icon: 266, iconS: 104, text: 346, get: 892, getW: 140, getH: 62 } as const;
-
-/** 筛选条（相对卡片顶）：两个胶囊并排 */
-export const PILLS = { x: 706, y: 70, w: 276, h: 72, pad: 6 } as const;
-export const PILL_W = (PILLS.w - PILLS.pad * 2) / 2;
-
-/** 大卡里各样东西的位置（纵向相对卡片顶，都是中心） */
-export const HERO_AT = { iconY: HEAD + 170, iconS: 240, nameY: HEAD + 352, barY: HEAD + 404, getY: HEAD + 514, getW: 320, getH: 96 } as const;
+/** 画面上的窗口和镜头：s 是一点画成几个像素，ox 是窗口从第几点开始露出来（左边的部分推出画外），x、y 是窗口在画面上的左上角 */
+export type View = { s: number; ox: number; x: number; y: number };
+/** 先看到整扇窗口（带侧栏） */
+export const WIDE: View = { s: 1000 / WIN.w, ox: 0, x: 40, y: 560 };
+/** 再推近到榜单这一栏：侧栏推出画外，一行的字放大到手机上看得清 */
+export const NEAR: View = { s: 1000 / (WIN.w - 224), ox: 224, x: 40, y: 456 };
+/** 窗口里的点落在画面哪里 */
+export const onScreen = (v: View, px: number, py: number) => ({ x: v.x + (px - v.ox) * v.s, y: v.y + py * v.s });
 
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
