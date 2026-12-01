@@ -11,6 +11,7 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 - `engine/snug/monitor` (the external display and the device pose: `Pose`, `poseTransform`, `FloorShadow`) and `engine/snug/touch` (the finger, its contact mark and the tap ripple, now with a colour option), moved out of `snug-demo` now that a second Snug video uses them.
 - `engine/snug/repo`: `RepoCard` takes a `repo` (owner, name, description, language) so a video can show a repository other than Snug's own.
 - `engine/snug/desk`: the three-screen demo stage (the MacBook and iPhone with their footage, shot keyframes and layouts, the finger, window flights, the cut list builder `createEdl` and the facts measured from the footage), moved out of `snug-demo` now that a second Snug video uses it. A video plugs in with a `DeskRig`: its cut list, footage sources and flight icons, and optionally where the remote picture sits on the phone, the app chrome around it and how long the finger holds before a drag.
+- `engine/snug/phone`: `Phone` takes `ink` (`"dark"` or `"light"`) for the status bar, so a remote app that shows the picture on black gets white status text; a `DeskRig` sets it with `statusBar`.
 
 ## [1.2.0] - 2026-11-16
 

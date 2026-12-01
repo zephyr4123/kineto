@@ -36,6 +36,8 @@ export type DeskRig = {
   display?: Display;
   /** 手机屏幕上远程画面以外的界面（工具栏、标题栏），用手机屏幕的点坐标（440×956）画。不给就是 UU远程 的工具栏 */
   chrome?: React.ReactNode;
+  /** 手机状态栏的字色：远程画面上方是浅色的用深色字（默认），是黑底的用浅色字 */
+  statusBar?: "dark" | "light";
   /** 拖动前手指先按住停几帧再动（有的远控要长按才开始拖）。不给就是 0：落指即拖 */
   dragHold?: number;
 };

@@ -47,7 +47,9 @@ export const Phone: React.FC<{
   glow?: number;
   /** 状态栏上的时间和信号（横屏时 iOS 不显示，灵动岛照样在） */
   bar?: boolean;
-}> = ({ x, y, scale, rotate = 0, tiltX = 0, tiltY = 0, children, glow = 0, bar = true }) => (
+  /** 状态栏的字色：浅色界面上用深色字（默认），屏幕顶上是黑的（比如远控的黑底）就用浅色字 */
+  ink?: "dark" | "light";
+}> = ({ x, y, scale, rotate = 0, tiltX = 0, tiltY = 0, children, glow = 0, bar = true, ink = "dark" }) => (
   <div
     style={{
       position: "absolute",
@@ -102,7 +104,7 @@ export const Phone: React.FC<{
     {/* 屏幕 */}
     <div style={{ position: "absolute", left: RIM, top: RIM, width: SW, height: SH, borderRadius: 63, overflow: "hidden", background: CHROME }}>
       {children}
-      <StatusBar bar={bar} />
+      <StatusBar bar={bar} ink={ink} />
       {/* 屏幕玻璃上的一道斜光 */}
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(255,255,255,0.07) 0%, transparent 28%, transparent 70%, rgba(255,255,255,0.04) 100%)", pointerEvents: "none" }} />
     </div>
@@ -112,27 +114,31 @@ export const Phone: React.FC<{
 /** UU 界面的底色（状态栏后面、工具栏的毛玻璃）：浅色模式 */
 export const CHROME = "#f4f5f8";
 
-/** 状态栏（浅色模式，黑字）：左边时间，中间灵动岛，右边信号、Wi-Fi、电池 */
-const StatusBar: React.FC<{ bar: boolean }> = ({ bar }) => (
-  <>
-    {bar ? <div style={{ position: "absolute", left: 0, width: 150, top: 19, textAlign: "center", fontFamily: SF, fontWeight: 600, fontSize: 17, color: "#000", letterSpacing: "-0.01em" }}>
-      9:41
-    </div> : null}
-    <div style={{ position: "absolute", left: (SW - 126) / 2, top: 11, width: 126, height: 37, borderRadius: 19, background: "#000" }}>
-      {/* 灵动岛里前置摄像头的一点反光 */}
-      <div style={{ position: "absolute", right: 22, top: 12, width: 13, height: 13, borderRadius: 7, background: "radial-gradient(circle at 40% 35%, #2a3550 0%, #0a0d16 60%)" }} />
-    </div>
-    {bar ? <svg style={{ position: "absolute", left: 318, top: 22 }} width="96" height="14" viewBox="0 0 96 14">
-      {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x={i * 5} y={10 - i * 3} width={3.2} height={3 + i * 3} rx={0.9} fill="#000" />
-      ))}
-      <path d="M33 4.2a9.4 9.4 0 0 1 13 0l-1.5 1.6a7.2 7.2 0 0 0-10 0z M35.4 6.8a6 6 0 0 1 8.2 0l-1.5 1.6a3.8 3.8 0 0 0-5.2 0z M37.9 9.4a2.4 2.4 0 0 1 3.2 0L39.5 11z" fill="#000" />
-      <rect x={56} y={1.5} width={25} height={12} rx={3.6} fill="none" stroke="rgba(0,0,0,0.4)" strokeWidth={1.1} />
-      <rect x={58} y={3.5} width={18} height={8} rx={2} fill="#000" />
-      <path d="M82.6 5.6v3.8a2 2 0 0 0 0-3.8z" fill="rgba(0,0,0,0.4)" />
-    </svg> : null}
-  </>
-);
+/** 状态栏：左边时间，中间灵动岛，右边信号、Wi-Fi、电池。ink 是字色（浅色界面黑字，黑底白字） */
+const StatusBar: React.FC<{ bar: boolean; ink: "dark" | "light" }> = ({ bar, ink }) => {
+  const fg = ink === "light" ? "#fff" : "#000";
+  const dim = ink === "light" ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.4)";
+  return (
+    <>
+      {bar ? <div style={{ position: "absolute", left: 0, width: 150, top: 19, textAlign: "center", fontFamily: SF, fontWeight: 600, fontSize: 17, color: fg, letterSpacing: "-0.01em" }}>
+        9:41
+      </div> : null}
+      <div style={{ position: "absolute", left: (SW - 126) / 2, top: 11, width: 126, height: 37, borderRadius: 19, background: "#000" }}>
+        {/* 灵动岛里前置摄像头的一点反光 */}
+        <div style={{ position: "absolute", right: 22, top: 12, width: 13, height: 13, borderRadius: 7, background: "radial-gradient(circle at 40% 35%, #2a3550 0%, #0a0d16 60%)" }} />
+      </div>
+      {bar ? <svg style={{ position: "absolute", left: 318, top: 22 }} width="96" height="14" viewBox="0 0 96 14">
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x={i * 5} y={10 - i * 3} width={3.2} height={3 + i * 3} rx={0.9} fill={fg} />
+        ))}
+        <path d="M33 4.2a9.4 9.4 0 0 1 13 0l-1.5 1.6a7.2 7.2 0 0 0-10 0z M35.4 6.8a6 6 0 0 1 8.2 0l-1.5 1.6a3.8 3.8 0 0 0-5.2 0z M37.9 9.4a2.4 2.4 0 0 1 3.2 0L39.5 11z" fill={fg} />
+        <rect x={56} y={1.5} width={25} height={12} rx={3.6} fill="none" stroke={dim} strokeWidth={1.1} />
+        <rect x={58} y={3.5} width={18} height={8} rx={2} fill={fg} />
+        <path d="M82.6 5.6v3.8a2 2 0 0 0 0-3.8z" fill={dim} />
+      </svg> : null}
+    </>
+  );
+};
 
 /**
  * 横屏：手机整台转 −90°（灵动岛到左边）时，屏幕里放一块 956×440 的横向画面，先顺时针转 90° 抵消，看上去就是正的。

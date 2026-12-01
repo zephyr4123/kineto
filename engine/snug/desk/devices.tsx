@@ -149,13 +149,13 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
   overlay,
   hand,
 }) => {
-  const { display = UU_DISPLAY, chrome } = useDesk();
+  const { display = UU_DISPLAY, chrome, statusBar } = useDesk();
   const s = pose.w / BODY_W;
   return (
     <>
       <FloorShadow x={pose.x} y={pose.y + (BODY_H / 2) * s + 40 * s} w={pose.w * 0.95} op={pose.op ?? 1} />
       <div style={{ position: "absolute", left: 0, top: 0, opacity: pose.op ?? 1 }}>
-        <Phone x={pose.x} y={pose.y} scale={s} rotate={pose.rot ?? 0} tiltX={pose.rx ?? 0} tiltY={pose.ry ?? 0}>
+        <Phone x={pose.x} y={pose.y} scale={s} rotate={pose.rot ?? 0} tiltX={pose.rx ?? 0} tiltY={pose.ry ?? 0} ink={statusBar}>
           <div style={{ position: "absolute", left: 0, top: display.top, width: SW, height: display.h, overflow: "hidden", background: "#f4f5f8" }}>
             {children}
             {overlay}
