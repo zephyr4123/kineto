@@ -7,6 +7,7 @@ import { Compositions as V_snug_asklink } from "../videos/snug-asklink/compositi
 import { Compositions as V_snug_demo } from "../videos/snug-demo/compositions";
 import { Compositions as V_snug_promo } from "../videos/snug-promo/compositions";
 import { Compositions as V_snug_sunlogin } from "../videos/snug-sunlogin/compositions";
+import { Compositions as V_snug_todesk } from "../videos/snug-todesk/compositions";
 import { Compositions as V_speakmore_promo } from "../videos/speakmore-promo/compositions";
 import { Compositions as V_speakmore_promo_2 } from "../videos/speakmore-promo-2/compositions";
 import { Compositions as V_speakmore_promo_3 } from "../videos/speakmore-promo-3/compositions";
@@ -35,6 +36,9 @@ export const Registry: React.FC = () => {
       </Folder>
       <Folder name="snug-sunlogin">
         <V_snug_sunlogin />
+      </Folder>
+      <Folder name="snug-todesk">
+        <V_snug_todesk />
       </Folder>
       <Folder name="speakmore-promo">
         <V_speakmore_promo />
