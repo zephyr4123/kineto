@@ -7,6 +7,7 @@ import { assets } from "../assets.gen";
 import { Plane, useG } from "../components/planes";
 import { EASE, mix, ramp, softShadow } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, SANS } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const OPEN_FROM = beat(B.open);
 export const OPEN_LEN = beat(B.riso) - OPEN_FROM;
@@ -158,3 +159,14 @@ export const Open: React.FC = () => {
   );
 };
 
+/** 开场的音效：两块板滑进来各一声嗖、收成「×」一声短嗖、图标弹出、字标压印、「适配上线」逐字敲出，第 16 拍前一道上扬 */
+export const OPEN_SFX: readonly Cue[] = [
+  { at: beat(1), src: "sfxWoosh", vol: 0.45 },
+  { at: beat(3), src: "sfxWoosh", vol: 0.4 },
+  { at: beat(7.2), src: "sfxWhooshShort", vol: 0.45 },
+  { at: beat(7.5) + 10, src: "sfxPop", vol: 1 },
+  { at: beat(7.5) + 16, src: "sfxPop", vol: 0.9 },
+  { at: beat(9) + 14, src: "sfxThump", vol: 0.45 },
+  ...KICKER.split("").map((_, i): Cue => ({ at: beat(11) + i * 6, src: i % 2 ? "sfxType2" : "sfxType1", vol: 0.3 })),
+  { at: beat(B.riso), src: "sfxRiser", vol: 0.3 },
+];

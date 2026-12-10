@@ -12,6 +12,7 @@ import { Device, DEVICE_SIZE, OS } from "../components/os";
 import { Plane, useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, END, H, MONO, REPO_URL, SANS, W } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const OUTRO_FROM = beat(B.outro) - 10;
 export const OUTRO_LEN = END - OUTRO_FROM;
@@ -185,3 +186,18 @@ export const Outro: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 铺满一声扫过；合影每隔几个一声短嗖；字标前一道上扬，第 156 拍字标压下（全片第 3 处整画面冲击）；两张卡升起；点 Star */
+export const OUTRO_SFX: readonly Cue[] = [
+  { at: FLOOD + 14, src: "sfxWipe", vol: 0.5 },
+  ...ITEMS.filter((_, i) => i % 3 === 0).map((_, j): Cue => ({ at: CUE0 + j * 3 * CUE_STEP + 14, src: "sfxWhooshShort", vol: 0.22 })),
+  { at: ICONS_IN + 12, src: "sfxPop", vol: 0.9 },
+  { at: ICONS_IN + 18, src: "sfxPop", vol: 0.8 },
+  { at: SLAM, src: "sfxRiser", vol: 0.3 },
+  { at: SLAM, src: "sfxHit", vol: 0.65 },
+  { at: SLAM, src: "sfxSub", vol: 0.6 },
+  { at: CARDS + 16, src: "sfxWhooshShort", vol: 0.3 },
+  { at: CARDS + 28, src: "sfxWhooshShort", vol: 0.25 },
+  { at: STAR, src: "sfxClick", vol: 1 },
+  { at: STAR + 4, src: "sfxPop", vol: 1 },
+];

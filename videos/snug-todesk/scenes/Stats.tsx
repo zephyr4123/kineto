@@ -11,6 +11,7 @@ import { DigitRoll } from "../components/digitroll";
 import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, H, SANS } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const STATS_FROM = beat(B.stats);
 export const STATS_LEN = beat(B.hub) + 80 - STATS_FROM;
@@ -227,3 +228,10 @@ export const Stats: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 三章各一声推上来的嗖（落在推入走到 95% 的那一刻）；楼宇亮起几声轻弹；评分卡的星逐颗一声轻点 */
+export const STATS_SFX: readonly Cue[] = [
+  ...PUSH.map((p): Cue => ({ at: p + 10, src: "sfxWhooshShort", vol: 0.5 })),
+  ...[4, 12, 20].map((d): Cue => ({ at: land(1) + d, src: "sfxPop", vol: 0.7 })),
+  ...[0, 1, 2, 3, 4].map((k): Cue => ({ at: land(2) + 18 + k * 6, src: "sfxTap", vol: 0.9 })),
+];

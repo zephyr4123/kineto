@@ -15,6 +15,7 @@ import { useG } from "../components/planes";
 import { EASE, mix, ramp, SpeedBlur } from "../components/shotcraft";
 import { PHONE_J3, REC_SQUEEZE, recPt } from "../components/todesk";
 import { B, beat, C, DISPLAY, FPS, H, SANS, W } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const SNUG_FROM = beat(B.squeeze);
 /** 交给三屏舞台的那一帧（J5 提前 60 帧入场，手机在那一帧到位） */
@@ -180,3 +181,15 @@ export const Snug: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 取景框锁定、两次点按、急推撞停（全片第 2 处整画面冲击）、「加上 Snug」落定、对比杆快甩、手机让位 */
+export const SNUG_SFX: readonly Cue[] = [
+  { at: LOCK + 10, src: "sfxSnap", vol: 0.5 },
+  ...TAPS.map((tp): Cue => ({ at: filmB(tp.t), src: "sfxTap", vol: 1 })),
+  { at: CRASH - 2, src: "sfxWhooshShort", vol: 0.55 },
+  { at: CRASH, src: "sfxHit", vol: 0.55 },
+  { at: CRASH, src: "sfxSub", vol: 0.5 },
+  { at: TITLE + 10, src: "sfxThump", vol: 0.35 },
+  { at: SLIDE + 14, src: "sfxWhooshShort", vol: 0.35 },
+  { at: MOVE + 20, src: "sfxWoosh", vol: 0.25 },
+];

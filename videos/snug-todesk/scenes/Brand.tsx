@@ -12,6 +12,7 @@ import { DOTS_8YI } from "../components/dots";
 import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, rand, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, FPS, MONO, SANS, W } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const BRAND_FROM = beat(B.riso) - 20;
 export const BRAND_LEN = beat(B.stats) + 60 - BRAND_FROM;
@@ -282,3 +283,14 @@ export const Brand: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 第 16 拍撞停（全片第 1 处整画面冲击：一记重击 + 低频）、第 20 拍套准盖章、第 24 拍铺满、点阵弹出和迁徙 */
+export const BRAND_SFX: readonly Cue[] = [
+  { at: HIT - 8, src: "sfxWhooshShort", vol: 0.5 },
+  { at: HIT, src: "sfxHit", vol: 0.55 },
+  { at: HIT, src: "sfxSub", vol: 0.55 },
+  { at: SNAP, src: "sfxThump", vol: 0.7 },
+  { at: FLOOD + 6, src: "sfxWipe", vol: 0.45 },
+  ...[0, 7, 13, 18].map((d): Cue => ({ at: POP + d, src: "sfxPop", vol: 0.8 })),
+  { at: MIG + 14, src: "sfxWhoosh", vol: 0.35 },
+];

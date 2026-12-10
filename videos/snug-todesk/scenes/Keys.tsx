@@ -12,6 +12,7 @@ import { PHONE_J3, REC_SQUEEZE } from "../components/todesk";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp, rand, softShadow } from "../components/shotcraft";
 import { B, beat, C, FPS, H, SANS, W } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const KEYS_FROM = beat(B.keys) - 8;
 export const KEYS_LEN = beat(B.squeeze) + 2 - KEYS_FROM;
@@ -180,3 +181,12 @@ export const Keys: React.FC = () => {
   );
 };
 
+/** 斜切边扫过一声、键盘鼠标落桌、逐字敲键（两种键声交替）、点「保存」、手机竖起来一声嗖 */
+export const KEYS_SFX: readonly Cue[] = [
+  { at: WIPE + 12, src: "sfxWipe", vol: 0.45 },
+  { at: LAND_KB, src: "sfxThump", vol: 0.6 },
+  { at: LAND_MS, src: "sfxThump", vol: 0.3 },
+  ...Array.from({ length: TEXT.replace(/\n/g, "").length }, (_, i): Cue => ({ at: TYPE0 + i * TYPE_STEP, src: i % 2 ? "sfxType2" : "sfxType1", vol: 0.25 })),
+  { at: CLICK, src: "sfxClick", vol: 1 },
+  { at: HINGE + 30, src: "sfxWhoosh", vol: 0.4 },
+];

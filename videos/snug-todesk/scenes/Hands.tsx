@@ -14,7 +14,8 @@ import type { Shot, ShotKey } from "../../../engine/snug/desk/stage";
 import { PlaneBackdrop } from "../components/backdrop";
 import { TitleDemote } from "../components/caption";
 import { TODESK_DISPLAY } from "../components/todesk";
-import { at, EVENTS, LEAD, speedAt, T, TAIL, WINDOWS } from "../edl";
+import type { Cue } from "../components/sfx";
+import { at, EDL, EVENTS, LEAD, speedAt, T, TAIL, WINDOWS } from "../edl";
 import { RIG } from "../rig";
 import { C, MONO } from "../theme";
 
@@ -170,3 +171,14 @@ export const Hands: React.FC = () => (
     )}
   />
 );
+
+/** 三屏里每一次手指点按一声轻点（只算剪进片子里的）、四次窗口飞行各一声嗖、三个标题落定各一声闷响、ChatGPT 打字一段键声 */
+export const HANDS_SFX: readonly Cue[] = [
+  ...TOUCH_TAPS.filter((t) => EDL.inCut(t.t) && at(t.t) < T.end).map((t): Cue => ({ at: at(t.t), src: "sfxTap", vol: 0.9 })),
+  { at: extOut - 2 + Math.round((filled - extOut + 4) / 2), src: "sfxWhooshShort", vol: 0.35 },
+  { at: claudeBack - 4 + Math.round((claudeFull - claudeBack) / 2), src: "sfxWhooshShort", vol: 0.3 },
+  { at: safariOut - 8 + Math.round((safariIn - safariOut + 8) / 2), src: "sfxWhooshShort", vol: 0.35 },
+  { at: onPhone - 6 + Math.round((chat - onPhone + 14) / 2), src: "sfxWhooshShort", vol: 0.35 },
+  ...[T.claude, T.web, T.chat].map((t): Cue => ({ at: t + 14, src: "sfxThump", vol: 0.3 })),
+  { at: typing, src: "sfxKeyboard", vol: 0.3 },
+];

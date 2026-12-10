@@ -7,6 +7,7 @@ import { Wallpaper } from "../components/desk";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp } from "../components/shotcraft";
 import { B, beat, C, H, SANS, W } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const QUAD_FROM = beat(B.quad);
 export const QUAD_LEN = beat(B.unlock) + 30 - QUAD_FROM;
@@ -165,3 +166,13 @@ export const Quad: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 硬切进四格一声快门，「免费」章盖下，四格各自的关键动作错拍发声，飞散一声嗖 */
+export const QUAD_SFX: readonly Cue[] = [
+  { at: Q, src: "sfxShutter", vol: 0.35 },
+  { at: Q + 10, src: "sfxThump", vol: 0.4 },
+  { at: Q + 12, src: "sfxWhooshShort", vol: 0.2 },
+  { at: Q + 20, src: "sfxClick", vol: 1 },
+  { at: Q + 26, src: "sfxPop", vol: 0.7 },
+  { at: OUT + 12, src: "sfxWhoosh", vol: 0.45 },
+];

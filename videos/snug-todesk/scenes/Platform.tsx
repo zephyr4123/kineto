@@ -15,6 +15,7 @@ import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
 import { B, beat, C, H, SANS, W } from "../theme";
 import { RatingCard } from "./Stats";
+import type { Cue } from "../components/sfx";
 
 const FLIP = beat(B.hub) - 15;
 export const PLATFORM_FROM = FLIP;
@@ -261,3 +262,15 @@ export const Platform: React.FC = () => {
   );
 };
 
+/** 翻面一声翻页（落在侧棱那一刻）、六台设备弹出、光管接通一声扣上；线冲出、镜头跟线、框闭合；平板亮起、按住窗口、放下 */
+export const PLATFORM_SFX: readonly Cue[] = [
+  { at: FLIP + 15, src: "sfxFlip", vol: 0.55 },
+  ...[0, 1, 2, 3, 4, 5].map((k): Cue => ({ at: POP + k * 2 + 8, src: "sfxPop", vol: 0.55 })),
+  { at: PIPE + PIPE_DUR, src: "sfxSnap", vol: 0.6 },
+  { at: SHOOT + 8, src: "sfxWhooshShort", vol: 0.45 },
+  { at: PAN + 50, src: "sfxWoosh", vol: 0.35 },
+  { at: CLOSE + CLOSE_DUR, src: "sfxChop", vol: 0.45 },
+  { at: LIGHT, src: "sfxTap", vol: 0.9 },
+  { at: GRAB, src: "sfxClick", vol: 1 },
+  { at: DROP, src: "sfxClick", vol: 1 },
+];

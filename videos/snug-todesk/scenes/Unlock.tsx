@@ -7,6 +7,7 @@ import { AbsoluteFill } from "remotion";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp, softShadow } from "../components/shotcraft";
 import { B, beat, C, SANS } from "../theme";
+import type { Cue } from "../components/sfx";
 
 export const UNLOCK_FROM = beat(B.unlock) - 4;
 export const UNLOCK_LEN = beat(B.keys) + 40 - UNLOCK_FROM;
@@ -64,3 +65,6 @@ export const Unlock: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 六把锁逐个弹开，一把一声 */
+export const UNLOCK_SFX: readonly Cue[] = ITEMS.map((_, k): Cue => ({ at: U0 + k * STEP + 2, src: "sfxUnlock", vol: 0.55 }));
