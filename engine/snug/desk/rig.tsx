@@ -11,8 +11,12 @@ export type Screen = "external" | "builtin" | "phone";
 /** 一块屏的几档清晰度，从窄到宽：[这一档的宽度（像素）, 素材路径（给 staticFile 的）] */
 export type Ladder = readonly (readonly [number, string])[];
 
-/** 远程画面在手机屏幕里占的那一条（点，手机屏 440×956）：顶边离屏幕顶多远、多高 */
-export type Display = { top: number; h: number };
+/**
+ * 远程画面在手机屏幕里占的那一条（点，手机屏 440×956）：顶边离屏幕顶多远、多高。
+ * w 是手机录像铺开的宽度：不给就是屏宽 440，录像正好铺满；远控给的这一条比录像更瘦长时，按高度铺满、给 w > 440，
+ * 录像左右居中、两边被屏幕边裁掉（cover）。手指、标注的点坐标跟着录像走，裁掉的那两条上的点落在屏幕外。
+ */
+export type Display = { top: number; h: number; w?: number };
 /** UU远程 竖屏时远程画面的位置：上面是状态栏和标题，下面是它的工具栏 */
 export const UU_DISPLAY: Display = { top: DISPLAY_TOP, h: DISPLAY_H };
 
@@ -36,8 +40,8 @@ export type DeskRig = {
   display?: Display;
   /** 手机屏幕上远程画面以外的界面（工具栏、标题栏），用手机屏幕的点坐标（440×956）画。不给就是 UU远程 的工具栏 */
   chrome?: React.ReactNode;
-  /** 手机状态栏的字色：远程画面上方是浅色的用深色字（默认），是黑底的用浅色字 */
-  statusBar?: "dark" | "light";
+  /** 手机状态栏的字色：远程画面上方是浅色的用深色字（默认），是黑底的用浅色字；远控全屏、把状态栏藏掉的给 "none"（只剩灵动岛） */
+  statusBar?: "dark" | "light" | "none";
   /** 拖动前手指先按住停几帧再动（有的远控要长按才开始拖）。不给就是 0：落指即拖 */
   dragHold?: number;
 };

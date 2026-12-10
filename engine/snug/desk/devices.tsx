@@ -155,10 +155,12 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
     <>
       <FloorShadow x={pose.x} y={pose.y + (BODY_H / 2) * s + 40 * s} w={pose.w * 0.95} op={pose.op ?? 1} />
       <div style={{ position: "absolute", left: 0, top: 0, opacity: pose.op ?? 1 }}>
-        <Phone x={pose.x} y={pose.y} scale={s} rotate={pose.rot ?? 0} tiltX={pose.rx ?? 0} tiltY={pose.ry ?? 0} ink={statusBar}>
+        <Phone x={pose.x} y={pose.y} scale={s} rotate={pose.rot ?? 0} tiltX={pose.rx ?? 0} tiltY={pose.ry ?? 0} bar={statusBar !== "none"} ink={statusBar === "none" ? undefined : statusBar}>
           <div style={{ position: "absolute", left: 0, top: display.top, width: SW, height: display.h, overflow: "hidden", background: "#f4f5f8" }}>
-            {children}
-            {overlay}
+            <div style={{ position: "absolute", left: footageLeft(display), top: 0, width: footageW(display), height: display.h }}>
+              {children}
+              {overlay}
+            </div>
           </div>
           {chrome === undefined ? <UUToolbar /> : chrome}
         </Phone>
@@ -175,7 +177,7 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
               pointerEvents: "none",
             }}
           >
-            <div style={{ position: "absolute", left: RIM, top: RIM + display.top, width: SW, height: display.h }}>{hand}</div>
+            <div style={{ position: "absolute", left: RIM + footageLeft(display), top: RIM + display.top, width: footageW(display), height: display.h }}>{hand}</div>
           </div>
         ) : null}
       </div>
@@ -183,14 +185,18 @@ export const IPhone: React.FC<{ pose: Pose; children: React.ReactNode; overlay?:
   );
 };
 
-/** 手机屏录像的像素（1080×1900）→ 远程画面里的点 */
-export const phonePt = (px: number, py: number, display: Display = UU_DISPLAY) => ({ x: (px * SW) / 1080, y: (py * display.h) / 1900 });
+/** 手机录像铺开的宽度（点）和它左边离屏幕左边多远（录像比屏宽时是负数，两边裁掉） */
+const footageW = (display: Display) => display.w ?? SW;
+const footageLeft = (display: Display) => (SW - footageW(display)) / 2;
+
+/** 手机屏录像的像素（1080×1900）→ 远程画面里的点（以录像左上为原点） */
+export const phonePt = (px: number, py: number, display: Display = UU_DISPLAY) => ({ x: (px * footageW(display)) / 1080, y: (py * display.h) / 1900 });
 
 /** 设备屏幕上归一化坐标 (u, v) 在世界里的位置（不计立体旋转）；手机的 (u, v) 指远程画面 */
 export const screenPoint = (kind: "mon" | "mac" | "phone", p: Pose, u: number, v: number, display: Display = UU_DISPLAY) => {
   if (kind === "phone") {
     const s = p.w / BODY_W;
-    const px = RIM + u * SW;
+    const px = RIM + footageLeft(display) + u * footageW(display);
     const py = RIM + display.top + v * display.h;
     return { x: p.x + (px - BODY_W / 2) * s, y: p.y + (py - BODY_H / 2) * s };
   }
