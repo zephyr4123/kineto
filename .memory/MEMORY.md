@@ -27,4 +27,5 @@
 - [合作方图标全程正常形态](partner-icon-always-normal.md) — 不置灰、不压暗来表示「还没接通」；状态用开关、连线、位置、框来说
 - [定稿后清理过程产物](cleanup-after-delivery.md) — 合并后同一轮清掉打包缓存、临时目录、预览、本机素材副本；out/<id>/ 只留成片和封面
 - [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲一起定，定了之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；ToDesk 下单指滑、长按右键不上画面
+- [联合推广片要有主线](promo-needs-axis.md) — 先定圆心和轴，合作方与我们的项目挂在同一条轴上总分总；不先播合作方广告再突兀引出项目，不照搬上一支结构；大品牌合作方要立成就
 - [封面带卖点词](cover-selling-hooks.md) — 除了主题再放一两个最吸引点击的卖点（如「免费」「4K」）；大字钩子、小字说全

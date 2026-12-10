@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 195807af-e184-46fd-a084-8c4591a5fed3
-  modified: 2026-12-10T14:28:21.825Z
+  modified: 2026-12-10T14:39:04.318Z
 ---
 
 ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk 支持。主人要像向日葵、连连控那样做一支联合推广片，分支 `feat/snug-todesk`，方案文档 `videos/snug-todesk/brief.md`。
@@ -15,6 +15,8 @@ ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk �
 - 节奏：先把内容大纲讨论清楚；大纲定了之后，第一版交给我借助 shotcraft 全面发挥，「我就不干预你了」，主人说这是「一次比较大的尝试」
 
 **ToDesk 对接人要讲的（主人 2026-12-10 转达）：** 免费的「移动端外设键鼠连接」和「扩展屏」，再「稍微提及」年末限免；限免清单是官网资讯 todesk.com/news/815.html（2026-12-01，没写截止日，发片当天重查）。我在 brief C 节的落法还待主人看。
+
+**第二稿之后主人的意见（2026-12-10）：** ToDesk 是国内远控里国民级的产品，品牌要立住、成就要点出来；结构缺主线、像照抄连连控那支（见 [[promo-needs-axis]]）。第三稿立了圆心和轴：离电脑越来越远、设备越来越少（桌前扩展屏 → 外出外设键鼠 → 随身只有手机，加上 Snug），总分总，限免挪到落版。
 
 **ToDesk 下要避开的（snug 仓库 `docs/guide/limitations.md`）：** 单指滑不发到 Mac（改成按住约半秒再拖）、长按不是右键、拖选文字不可用，照 [[promo-play-to-strengths]] 不上画面。
 
