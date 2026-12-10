@@ -33,3 +33,4 @@
 - [遮掉字也看得懂](see-without-reading.md) — 每个画面都要有交互、图文并茂，没实录就代码画；总分不做成目录展开逐项亮的 PPT 页
 - [封面带卖点词](cover-selling-hooks.md) — 除了主题再放一两个最吸引点击的卖点（如「免费」「4K」）；大字钩子、小字说全
 - [方案只定讲什么](brief-defines-content-only.md) — 拿 shotcraft 当老师的片子，brief 不写画面和交互，开工后从样片和卡里淘
+- [App 图标不加框](app-icon-no-frame.md) — 只留图标本身，不垫白卡、不加外圈；图标素材有透明边，按底板裁
