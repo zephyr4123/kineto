@@ -13,7 +13,8 @@ import { TOP_ROW } from "../../../engine/snug/desk/layouts";
 import { assets } from "../assets.gen";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp, SpeedBlur } from "../components/shotcraft";
-import { PHONE_J3, REC_SQUEEZE, recPt } from "../components/todesk";
+import { PHONE_J3, REC_SQUEEZE, recPt, TODESK_DISPLAY, ToDeskChrome } from "../components/todesk";
+import { HANDOFF } from "../edl";
 import { B, beat, C, DISPLAY, FPS, H, SANS, W } from "../theme";
 import type { Cue } from "../components/sfx";
 
@@ -136,6 +137,17 @@ export const Snug: React.FC = () => {
                 </>
               ) : null}
             </Sequence>
+            {/* 让位的路上，屏幕换成下一镜三屏实录的第一帧（同样的 ToDesk 外观、录像左右裁到 2:1），交接时两台手机一模一样 */}
+            {g >= MOVE ? (
+              <div style={{ position: "absolute", inset: 0, opacity: ramp(g, MOVE + 4, MOVE_DUR - 10, EASE.smooth) }}>
+                <div style={{ position: "absolute", left: 0, top: TODESK_DISPLAY.top, width: SW, height: TODESK_DISPLAY.h, overflow: "hidden", background: "#f4f5f8" }}>
+                  <div style={{ position: "absolute", left: (SW - (TODESK_DISPLAY.w ?? SW)) / 2, top: 0, width: TODESK_DISPLAY.w, height: TODESK_DISPLAY.h }}>
+                    <Video src={staticFile(assets.phoneScreen540)} trimBefore={Math.round((HANDOFF - 1) * FPS)} playbackRate={0.02} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} objectFit="fill" />
+                  </div>
+                </div>
+                <ToDeskChrome />
+              </div>
+            ) : null}
             {/* 点按的指印 */}
             {TAPS.map((tp) => {
               const at = filmB(tp.t);

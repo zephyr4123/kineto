@@ -106,7 +106,7 @@ const Speed: React.FC<{ g: number }> = ({ g }) => {
 export const Hands: React.FC = () => (
   <DeskScene
     rig={RIG}
-    backdrop={(g, c) => <PlaneBackdrop g={g} cam={c} />}
+    backdrop={(g, c) => <PlaneBackdrop g={g} cam={c} on={Math.min(1, Math.max(0, (g - HANDS_FROM) / 40))} />}
     offset={HANDS_FROM}
     length={HANDS_LEN}
     keys={KEYS}
