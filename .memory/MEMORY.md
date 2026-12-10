@@ -23,7 +23,7 @@
 - [例子不是范围](examples-are-not-scope.md) — 主人随口举的例子是抛砖引玉；自己把全集查清、分类后再给方案
 - [配色与背景](video-backgrounds.md) — 亮色为主、暗色只做过渡；背景随场景换但色调统一、动效要丰富；定配色前先画对比图给主人选；不用网格、发光、毛玻璃这类 AI 味底，颜色从产品里取
 - [配乐来自网易云](music-from-netease.md) — 主人指定本机网易云目录里的文件，.ncm 先还原成 mp3；他已购买，不强调版权
-- [自己能做的活不派子 agent](no-subagents-for-build.md) — 做片子、写代码一个人做完，再和主人小步快跑地调；主人点名要并行才派
+- [自己能做的活不派子 agent](no-subagents-for-build.md) — 做片子、写代码一个人做完，再和主人小步快跑地调；终检也不派，直接渲出来给主人看；主人点名要并行才派
 - [合作方图标全程正常形态](partner-icon-always-normal.md) — 不置灰、不压暗来表示「还没接通」；状态用开关、连线、位置、框来说
 - [定稿后清理过程产物](cleanup-after-delivery.md) — 合并后同一轮清掉打包缓存、临时目录、预览、本机素材副本；out/<id>/ 只留成片和封面
 - [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲和主题色一起定，之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；竖版、「国民级远控」；ToDesk 下单指滑、长按右键不上画面
