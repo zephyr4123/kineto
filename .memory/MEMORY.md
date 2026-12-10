@@ -21,7 +21,7 @@
 - [Snug × 连连控推广片](snug-asklink-direction.md) — 主题是「已适配连连控」而不是再介绍 Snug；复用 snug-demo 三屏实录，只补连连控的 5%；榜单写「远控第一」在前加「免费榜 Top 5」；官方邀请和送会员不进片
 - [方向没定不开工](align-before-build.md) — 新片子先写方案文档 videos/<id>/brief.md，对着文档调，主人说开干再做
 - [例子不是范围](examples-are-not-scope.md) — 主人随口举的例子是抛砖引玉；自己把全集查清、分类后再给方案
-- [配色与背景](video-backgrounds.md) — 亮色为主、暗色只做过渡；背景随场景换但色调统一、动效要丰富；定配色前先画对比图给主人选
+- [配色与背景](video-backgrounds.md) — 亮色为主、暗色只做过渡；背景随场景换但色调统一、动效要丰富；定配色前先画对比图给主人选；不用网格、发光、毛玻璃这类 AI 味底，颜色从产品里取
 - [配乐来自网易云](music-from-netease.md) — 主人指定本机网易云目录里的文件，.ncm 先还原成 mp3；他已购买，不强调版权
 - [自己能做的活不派子 agent](no-subagents-for-build.md) — 做片子、写代码一个人做完，再和主人小步快跑地调；主人点名要并行才派
 - [合作方图标全程正常形态](partner-icon-always-normal.md) — 不置灰、不压暗来表示「还没接通」；状态用开关、连线、位置、框来说
