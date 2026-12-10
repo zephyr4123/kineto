@@ -16,7 +16,7 @@
 - [Snug 三屏实录演示](snug-demo-direction.md) — 实录不演绎、先打码；居中字标点题、标明三块屏，不分章；手指可视化、鼠标指针抹干净；字讲究不套模板；配乐不剪歌；收尾点 Star
 - [交付放 out/<id>/](deliverables-in-out.md) — 成片、封面、投稿页都复制到 out/<id>/ 再汇报，不只报 .kineto/cache 路径
 - [Snug × 向日葵联合发布](snug-sunlogin-direction.md) — 基于向日葵原片重做；实录高清化复用、亮色加橙、出向日葵 App 图标；口径写「向日葵官方适配」、落版先展示向日葵仓库；双系统用 logo 交互
-- [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账；设备走位衔接、动作卡底鼓、对位要实测；前后对比要挑明谁是原样、加了什么才变
+- [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账、要明暗交替；设备走位衔接、动作卡底鼓、对位要实测；前后对比要挑明谁是原样、加了什么才变
 - [宣传片扬长避短](promo-play-to-strengths.md) — 缺点和细微差异不上画面，限制留给 README；不演不等于演反的
 - [Snug × 连连控推广片](snug-asklink-direction.md) — 主题是「已适配连连控」而不是再介绍 Snug；复用 snug-demo 三屏实录，只补连连控的 5%；榜单写「远控第一」在前加「免费榜 Top 5」；官方邀请和送会员不进片
 - [方向没定不开工](align-before-build.md) — 新片子先写方案文档 videos/<id>/brief.md，对着文档调，主人说开干再做
@@ -26,9 +26,10 @@
 - [自己能做的活不派子 agent](no-subagents-for-build.md) — 做片子、写代码一个人做完，再和主人小步快跑地调；主人点名要并行才派
 - [合作方图标全程正常形态](partner-icon-always-normal.md) — 不置灰、不压暗来表示「还没接通」；状态用开关、连线、位置、框来说
 - [定稿后清理过程产物](cleanup-after-delivery.md) — 合并后同一轮清掉打包缓存、临时目录、预览、本机素材副本；out/<id>/ 只留成片和封面
-- [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲一起定，定了之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；ToDesk 下单指滑、长按右键不上画面
+- [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲和主题色一起定，之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；竖版、「国民级远控」；ToDesk 下单指滑、长按右键不上画面
 - [联合推广片要有主线](promo-needs-axis.md) — 先定圆心和轴，合作方与我们的项目挂在同一条轴上总分总；不先播合作方广告再突兀引出项目，不照搬上一支结构；大品牌合作方要立成就
 - [合作方数据照原话](partner-claims-verbatim.md) — 「累计服务 8 亿+ 用户」不写成「8 亿用户」；口径小分歧自己拍板，不拿去等对接人
 - [客观分析，不盲从](analyze-not-comply.md) — 主人提方案时先评估：认同的说理由、不同意的拿证据、缺的补上，有更好的直接提
 - [遮掉字也看得懂](see-without-reading.md) — 每个画面都要有交互、图文并茂，没实录就代码画；总分不做成目录展开逐项亮的 PPT 页
 - [封面带卖点词](cover-selling-hooks.md) — 除了主题再放一两个最吸引点击的卖点（如「免费」「4K」）；大字钩子、小字说全
+- [方案只定讲什么](brief-defines-content-only.md) — 拿 shotcraft 当老师的片子，brief 不写画面和交互，开工后从样片和卡里淘

@@ -14,4 +14,4 @@ metadata:
 
 **Why:** 配色和背景决定整支片子的气质，返工成本高；主人对「像铺了一张纯色」「深色太压抑」「千篇一律像 PPT」都明确反感过（[[snug-demo-direction]]、[[video-feature-structure]]）。
 
-**How to apply:** 新片方案阶段出一张配色对比图：每个方案给色板、背景怎么动、好处和风险，再给每一步的背景小样（能看出同一色调里怎么换）；用本地 HTML 截图，放 `out/<id>/palette/`，HTML 里带动效方便他在浏览器里看。对比图是过程产物，定稿后清掉（[[cleanup-after-delivery]]）。暗场只安排在有戏的转折处，一两秒。相关：[[video-transitions-motion]]、[[align-before-build]]
+**How to apply:** 新片方案阶段出一张配色对比图：每个方案给色板、背景怎么动、好处和风险，再给每一步的背景小样（能看出同一色调里怎么换）；用本地 HTML 截图，放 `out/<id>/palette/`，HTML 里带动效方便他在浏览器里看。对比图是过程产物，定稿后清掉（[[cleanup-after-delivery]]）。暗场只安排在有戏的转折处，一两秒。即使第一版交给我自主做（snug-todesk），主题色也是主人选：我在方案里写了「配色自己定」，他 2026-12-10 纠正「你得让我选一下这一期视频的主题色」。相关：[[video-transitions-motion]]、[[align-before-build]]

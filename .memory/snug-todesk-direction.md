@@ -1,6 +1,6 @@
 ---
 name: snug-todesk-direction
-description: Snug × ToDesk 联合推广片（2026-12-10 起）：大纲一起定，定了之后第一版全面用 video-shotcraft 自主做完，主人不中途干预
+description: Snug × ToDesk 联合推广片（2026-12-10 起）：大纲和主题色一起定，定了之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；竖版，标题「国民级远控」
 metadata:
   node_type: memory
   type: project
@@ -22,8 +22,10 @@ ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk �
 
 **第四稿之后（2026-12-10）：** 主人说结构「挺不错的」，但 ToDesk 一段的目录式三项展开像 PPT（[[see-without-reading]]）。第五稿改成镜头跟着一根 ToDesk 色的连接线一路推近、全程不切：网（成就）→ 中枢（全平台）→ 一张桌子（免费）→ 一部手机（Snug）。
 
+**第五稿之后（2026-12-10）：** 主人答了四件：竖版；片子里写「Snug × ToDesk　适配上线」，不提合作；手机录屏他来录（我列清单）；ToDesk 段标题「国民级远控」。同时纠正：第五稿把画面和交互写死了，跟「去 shotcraft 里淘」相反，方案只定内容（[[brief-defines-content-only]]）；加一条明暗交替、转场丰富（记在 [[video-transitions-motion]]）；主题色要他来选。第六稿删掉了所有画面描述，出了甲乙丙丁四套配色对比图（`out/snug-todesk/palette/`），等他选。
+
 **ToDesk 下要避开的（snug 仓库 `docs/guide/limitations.md`）：** 单指滑不发到 Mac（改成按住约半秒再拖）、长按不是右键、拖选文字不可用，照 [[promo-play-to-strengths]] 不上画面。
 
-**我的理解（brief 的 S6 写明了，主人还没表态）：** 全量用 shotcraft 包括它的独立终检子 agent、配色自己定不出对比图、中间产物不停下来确认。这和 [[no-subagents-for-build]]、[[video-backgrounds]] 的旧定法不同，主人有异议就照旧。
+**我的理解（brief 的 S6 写明了，主人还没表态）：** 全量用 shotcraft 包括它的独立终检子 agent、中间产物不停下来确认。这和 [[no-subagents-for-build]] 的旧定法不同，主人有异议就照旧。配色我原本想自己定，主人 2026-12-10 说要他选，照 [[video-backgrounds]] 出对比图。
 
 **How to apply:** 大纲阶段照 [[align-before-build]]，对着 brief 改、主人说开干再做。开干后按 shotcraft 的「自主自由创作」连续做到第一版，不逐阶段问；但 kineto 的仓库规矩（素材走 `./kineto asset add`、出片走 `./kineto render`、Remotion 版本统一）压过 shotcraft 自带的工程做法。结构和素材复用参照 [[snug-asklink-direction]]。
