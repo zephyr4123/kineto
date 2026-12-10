@@ -2,11 +2,11 @@
 // 小字把话说全「外设键鼠 · 扩展屏」（brief H3：限免会过期，不上封面）；旁边一台显示 Snug 屏的手机（ToDesk 实录那一格），
 // 背后是开场那两块斜着交叠的青、蓝色板。底和开场同一种白，不动。
 import { Video } from "@remotion/media";
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill, staticFile } from "remotion";
 import { Phone } from "../../../engine/snug/phone";
 import { assets } from "../assets.gen";
+import { AppIcon } from "../components/appicon";
 import { Plane } from "../components/planes";
-import { softShadow } from "../components/shotcraft";
 import { C, DISPLAY, FPS, SANS } from "../theme";
 
 /** 手机里那一格：Snug 的 App 资源库，菜单已收起 */
@@ -44,7 +44,7 @@ const Text: React.FC<{ at: Layout["text"] }> = ({ at }) => {
         <Plane x={235 * s} y={105 * s} len={130 * s} thick={30 * s} rot={40} color={C.cyan} radius={6 * s} />
         <Plane x={235 * s} y={105 * s} len={130 * s} thick={30 * s} rot={-40} color={C.blue} radius={6 * s} />
         {[assets.snugIcon, assets.todeskIcon].map((src, k) => (
-          <Img key={src} src={staticFile(src)} style={{ position: "absolute", left: (k ? 470 - 200 : 0) * s, top: 5 * s, width: 200 * s, height: 200 * s, borderRadius: 46 * s, boxShadow: softShadow(20 * s, { color: "#0b2a5c" }) }} />
+          <AppIcon key={src} src={src} size={184 * s} style={{ position: "absolute", left: (k ? 370 : 100) * s - 92 * s, top: 105 * s - 92 * s }} />
         ))}
       </div>
       <div style={{ marginTop: 44 * s, display: "flex", alignItems: "baseline", gap: 28 * s, fontFamily: DISPLAY, fontWeight: 800, fontSize: 132 * s, letterSpacing: "-0.02em", color: C.ink, whiteSpace: "nowrap", lineHeight: 1 }}>

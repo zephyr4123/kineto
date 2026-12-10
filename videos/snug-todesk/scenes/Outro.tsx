@@ -5,10 +5,11 @@
 //     第 156 拍（歌的最后一记鼓）字标压下：全片第 3 处整画面冲击。字标站满一秒多（R1）。
 //   落版卡：合影散开，字标升到上方，两张卡依次升起：ToDesk 去哪下，Snug 的 GitHub；指针点一下 Star。
 // 参照 video-shotcraft demos/outro/outro-group-photo-launch（Apache-2.0）：飞入曲线 bezier(0.34, 1.4, 0.44, 1)，帧数按 60 帧加倍。
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { assets } from "../assets.gen";
 import { Cursor } from "../components/desk";
 import { Device, DEVICE_SIZE, OS } from "../components/os";
+import { AppIcon } from "../components/appicon";
 import { Ambient } from "../components/ambient";
 import { Plane, useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow } from "../components/shotcraft";
@@ -34,13 +35,13 @@ type Item = { key: string; node: React.ReactNode; w: number; h: number };
 const chip = (text: React.ReactNode, w: number) => (
   <div style={{ width: w, height: 96, borderRadius: 48, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SANS, fontWeight: 900, fontSize: 46, color: C.deep, whiteSpace: "nowrap" }}>{text}</div>
 );
-const appIcon = (src: string) => <Img src={staticFile(src)} style={{ width: 132, height: 132, borderRadius: 30, boxShadow: "0 0 0 2px rgba(255,255,255,0.2)" }} />;
+const appIcon = (src: string) => <AppIcon src={src} size={120} />;
 const ITEMS: Item[] = [
   ...OS.map((os) => ({ key: os.key, node: <Device os={os} />, ...DEVICE_SIZE[os.device] })),
-  { key: "claude", node: appIcon(assets.iconClaude), w: 132, h: 132 },
-  { key: "safari", node: appIcon(assets.iconSafari), w: 132, h: 132 },
-  { key: "chatgpt", node: appIcon(assets.iconChatgpt), w: 132, h: 132 },
-  { key: "ghostty", node: appIcon(assets.iconGhostty), w: 132, h: 132 },
+  { key: "claude", node: appIcon(assets.iconClaude), w: 120, h: 120 },
+  { key: "safari", node: appIcon(assets.iconSafari), w: 120, h: 120 },
+  { key: "chatgpt", node: appIcon(assets.iconChatgpt), w: 120, h: 120 },
+  { key: "ghostty", node: appIcon(assets.iconGhostty), w: 120, h: 120 },
   { key: "users", node: chip("8 亿+", 230), w: 230, h: 96 },
   { key: "rating", node: chip(<><span style={{ color: "#FFB800", marginRight: 10 }}>★</span>4.7</>, 210), w: 210, h: 96 },
   { key: "free", node: chip("免费", 180), w: 180, h: 96 },
@@ -113,7 +114,7 @@ const Lockup: React.FC<{ g: number }> = ({ g }) => {
       <Plane x={540} y={LOCK_Y - 150} len={150} thick={34} rot={40} color={C.cyan} draw={xDraw} radius={6} />
       <Plane x={540} y={LOCK_Y - 150} len={150} thick={34} rot={-40} color={C.blue} draw={xDraw} from="end" radius={6} blend="normal" opacity={0.92} />
       {[assets.snugIcon, assets.todeskIcon].map((src, k) => (
-        <Img key={src} src={staticFile(src)} style={{ position: "absolute", left: 540 + (k ? 170 : -170) - 110, top: LOCK_Y - 150 - 110, width: 220, height: 220, borderRadius: 50, boxShadow: softShadow(24, { color: "#001a44", strength: 1.2 }), transform: `scale(${icon(k).toFixed(4)})` }} />
+        <AppIcon key={src} src={src} size={200} style={{ position: "absolute", left: 540 + (k ? 170 : -170) - 100, top: LOCK_Y - 150 - 100, transform: `scale(${icon(k).toFixed(4)})` }} />
       ))}
       <div style={{ position: "absolute", left: 0, right: 0, top: LOCK_Y + 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 34, fontFamily: DISPLAY, fontWeight: 800, fontSize: 128, color: "#FFFFFF", letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
         <span>{L.map((ch, i) => letter(ch, i))}</span>
@@ -131,7 +132,7 @@ const EndCard: React.FC<{ g: number; at: number; y: number; icon: string; name: 
   const pop = star && g >= STAR + 2 && g < STAR + 20 ? 1 + 0.18 * Math.sin(((g - STAR - 2) / 18) * Math.PI) : 1;
   return (
     <div style={{ position: "absolute", left: 90, width: 900, top: y, height: 236, borderRadius: 44, background: "#FFFFFF", boxShadow: softShadow(30, { color: "#001a44", strength: 1.3 }), opacity: k, transform: `translateY(${mix(80, 0, k).toFixed(1)}px)`, display: "flex", alignItems: "center", padding: "0 44px", boxSizing: "border-box", gap: 34 }}>
-      <Img src={staticFile(icon)} style={{ width: 140, height: 140, borderRadius: 32, boxShadow: "0 0 0 1.5px rgba(10,18,32,0.08)" }} />
+      <AppIcon src={icon} size={126} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 64, color: C.ink, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{name}</div>
         <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 32, color: C.ink2, marginTop: 10, whiteSpace: "nowrap" }}>{line}</div>

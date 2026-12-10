@@ -1,13 +1,14 @@
 // 第 4 镜 三个数（第 32–44 拍）：镜头卡 bottom-push-stack-wipe——新章连底色整屏从底边推上来，把旧章刚性顶出画外，
 // 连推三章、底色白 / 青 / 白，上缘带接缝阴影和受光边。每章一个数、配一个不看字也懂的图形：
 //   一 月均承载安全连接 50 亿+ 分钟：一圈分钟刻度顺时针逐格点亮，数字里程表式滚到 50（gauge-readout-moves 的读数感）
-//   二 40 万+ 企业客户：一片楼宇被从中心荡开的波纹逐栋点亮（radial-wave 的错峰），楼是通用图形，不画任何真实企业
+//   二 40 万+ 企业客户：一排七栋高矮不一的楼从地平线由中间向两边升起，窗带自下而上逐层亮起（错峰），楼是通用图形，不画任何真实企业
 //   三 App Store 4.7 分：照 App Store 评分区的样子做的评分卡，星逐颗填满到 4.7（product-card-progressive-assemble 的逐字段自建）
 // 参照 video-shotcraft demos/transition/bottom-push-stack-wipe/BottomPushStackWipe.tsx（Apache-2.0）：推入 26f@30 → 52 帧，
 // 曲线 bezier(0.12, 0.9, 0.2, 1)，接缝阴影 56px；数字和口径照 brief.md C2（ToDesk 官网原话）。
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { assets } from "../assets.gen";
 import { Ambient, type Tone } from "../components/ambient";
+import { AppIcon } from "../components/appicon";
 import { DigitRoll } from "../components/digitroll";
 import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
@@ -77,35 +78,58 @@ const Dial: React.FC<{ g: number }> = ({ g }) => {
   );
 };
 
-// ── 二：楼宇 ──
-const COLS = 6;
-const ROWS = 5;
-const CELL = 158;
-const GRID_TOP = 820;
-const Building: React.FC<{ kind: number; lit: number }> = ({ kind, lit }) => {
-  const h = [118, 96, 76][kind];
-  const w = [56, 78, 96][kind];
-  const cols = [2, 3, 4][kind];
-  const rows = [5, 4, 3][kind];
-  const x0 = (120 - w) / 2;
-  const y0 = 128 - h;
-  const fill = `rgba(255,255,255,${(0.0 + lit * 1).toFixed(3)})`;
+// ── 二：一排楼（城市天际线）──
+// 第二版是 30 栋小楼排成方阵，主人说密、看不懂；改成一排七栋高矮不一的楼，从地平线由中间向两边升起来，
+// 每层楼一条窗带，自下而上逐层亮成蓝色。少而大，一眼读作「企业」。
+const GROUND = 1560;
+const TOWERS: { x: number; w: number; h: number; floors: number }[] = [
+  { x: 150, w: 112, h: 330, floors: 3 },
+  { x: 282, w: 128, h: 470, floors: 4 },
+  { x: 418, w: 120, h: 380, floors: 3 },
+  { x: 540, w: 148, h: 620, floors: 5 },
+  { x: 664, w: 120, h: 430, floors: 4 },
+  { x: 798, w: 128, h: 540, floors: 4 },
+  { x: 930, w: 112, h: 360, floors: 3 },
+];
+const Tower: React.FC<{ g: number; i: number; t0: number }> = ({ g, i, t0 }) => {
+  const tw = TOWERS[i];
+  const order = Math.abs(i - 3);
+  const at = t0 + order * 6;
+  const rise = ramp(g, at, 34, EASE.overshoot);
+  if (rise <= 0) return null;
+  const h = tw.h * rise;
+  const pad = 18;
+  const bandH = (tw.h - 2 * pad - 40) / tw.floors;
   return (
-    <svg width={120} height={132} viewBox="0 0 120 132">
-      <rect x={x0} y={y0} width={w} height={h} rx={6} fill={fill} stroke="#FFFFFF" strokeWidth={4} strokeOpacity={0.55 + 0.45 * lit} />
-      {Array.from({ length: rows * cols }, (_, k) => {
-        const c = k % cols;
-        const r = Math.floor(k / cols);
-        const gw = (w - 16) / cols;
-        const gh = (h - 30) / rows;
-        return <rect key={k} x={x0 + 8 + c * gw + gw * 0.18} y={y0 + 10 + r * gh + gh * 0.2} width={gw * 0.64} height={gh * 0.55} rx={1.5} fill={C.ink} opacity={lit * 0.85} />;
-      })}
-      <rect x={x0 + w / 2 - 7} y={128 - 16} width={14} height={16} rx={2} fill={C.ink} opacity={lit * 0.85} />
-    </svg>
+    <div style={{ position: "absolute", left: tw.x - tw.w / 2, top: GROUND - h, width: tw.w, height: h, overflow: "hidden", borderRadius: "14px 14px 0 0" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: tw.h, background: "#FFFFFF" }}>
+        {Array.from({ length: tw.floors }, (_, f) => {
+          // 从底层往上逐层亮
+          const lit = ramp(g, at + 22 + f * 6, 10, EASE.out);
+          return (
+            <div
+              key={f}
+              style={{
+                position: "absolute",
+                left: pad,
+                right: pad,
+                bottom: 40 + pad + f * bandH,
+                height: bandH * 0.42,
+                borderRadius: 6,
+                background: lit > 0.5 ? C.blue : "rgba(0,80,86,0.16)",
+                transform: `scaleX(${lit > 0 && lit < 1 ? mix(0.6, 1, lit).toFixed(3) : 1})`,
+              }}
+            />
+          );
+        })}
+        <div style={{ position: "absolute", left: tw.w / 2 - 16, bottom: 0, width: 32, height: 40, borderRadius: "8px 8px 0 0", background: C.deep }} />
+      </div>
+    </div>
   );
 };
 const Buildings: React.FC<{ g: number }> = ({ g }) => {
   const t0 = land(1);
+  const ground = ramp(g, t0 - 6, 30, EASE.snappy);
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
@@ -115,22 +139,11 @@ const Buildings: React.FC<{ g: number }> = ({ g }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 580, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 68, color: C.ink, letterSpacing: "0.3em", paddingLeft: "0.3em", opacity: ramp(g, t0 + 6, 20, EASE.out) }}>
         企业客户
       </div>
-      {Array.from({ length: COLS * ROWS }, (_, k) => {
-        const c = k % COLS;
-        const r = Math.floor(k / COLS);
-        const x = 540 + (c - (COLS - 1) / 2) * CELL;
-        const y = GRID_TOP + r * CELL * 0.92;
-        const d = Math.hypot(c - (COLS - 1) / 2, (r - (ROWS - 1) / 2) * 1.1);
-        const at = t0 + 4 + d * 7;
-        const lit = ramp(g, at, 14, EASE.out);
-        const pop = g >= at && g < at + 20 ? 1 + 0.14 * Math.sin(((g - at) / 20) * Math.PI) : 1;
-        const kind = (c * 7 + r * 3) % 3;
-        return (
-          <div key={k} style={{ position: "absolute", left: x - 60, top: y, transform: `scale(${pop.toFixed(3)})`, transformOrigin: "50% 100%" }}>
-            <Building kind={kind} lit={lit} />
-          </div>
-        );
-      })}
+      {TOWERS.map((_, i) => (
+        <Tower key={i} g={g} i={i} t0={t0 + 4} />
+      ))}
+      {/* 地平线：从中间向两边画出 */}
+      <div style={{ position: "absolute", left: 60, right: 60, top: GROUND, height: 8, borderRadius: 4, background: C.ink, transformOrigin: "50% 50%", transform: `scaleX(${ground.toFixed(4)})` }} />
     </AbsoluteFill>
   );
 };
@@ -160,7 +173,7 @@ export const RatingCard: React.FC<{ g: number }> = ({ g }) => {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 26, ...rise(0) }}>
-          <Img src={staticFile(assets.todeskIcon)} style={{ width: 120, height: 120, borderRadius: 27, boxShadow: "0 0 0 1.5px rgba(10,18,32,0.08)" }} />
+          <AppIcon src={assets.todeskIcon} size={108} />
           <div>
             <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 60, color: C.ink, letterSpacing: "-0.02em", lineHeight: 1.1 }}>ToDesk</div>
             <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 36, color: C.mute, marginTop: 6 }}>App Store</div>
@@ -234,6 +247,6 @@ export const Stats: React.FC = () => {
 /** 三章各一声推上来的嗖（落在推入走到 95% 的那一刻）；楼宇亮起几声轻弹；评分卡的星逐颗一声轻点 */
 export const STATS_SFX: readonly Cue[] = [
   ...PUSH.map((p): Cue => ({ at: p + 10, src: "sfxWhooshShort", vol: 0.5 })),
-  ...[4, 12, 20].map((d): Cue => ({ at: land(1) + d, src: "sfxPop", vol: 0.7 })),
+  ...[4, 10, 16, 22].map((d): Cue => ({ at: land(1) + d, src: "sfxPop", vol: 0.6 })),
   ...[0, 1, 2, 3, 4].map((k): Cue => ({ at: land(2) + 18 + k * 6, src: "sfxTap", vol: 0.9 })),
 ];

@@ -6,14 +6,15 @@
 //   扩展屏一段照 cursor-flyover：光标先到、停一下再按，按下界面马上有反应；窗口被拖过 MacBook 屏幕上沿，从平板底边进去。
 // 参照 video-shotcraft demos/ui-entrance/integration-hub-map、demos/transition/line-carry-transition、
 // demos/camera/cursor-flyover（Apache-2.0）；帧数按 60 帧加倍。设备是通用外形，屏里只放系统标志。
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { MAC_RATIO, MacBook } from "../../../engine/snug/desk/devices";
 import { assets } from "../assets.gen";
 import { Cursor, Tablet, Wallpaper, Window } from "../components/desk";
+import { AppIcon } from "../components/appicon";
 import { Device, DEVICE_SIZE, OS, OsLabel } from "../components/os";
 import { Ambient } from "../components/ambient";
 import { useG } from "../components/planes";
-import { bezier, EASE, mix, ramp, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
+import { bezier, EASE, mix, ramp, SpeedBlur, velocity } from "../components/shotcraft";
 import { B, beat, C, H, SANS, W } from "../theme";
 import { RatingCard, STATS_FROM } from "./Stats";
 import type { Cue } from "../components/sfx";
@@ -75,7 +76,8 @@ const HubPage: React.FC<{ g: number }> = ({ g }) => {
               }),
             )
           : null}
-        {ripple > 0 && ripple < 1 ? <circle cx={HUB.x} cy={HUB.y} r={mix(130, 230, ripple)} fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={1 - ripple} /> : null}
+        {/* 接通的那一下：一圈波从图标外荡出去，起点就离图标有一段，免得读成图标的外框 */}
+        {ripple > 0 && ripple < 1 ? <circle cx={HUB.x} cy={HUB.y} r={mix(170, 460, ripple)} fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={0.8 * (1 - ripple) * (1 - ripple)} /> : null}
       </svg>
       {OS.map((os, k) => {
         const s = SPOTS[k];
@@ -90,9 +92,7 @@ const HubPage: React.FC<{ g: number }> = ({ g }) => {
           </div>
         );
       })}
-      <div style={{ position: "absolute", left: HUB.x - 120, top: HUB.y - 120, width: 240, height: 240, borderRadius: 56, background: "#FFFFFF", boxShadow: softShadow(30, { color: "#001a44", strength: 1.2 }), display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${ramp(g, POP - 6, 28, EASE.outBack).toFixed(4)})` }}>
-        <Img src={staticFile(assets.todeskIcon)} style={{ width: 200, height: 200 }} />
-      </div>
+      <AppIcon src={assets.todeskIcon} size={220} style={{ position: "absolute", left: HUB.x - 110, top: HUB.y - 110, transform: `scale(${ramp(g, POP - 6, 28, EASE.outBack).toFixed(4)})` }} />
     </AbsoluteFill>
   );
 };

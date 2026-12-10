@@ -2,11 +2,12 @@
 // 卡里的墨线十字准星换成两块叠印色板：青板、蓝板先后斜着划过整屏，交叉处相乘出深蓝，就是一个巨大的「×」；
 // 然后收成字标中间那个小「×」，两边的图标弹进来，「Snug」「ToDesk」逐字压印，「适配上线」打出来。
 // 参照 video-shotcraft demos/typography/brand-ink-open/BrandInkOpen.tsx（Apache-2.0），时长按 60 帧加倍、按拍子重排。
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { assets } from "../assets.gen";
 import { Ambient } from "../components/ambient";
+import { AppIcon } from "../components/appicon";
 import { Plane, useG } from "../components/planes";
-import { EASE, mix, ramp, softShadow } from "../components/shotcraft";
+import { EASE, mix, ramp } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, SANS } from "../theme";
 import type { Cue } from "../components/sfx";
 
@@ -82,21 +83,18 @@ export const Open: React.FC = () => {
         {[assets.snugIcon, assets.todeskIcon].map((src, i) => {
           const t = icon(i);
           const side = i === 0 ? -1 : 1;
-          const size = 214;
+          const size = 190;
           return (
-            <Img
+            <AppIcon
               key={src}
-              src={staticFile(src)}
+              src={src}
+              size={size}
               style={{
                 position: "absolute",
                 left: X_AT.x + side * mix(0, 170, t) - size / 2,
                 top: 650 - size / 2,
-                width: size,
-                height: size,
-                borderRadius: size * 0.225,
                 opacity: Math.min(1, t * 3),
                 transform: `scale(${mix(0.4, 1, t)})`,
-                boxShadow: softShadow(14, { color: "#0b2a5c", strength: 0.9 }),
               }}
             />
           );
