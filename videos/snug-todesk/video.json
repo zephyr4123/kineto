@@ -5,6 +5,8 @@
   "status": "draft",
   "tags": [],
   "createdAt": "2026-12-10T14:20:02.779Z",
-  "updatedAt": "2026-12-10T14:20:02.779Z",
-  "assets": {}
+  "updatedAt": "2026-12-10T14:57:09.814Z",
+  "assets": {
+    "music": "sha256:4671d1aedd8077a4289ab84165a622a14efdc712d39274fdbf1acbb642778c34"
+  }
 }
