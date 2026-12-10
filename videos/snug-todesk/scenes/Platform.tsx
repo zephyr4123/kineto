@@ -11,10 +11,11 @@ import { MAC_RATIO, MacBook } from "../../../engine/snug/desk/devices";
 import { assets } from "../assets.gen";
 import { Cursor, Tablet, Wallpaper, Window } from "../components/desk";
 import { Device, DEVICE_SIZE, OS, OsLabel } from "../components/os";
+import { Ambient } from "../components/ambient";
 import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
 import { B, beat, C, H, SANS, W } from "../theme";
-import { RatingCard } from "./Stats";
+import { RatingCard, STATS_FROM } from "./Stats";
 import type { Cue } from "../components/sfx";
 
 const FLIP = beat(B.hub) - 15;
@@ -46,6 +47,7 @@ const HubPage: React.FC<{ g: number }> = ({ g }) => {
   const ripple = ramp(g, PIPE + PIPE_DUR - 2, 30, EASE.out);
   return (
     <AbsoluteFill style={{ background: C.deep }}>
+      <Ambient g={g} t0={PLATFORM_FROM} tone="deep" angle={30} flip />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", fontFamily: SANS, fontWeight: 900, fontSize: 140, color: C.onDark, letterSpacing: "0.08em", paddingLeft: "0.08em", opacity: ramp(g, POP - 10, 20, EASE.out), transform: `translateY(${mix(30, 0, ramp(g, POP - 10, 30, EASE.snappy)).toFixed(1)}px)` }}>
         全平台
       </div>
@@ -182,6 +184,7 @@ const ExtendDesk: React.FC<{ g: number }> = ({ g }) => {
   const tag = ramp(g, LIGHT + 8, 24, EASE.outBack);
   return (
     <AbsoluteFill style={{ background: C.paper }}>
+      <Ambient g={g} t0={PLATFORM_FROM} tone="paper" angle={-40} flip />
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", alignItems: "center", gap: 28, opacity: rise(0), transform: `translateY(${mix(30, 0, rise(0)).toFixed(1)}px)` }}>
         <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 128, color: C.ink, letterSpacing: "0.04em" }}>扩展屏</span>
         <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 64, color: C.onDark, background: C.blue, borderRadius: 22, padding: "8px 26px", transform: `scale(${tag.toFixed(4)}) rotate(-6deg)` }}>免费</span>
@@ -234,6 +237,7 @@ export const Platform: React.FC = () => {
           <AbsoluteFill style={{ perspective: 2400 }}>
             <AbsoluteFill style={{ transform: `scale(${panelScale.toFixed(4)}) rotateY(${angle.toFixed(2)}deg)`, transformStyle: "preserve-3d" }}>
               <AbsoluteFill style={{ backfaceVisibility: "hidden", background: C.paper, borderRadius: 40 * pull, overflow: "hidden" }}>
+                <Ambient g={g} t0={STATS_FROM} tone="paper" angle={36} />
                 <RatingCard g={beat(43.6)} />
               </AbsoluteFill>
               <AbsoluteFill style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)", borderRadius: 40 * pull, overflow: "hidden" }}>

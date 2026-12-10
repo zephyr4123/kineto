@@ -57,4 +57,4 @@ const PLAN: readonly Act[] = [
 
 export const EDL = createEdl(PLAN, FPS);
 /** 场景里对时用的几个换算，意思见 engine/snug/desk/edl 的 Edl */
-export const { at, speedAt } = EDL;
+export const { at } = EDL;

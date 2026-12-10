@@ -9,6 +9,7 @@ import { AbsoluteFill, Img, staticFile } from "remotion";
 import { assets } from "../assets.gen";
 import { Cursor } from "../components/desk";
 import { Device, DEVICE_SIZE, OS } from "../components/os";
+import { Ambient } from "../components/ambient";
 import { Plane, useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, END, H, MONO, REPO_URL, SANS, W } from "../theme";
@@ -156,6 +157,8 @@ export const Outro: React.FC = () => {
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Flood g={g} />
+      {/* 铺满以后的底：同色系色板慢慢漂（和全片的叠印母题一致） */}
+      <Ambient g={g} t0={FLOOD} tone="deep" angle={-36} on={ramp(g, FLOOD + 30, 40, EASE.out)} />
       <AbsoluteFill style={{ transform: `translateY(${slam.toFixed(1)}px)` }}>
         {g >= SLAM && g < SLAM + 30 ? (
           <div style={{ position: "absolute", left: 540 - mix(120, 900, ramp(g, SLAM, 30, EASE.out)), top: LOCK_Y - 60 - mix(120, 900, ramp(g, SLAM, 30, EASE.out)), width: 2 * mix(120, 900, ramp(g, SLAM, 30, EASE.out)), height: 2 * mix(120, 900, ramp(g, SLAM, 30, EASE.out)), borderRadius: "50%", border: "6px solid rgba(255,255,255,0.6)", opacity: 1 - ramp(g, SLAM, 30, EASE.out) }} />

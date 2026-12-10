@@ -7,6 +7,7 @@
 // 曲线 bezier(0.12, 0.9, 0.2, 1)，接缝阴影 56px；数字和口径照 brief.md C2（ToDesk 官网原话）。
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import { assets } from "../assets.gen";
+import { Ambient, type Tone } from "../components/ambient";
 import { DigitRoll } from "../components/digitroll";
 import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, softShadow, SpeedBlur, velocity } from "../components/shotcraft";
@@ -27,11 +28,11 @@ const land = (i: number) => PUSH[i] - 6 + 22;
 export const brandShift = (g: number) => pushP(g, 0) * H;
 const stackY = (g: number) => (pushP(g, 0) + pushP(g, 1) + pushP(g, 2)) * H;
 
-const CH = [
-  { bg: C.paper, shade: "10,26,58" },
-  { bg: C.cyan, shade: "0,80,86" },
-  { bg: C.paper, shade: "10,26,58" },
-] as const;
+const CH: readonly { bg: string; shade: string; tone: Tone; angle: number; flip: boolean }[] = [
+  { bg: C.paper, shade: "10,26,58", tone: "paper", angle: -32, flip: false },
+  { bg: C.cyan, shade: "0,80,86", tone: "cyan", angle: 28, flip: true },
+  { bg: C.paper, shade: "10,26,58", tone: "paper", angle: 36, flip: false },
+];
 
 // ── 一：分钟刻度盘 ──
 const Dial: React.FC<{ g: number }> = ({ g }) => {
@@ -196,6 +197,7 @@ export const RatingCard: React.FC<{ g: number }> = ({ g }) => {
 
 const Chapter: React.FC<{ i: number; g: number }> = ({ i, g }) => (
   <AbsoluteFill style={{ background: CH[i].bg }}>
+    <Ambient g={g} t0={STATS_FROM} tone={CH[i].tone} angle={CH[i].angle} flip={CH[i].flip} />
     {i === 0 ? <Dial g={g} /> : i === 1 ? <Buildings g={g} /> : <RatingCard g={g} />}
   </AbsoluteFill>
 );

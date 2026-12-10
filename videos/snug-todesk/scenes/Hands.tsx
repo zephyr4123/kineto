@@ -4,7 +4,7 @@
 // 3. ChatGPT：搜索、点开没在运行的 ChatGPT；手机键盘打字、发出、回复。
 // 手机外观换成 ToDesk 的（顶上黑边、两个胶囊、录像左右裁到 2:1，见 rig.tsx）。三台设备、镜头、手指、窗口飞行是 engine/snug/desk 的，
 // 镜头关键帧沿用 snug-asklink 上手一段的走位（同一份素材、同一套事件），每段的字照 title-demote-to-label 先站稳再降成门牌。
-import { outExpo, outQuint, prog } from "../../../engine/motion";
+import { outExpo } from "../../../engine/motion";
 import { screenPoint } from "../../../engine/snug/desk/devices";
 import { TOUCH_TAPS } from "../../../engine/snug/desk/footage";
 import { cam, DUAL, MAC_HERO, MON_HERO, PHONE_CENTER, PHONE_LEFT, PHONE_MAX, READ, TOP_ROW, tilt, withCam } from "../../../engine/snug/desk/layouts";
@@ -15,9 +15,8 @@ import { PlaneBackdrop } from "../components/backdrop";
 import { TitleDemote } from "../components/caption";
 import { TODESK_DISPLAY } from "../components/todesk";
 import type { Cue } from "../components/sfx";
-import { at, EDL, EVENTS, LEAD, speedAt, T, TAIL, WINDOWS } from "../edl";
+import { at, EDL, EVENTS, LEAD, T, TAIL, WINDOWS } from "../edl";
 import { RIG } from "../rig";
-import { C, MONO } from "../theme";
 
 export const HANDS_FROM = T.claude - LEAD;
 export const HANDS_LEN = T.end + TAIL - HANDS_FROM;
@@ -90,19 +89,6 @@ const KEYS: readonly ShotKey[] = [
   [T.end + TAIL, withCam(tilt(PHONE_CENTER, -6, 2), cam(540, 960, 1.1))],
 ];
 
-/** 右上角的小标：这是实录，此刻快了几倍 */
-const Speed: React.FC<{ g: number }> = ({ g }) => {
-  const k = prog(g, T.claude - 20, 24, outExpo) * (1 - prog(g, T.end - 30, 20, outQuint));
-  if (k <= 0) return null;
-  const x = speedAt(g);
-  return (
-    <div style={{ position: "absolute", right: 56, top: 104, display: "flex", alignItems: "center", gap: 12, fontFamily: MONO, fontWeight: 600, fontSize: 28, color: C.ink2, opacity: k, whiteSpace: "nowrap" }}>
-      <span style={{ width: 12, height: 12, borderRadius: 6, background: "#FF4D4F", opacity: 0.55 + 0.45 * Math.sin(g / 9) }} />
-      实录{x > 1.05 ? ` ${x >= 10 ? Math.round(x) : x.toFixed(1)}×` : ""}
-    </div>
-  );
-};
-
 export const Hands: React.FC = () => (
   <DeskScene
     rig={RIG}
@@ -132,7 +118,6 @@ export const Hands: React.FC = () => (
     }}
     over={({ g }) => (
       <>
-        <Speed g={g} />
         <TitleDemote
           g={g}
           at={T.claude + 4}
@@ -141,7 +126,7 @@ export const Hands: React.FC = () => (
           latin
           items={[
             ["新建窗口", tapNew + 2],
-            ["自动铺满", filled - 4],
+            ["自适应铺满", filled - 4],
             ["字号放大", fontUp],
           ]}
         />
@@ -152,8 +137,8 @@ export const Hands: React.FC = () => (
           title="Safari"
           latin
           items={[
-            ["点开即上屏", safariIn - 20],
-            ["换下即归位", back - 6],
+            ["单击上屏", safariIn - 20],
+            ["自动归位", back - 6],
           ]}
         />
         <TitleDemote
@@ -163,8 +148,8 @@ export const Hands: React.FC = () => (
           title="ChatGPT"
           latin
           items={[
-            ["搜索打开", tapSearch + 30],
-            ["手机键盘输入", typing - 4],
+            ["应用搜索", tapSearch + 30],
+            ["原生键盘输入", typing - 4],
           ]}
         />
       </>

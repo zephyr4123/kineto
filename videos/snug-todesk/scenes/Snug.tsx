@@ -11,6 +11,7 @@ import { AbsoluteFill, Sequence, staticFile } from "remotion";
 import { BODY_W, onStage, Phone, SH, SW } from "../../../engine/snug/phone";
 import { TOP_ROW } from "../../../engine/snug/desk/layouts";
 import { assets } from "../assets.gen";
+import { Ambient } from "../components/ambient";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp, SpeedBlur } from "../components/shotcraft";
 import { PHONE_J3, REC_SQUEEZE, recPt, TODESK_DISPLAY, ToDeskChrome } from "../components/todesk";
@@ -110,6 +111,7 @@ export const Snug: React.FC = () => {
           {ripple < 0.98 ? <div style={{ position: "absolute", left: PHONE_J3.x - rippleR, top: PHONE_J3.y - rippleR, width: rippleR * 2, height: rippleR * 2, borderRadius: "50%", border: `8px solid ${C.cyan}`, boxSizing: "border-box", opacity: 1 - ripple }} /> : null}
         </>
       ) : null}
+      {ripple > 0.5 ? <Ambient g={g} t0={CRASH} tone="paper" angle={-30} on={ramp(g, CRASH + 20, 40, EASE.out)} /> : null}
       {g >= CRASH && g < CRASH + 2 ? <AbsoluteFill style={{ background: g === CRASH ? C.cyan : C.deep, opacity: g === CRASH ? 0.9 : 0.5 }} /> : null}
       <AbsoluteFill style={{ transform: `translate(${(sh * 0.4).toFixed(1)}px, ${sh.toFixed(1)}px) scale(${z.toFixed(4)})`, transformOrigin: `${PHONE_J3.x}px ${PHONE_J3.y}px` }}>
         <SpeedBlur vx={0} vy={vz * 900} amount={0.5} max={26}>
@@ -123,7 +125,7 @@ export const Snug: React.FC = () => {
                 <>
                   <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${((1 - sl) * 100).toFixed(2)}% 0 0)` }}>
                     <Video src={staticFile(assets.recTodesk)} trimBefore={Math.round(REC_SQUEEZE * FPS)} playbackRate={0.05} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} objectFit="fill" />
-                    <Chip text="原样" left={20} dark />
+                    <Chip text="默认显示" left={20} dark />
                   </div>
                   <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 0 0 ${(sl * 100).toFixed(2)}%)` }}>
                     <Chip text="Snug" right={20} />
@@ -187,8 +189,8 @@ export const Snug: React.FC = () => {
         ) : null}
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, top: 100, textAlign: "center", opacity: title, transform: `translateY(${mix(30, 0, title).toFixed(1)}px)`, whiteSpace: "nowrap" }}>
-        <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 112, color: C.ink, letterSpacing: "0.04em" }}>加上 </span>
-        <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 128, color: C.blue, letterSpacing: "-0.02em" }}>Snug</span>
+        <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 108, color: C.blue, letterSpacing: "-0.02em" }}>Snug</span>
+        <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 96, color: C.ink, letterSpacing: "0.04em", marginLeft: 24 }}>手机专属屏幕</span>
       </div>
     </AbsoluteFill>
   );

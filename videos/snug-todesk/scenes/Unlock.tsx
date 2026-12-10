@@ -4,6 +4,7 @@
 // 退场由下一场（外设键鼠）的斜切边带走，见 Keys.tsx。
 // 功能名照 ToDesk《年末送福利：部分会员功能限时免费体验！》原话（brief C4），发片当天要重查。
 import { AbsoluteFill } from "remotion";
+import { Ambient } from "../components/ambient";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp, softShadow } from "../components/shotcraft";
 import { B, beat, C, SANS } from "../theme";
@@ -29,6 +30,7 @@ export const Unlock: React.FC = () => {
   const g = useG(UNLOCK_FROM);
   return (
     <AbsoluteFill style={{ background: C.cyan }}>
+      <Ambient g={g} t0={UNLOCK_FROM} tone="cyan" angle={-38} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: SANS, fontWeight: 900, fontSize: 136, color: C.ink, letterSpacing: "0.06em", paddingLeft: "0.06em" }}>年末限免</div>
       {ITEMS.map((name, k) => {
         const at = U0 + k * STEP;

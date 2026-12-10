@@ -4,6 +4,7 @@
 // 参照 video-shotcraft demos/typography/brand-ink-open/BrandInkOpen.tsx（Apache-2.0），时长按 60 帧加倍、按拍子重排。
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import { assets } from "../assets.gen";
+import { Ambient } from "../components/ambient";
 import { Plane, useG } from "../components/planes";
 import { EASE, mix, ramp, softShadow } from "../components/shotcraft";
 import { B, beat, C, DISPLAY, SANS } from "../theme";
@@ -72,6 +73,8 @@ export const Open: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.paper, overflow: "hidden" }}>
       <AbsoluteFill style={{ opacity: 1 - out, transform: `translateY(${-out * 40}px) scale(${1 - out * 0.12})`, transformOrigin: "50% 52%" }}>
+        {/* 大「×」收小的同时，同角度的淡色板留在底上慢慢漂 */}
+        <Ambient g={g} t0={OPEN_FROM} tone="paper" angle={ANGLE_BIG} on={shrink} />
         <Plane x={cx} y={cy} len={len} thick={thick} rot={rot} color={C.cyan} draw={draw1} from="start" />
         <Plane x={cx} y={cy} len={len} thick={thick} rot={-rot} color={C.blue} draw={draw2} from="end" />
 

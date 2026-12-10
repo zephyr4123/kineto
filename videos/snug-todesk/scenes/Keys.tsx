@@ -9,6 +9,7 @@ import { Landscape, LH, LW, Phone } from "../../../engine/snug/phone";
 import { assets } from "../assets.gen";
 import { Cursor, Wallpaper } from "../components/desk";
 import { PHONE_J3, REC_SQUEEZE } from "../components/todesk";
+import { Ambient } from "../components/ambient";
 import { useG } from "../components/planes";
 import { EASE, mix, ramp, rand, softShadow } from "../components/shotcraft";
 import { B, beat, C, FPS, H, SANS, W } from "../theme";
@@ -23,7 +24,7 @@ const LAND_KB = beat(69);
 const LAND_MS = beat(69.6);
 const TYPE0 = beat(70);
 const TYPE_STEP = 5;
-const LINES = ["周会纪要", "1. 新版本本周上线", "2. 远程办公用外接键鼠"];
+const LINES = ["周会纪要", "1. 新版本本周发布", "2. 移动办公支持外设键鼠"];
 const TEXT = LINES.join("\n");
 const TYPE_END = TYPE0 + TEXT.replace(/\n/g, "").length * TYPE_STEP;
 const MOUSE = TYPE_END + 8;
@@ -135,6 +136,7 @@ export const Keys: React.FC = () => {
     <>
     <AbsoluteFill style={{ clipPath: wipe < 1 ? `polygon(-2000px 0, ${edge + tilt}px 0, ${edge - tilt}px ${H}px, -2000px ${H}px)` : undefined }}>
       <AbsoluteFill style={{ background: C.paper }} />
+      <Ambient g={g} t0={KEYS_FROM} tone="paper" angle={24} flip />
       <AbsoluteFill style={{ background: C.ink, opacity: bg }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 170, display: "flex", justifyContent: "center", alignItems: "center", gap: 28, opacity: title, transform: `translateY(${mix(30, 0, title).toFixed(1)}px)` }}>
         <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 128, color: C.ink, letterSpacing: "0.04em" }}>外设键鼠</span>
