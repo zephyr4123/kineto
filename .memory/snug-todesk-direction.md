@@ -24,6 +24,10 @@ ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk �
 
 **第五稿之后（2026-12-10）：** 主人答了四件：竖版；片子里写「Snug × ToDesk　适配上线」，不提合作；手机录屏他来录（我列清单）；ToDesk 段标题「国民级远控」。同时纠正：第五稿把画面和交互写死了，跟「去 shotcraft 里淘」相反，方案只定内容（[[brief-defines-content-only]]）；加一条明暗交替、转场丰富（记在 [[video-transitions-motion]]）；主题色要他来选。第六稿删掉了所有画面描述，出了甲乙丙丁四套配色对比图（`out/snug-todesk/palette/`），等他选。
 
+**主题色（2026-12-10）：** 第一轮被主人说 AI 味重（见 [[video-backgrounds]]），第二轮主人选定丙「叠印」：纯白底上青、蓝两块大色板交叠，叠出的深蓝铺满整屏就是暗场；颜色取自两家产品，色板本身当转场。
+
+**录屏（2026-12-10）：** 清单在 brief D2。核对发现 Snug 给 ToDesk 配的手机屏是 2:1，旧三屏实录的手机屏是 UU 时期的 1080×1900，且 README 里写着「为 UU远程 打造」，所以建议 J5 在 ToDesk 上重录（G10，待主人定）。
+
 **ToDesk 下要避开的（snug 仓库 `docs/guide/limitations.md`）：** 单指滑不发到 Mac（改成按住约半秒再拖）、长按不是右键、拖选文字不可用，照 [[promo-play-to-strengths]] 不上画面。
 
 **我的理解（brief 的 S6 写明了，主人还没表态）：** 全量用 shotcraft 包括它的独立终检子 agent、中间产物不停下来确认。这和 [[no-subagents-for-build]] 的旧定法不同，主人有异议就照旧。配色我原本想自己定，主人 2026-12-10 说要他选，照 [[video-backgrounds]] 出对比图。
