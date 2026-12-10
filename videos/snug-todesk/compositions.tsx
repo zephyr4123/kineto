@@ -1,6 +1,13 @@
 import { Composition } from "remotion";
 import { Brand, BRAND_LEN } from "./scenes/Brand";
 import { Open, OPEN_LEN } from "./scenes/Open";
+import { Outro, OUTRO_LEN } from "./scenes/Outro";
+import { Hands, HANDS_LEN } from "./scenes/Hands";
+import { Keys, KEYS_LEN } from "./scenes/Keys";
+import { Quad, QUAD_LEN } from "./scenes/Quad";
+import { Snug, SNUG_LEN } from "./scenes/Snug";
+import { Unlock, UNLOCK_LEN } from "./scenes/Unlock";
+import { Platform, PLATFORM_LEN } from "./scenes/Platform";
 import { Stats, STATS_LEN } from "./scenes/Stats";
 import { END, FPS, H, W } from "./theme";
 import { Video } from "./Video";
@@ -12,5 +19,12 @@ export const Compositions: React.FC = () => (
     <Composition id="snug-todesk-open" component={Open} durationInFrames={OPEN_LEN} fps={FPS} width={W} height={H} />
     <Composition id="snug-todesk-brand" component={Brand} durationInFrames={BRAND_LEN} fps={FPS} width={W} height={H} />
     <Composition id="snug-todesk-stats" component={Stats} durationInFrames={STATS_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-platform" component={Platform} durationInFrames={PLATFORM_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-quad" component={Quad} durationInFrames={QUAD_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-unlock" component={Unlock} durationInFrames={UNLOCK_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-keys" component={Keys} durationInFrames={KEYS_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-snug" component={Snug} durationInFrames={SNUG_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-hands" component={Hands} durationInFrames={HANDS_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-outro" component={Outro} durationInFrames={OUTRO_LEN} fps={FPS} width={W} height={H} />
   </>
 );
