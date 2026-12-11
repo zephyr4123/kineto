@@ -73,7 +73,7 @@ export const Video: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
       <Sequence name="四项免费" from={QUAD_FROM} durationInFrames={QUAD_LEN}>
         <Quad />
       </Sequence>
-      <Sequence name="外设键鼠" from={KEYS_FROM} durationInFrames={KEYS_LEN}>
+      <Sequence name="移动端外接键鼠" from={KEYS_FROM} durationInFrames={KEYS_LEN}>
         <Keys />
       </Sequence>
       <Sequence name="转折 → 注入 → 原生屏适配" from={SNUG_FROM} durationInFrames={SNUG_LEN}>

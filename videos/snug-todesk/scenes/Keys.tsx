@@ -1,4 +1,4 @@
-// 第 9 镜 外设键鼠（第 68–76 拍）：横放在支架上的手机，键盘、鼠标从上方落到桌面上接好（element-body-moves 的接触影：
+// 第 9 镜 移动端外接键鼠（第 68–76 拍；功能名照 ToDesk 对接人给的叫法，原为「外设键鼠」）：横放在支架上的手机，键盘、鼠标从上方落到桌面上接好（element-body-moves 的接触影：
 // 悬空时影子大而淡、落地时收紧变实，落地有一下回弹），敲的字一个个落进手机里的远程 Mac，鼠标一推，远程的指针跟着去点「保存」。
 // 最后键鼠收走、支架淡掉，手机转成竖拿、放大到下一镜的位置，屏幕换成 ToDesk 实录的第一帧——桌面挤在中间一条（接 J3）。
 // 进场：一道斜切的边带着青、蓝两条色带从左扫到右，把上一镜（年末限免）推走，斜边角度取自 ToDesk 图标的斜色板。
@@ -24,7 +24,7 @@ const LAND_KB = beat(69);
 const LAND_MS = beat(69.6);
 const TYPE0 = beat(70);
 const TYPE_STEP = 5;
-const LINES = ["周会纪要", "1. 新版本本周发布", "2. 移动办公支持外设键鼠"];
+const LINES = ["周会纪要", "1. 新版本本周发布", "2. 移动端支持外接键鼠"];
 const TEXT = LINES.join("\n");
 const TYPE_END = TYPE0 + TEXT.replace(/\n/g, "").length * TYPE_STEP;
 const MOUSE = TYPE_END + 8;
@@ -139,7 +139,8 @@ export const Keys: React.FC = () => {
       <Ambient g={g} t0={KEYS_FROM} tone="paper" angle={24} flip />
       <AbsoluteFill style={{ background: C.ink, opacity: bg }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 170, display: "flex", justifyContent: "center", alignItems: "center", gap: 28, opacity: title, transform: `translateY(${mix(30, 0, title).toFixed(1)}px)` }}>
-        <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 128, color: C.ink, letterSpacing: "0.04em" }}>外设键鼠</span>
+        {/* 七个字比别章的标题长，字号从 128 收到 104，连「免费」角标一行放得下 */}
+        <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 104, color: C.ink, letterSpacing: "0.04em", whiteSpace: "nowrap" }}>移动端外接键鼠</span>
         <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 64, color: C.onDark, background: C.blue, borderRadius: 22, padding: "8px 26px", transform: `scale(${tag.toFixed(4)}) rotate(-6deg)` }}>免费</span>
       </div>
       {/* 支架 */}
