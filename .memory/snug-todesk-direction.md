@@ -37,3 +37,5 @@ ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk �
 **How to apply:** 大纲阶段照 [[align-before-build]]，对着 brief 改、主人说开干再做。开干后按 shotcraft 的「自主自由创作」连续做到第一版，不逐阶段问；但 kineto 的仓库规矩（素材走 `./kineto asset add`、出片走 `./kineto render`、Remotion 版本统一）压过 shotcraft 自带的工程做法。结构和素材复用参照 [[snug-asklink-direction]]。
 
 **第四版之后（2026-12-10）：** shotcraft 的数据图卡主人看了说「太简单」「data 这一部分确实不是太行」，Star 那一镜改为按自己的审美手搓，不受 shotcraft 限制；其余镜头照旧以 shotcraft 为老师。两种模式要有看得见的点按结果（[[tap-needs-feedback]]）。
+
+**定稿后（2026-12-10）：** 对接人改了用户数口径：片子里写「用户支持数 3 亿+」（官网首页），不再用「累计服务 8 亿+ 用户」。

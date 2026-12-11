@@ -1,6 +1,6 @@
 // 第 13 镜 落版（第 144 拍到片尾）：
 //   叠印铺满：青、蓝两块斜边色板从两侧盖住三屏舞台，交叠处是两色相乘的深蓝——全片的母题第二次当转场用（第 3 镜是竖边，这里是斜边）。
-//   合影：镜头卡 outro-group-photo-launch——片子里演过的东西（六个平台的设备、键盘鼠标、四个 App 图标、8 亿+、4.7 分、免费）
+//   合影：镜头卡 outro-group-photo-launch——片子里演过的东西（六个平台的设备、键盘鼠标、四个 App 图标、3 亿+、4.7 分、免费）
 //     从四方带着旋转飞来，每 4 帧一个、真过冲落位，围成一圈；字标 Snug × ToDesk 逐字压印登场时它们退到后排。
 //     第 156 拍（歌的最后一记鼓）字标压下：全片第 3 处整画面冲击。字标站满一秒多（R1）。
 //   落版卡：合影散开，字标升到上方，两张卡依次升起：ToDesk 去哪下，Snug 的 GitHub；指针点一下 Star。
@@ -42,7 +42,7 @@ const ITEMS: Item[] = [
   { key: "safari", node: appIcon(assets.iconSafari), w: 120, h: 120 },
   { key: "chatgpt", node: appIcon(assets.iconChatgpt), w: 120, h: 120 },
   { key: "ghostty", node: appIcon(assets.iconGhostty), w: 120, h: 120 },
-  { key: "users", node: chip("8 亿+", 230), w: 230, h: 96 },
+  { key: "users", node: chip("3 亿+", 230), w: 230, h: 96 },
   { key: "rating", node: chip(<><span style={{ color: "#FFB800", marginRight: 10 }}>★</span>4.7</>, 210), w: 210, h: 96 },
   { key: "free", node: chip("免费", 180), w: 180, h: 96 },
   {

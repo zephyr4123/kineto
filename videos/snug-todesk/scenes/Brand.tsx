@@ -3,7 +3,8 @@
 // 反向错位、衰减震荡，第 20 拍啪地硬切套准——两版相乘正好是叠色深蓝；套准后「上线五年」升起，下面五格一格一年依次填满。
 // 第 3 镜 叠印铺满：青板从左、蓝板从右推进来盖满整屏，叠成深蓝暗场；标题按 title-demote-to-label 降成左上角门牌；
 // ToDesk 图标留在台上、缩到画面中间，镜头卡 radial-ripple-phone-chips：四圈同心圆从图标往外荡开、错相呼吸，
-// 八个用户头像逐个落到圈上慢慢绕着转——「累计服务 8 亿+ 用户」，数字里程表式滚出来。
+// 八个用户头像逐个落到圈上慢慢绕着转——「用户支持数 3亿+」，数字里程表式滚出来。
+// （口径是 ToDesk 对接人定的「用户支持数 3 亿+」，官网首页原话；之前用的关于页「累计服务 8 亿+ 用户」按对接人要求换掉。）
 // （第二版的图标原野、第一版的点阵聚字都太密，主人说「密集恐惧症」「看不懂」，换成这种少而清楚的图形。）
 // 参照 video-shotcraft demos/effects/riso-print-hits/RisoMisregistrationHit.tsx、demos/effects/radial-ripple-phone-chips、
 // demos/typography/title-demote-to-label（Apache-2.0）：参数按 60 帧加倍；竖屏重排；配色换成叠印的青、蓝；
@@ -141,12 +142,11 @@ const Users: React.FC<{ g: number }> = ({ g }) => {
         );
       })}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1410, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 64, color: C.onDark, letterSpacing: "0.3em", paddingLeft: "0.3em", opacity: capIn, transform: `translateY(${mix(30, 0, capIn).toFixed(1)}px)` }}>
-        累计服务
+        用户支持数
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1490, display: "flex", justifyContent: "center", alignItems: "flex-end", opacity: capIn }}>
-        <DigitRoll value="8" g={g} start={beat(27)} fontSize={236} color={C.onDark} font={DISPLAY} />
+        <DigitRoll value="3" g={g} start={beat(27)} fontSize={236} color={C.onDark} font={DISPLAY} />
         <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 150, lineHeight: "230px", color: C.onDark, marginLeft: 8 }}>亿+</span>
-        <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 64, lineHeight: "200px", color: C.onDark, marginLeft: 22 }}>用户</span>
       </div>
     </>
   );
