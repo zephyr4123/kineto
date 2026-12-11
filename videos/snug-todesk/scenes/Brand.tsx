@@ -1,6 +1,6 @@
 // 第 2、3 镜 国民级远控（第 16–32 拍）。
 // 第 2 镜 镜头卡 riso-print-hits：ToDesk 图标和名字先弹出；一行「国民级远控」撞停瞬间裂成两份单色印版（青版、蓝版，multiply 叠在白纸上），
-// 反向错位、衰减震荡，第 20 拍啪地硬切套准——两版相乘正好是叠色深蓝；套准后「上线五年」升起，下面五格一格一年依次填满。
+// 反向错位、衰减震荡，第 20 拍啪地硬切套准——两版相乘正好是叠色深蓝；套准后「上线六年」升起，下面六格一格一年依次填满。
 // 第 3 镜 叠印铺满：青板从左、蓝板从右推进来盖满整屏，叠成深蓝暗场；标题按 title-demote-to-label 降成左上角门牌；
 // ToDesk 图标留在台上、缩到画面中间，镜头卡 radial-ripple-phone-chips：四圈同心圆从图标往外荡开、错相呼吸，
 // 八个用户头像逐个落到圈上慢慢绕着转——「用户支持数 3亿+」，数字里程表式滚出来。
@@ -43,7 +43,8 @@ const LOGO_A = { x: 540, y: 660, s: 280 };
 const LOGO_B = { x: 540, y: 820, s: 196 };
 const NAME_A = 72;
 const NAME_B = 60;
-/** 「上线五年」和下面那五格 */
+/** 「上线六年」和下面那六格（一格一年；年数是主人定的，定稿后由五年改为六年） */
+const YEARS = 6;
 const SUB_Y = 1236;
 const TRACK_Y = 1350;
 const SEG_W = 104;
@@ -192,12 +193,12 @@ export const Brand: React.FC = () => {
     <AbsoluteFill style={{ background: C.paper, overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${(cam * kick).toFixed(5)})`, transformOrigin: "40% 45%" }}>
         <Ambient g={g} t0={BRAND_FROM} tone="paper" angle={34} on={ramp(g, HIT - 30, 40, EASE.out)} />
-        {/* 上线五年：一行字 + 五格，一格一年依次填满 */}
+        {/* 上线六年：一行字 + 六格，一格一年依次填满 */}
         <div style={{ position: "absolute", left: 0, right: 0, top: SUB_Y, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 68, color: C.ink, letterSpacing: "0.3em", paddingLeft: "0.3em", opacity: sub * (1 - subOut), transform: `translateY(${mix(26, 0, sub).toFixed(1)}px)` }}>
-          上线五年
+          上线六年
         </div>
-        <div style={{ position: "absolute", left: (W - (5 * SEG_W + 4 * SEG_GAP)) / 2, top: TRACK_Y, display: "flex", gap: SEG_GAP, opacity: sub * (1 - subOut) }}>
-          {[0, 1, 2, 3, 4].map((k) => {
+        <div style={{ position: "absolute", left: (W - (YEARS * SEG_W + (YEARS - 1) * SEG_GAP)) / 2, top: TRACK_Y, display: "flex", gap: SEG_GAP, opacity: sub * (1 - subOut) }}>
+          {Array.from({ length: YEARS }, (_, k) => {
             const f = ramp(g, SEG_FILL(k), 12, EASE.out);
             return (
               <div key={k} style={{ position: "relative", width: SEG_W, height: 18, borderRadius: 9, background: "rgba(10,18,32,0.1)", overflow: "hidden" }}>
@@ -294,14 +295,14 @@ export const Brand: React.FC = () => {
   );
 };
 
-/** 第 16 拍撞停（全片第 1 处整画面冲击：一记重击 + 低频）、第 20 拍套准、五格逐格填满、第 24 拍铺满、圈荡开、头像弹出 */
+/** 第 16 拍撞停（全片第 1 处整画面冲击：一记重击 + 低频）、第 20 拍套准、六格逐格填满、第 24 拍铺满、圈荡开、头像弹出 */
 export const BRAND_SFX: readonly Cue[] = [
   { at: HIT - 24, src: "sfxPop", vol: 0.6 },
   { at: HIT - 8, src: "sfxWhooshShort", vol: 0.5 },
   { at: HIT, src: "sfxHit", vol: 0.55 },
   { at: HIT, src: "sfxSub", vol: 0.55 },
   { at: SNAP, src: "sfxThump", vol: 0.7 },
-  ...[0, 1, 2, 3, 4].map((k): Cue => ({ at: SEG_FILL(k), src: "sfxTap", vol: 0.45 })),
+  ...Array.from({ length: YEARS }, (_, k): Cue => ({ at: SEG_FILL(k), src: "sfxTap", vol: 0.45 })),
   { at: FLOOD + 6, src: "sfxWipe", vol: 0.45 },
   { at: RING_IN(0), src: "sfxWhoosh", vol: 0.3 },
   ...[0, 2, 4, 6].map((i): Cue => ({ at: POP + i * 5, src: "sfxPop", vol: 0.7 })),
