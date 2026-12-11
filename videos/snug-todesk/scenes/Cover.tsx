@@ -1,38 +1,48 @@
-// 封面（竖、横各一张）：两枚图标夹一个叠印「×」、字标 Snug × ToDesk、一行「适配上线」，卖点大字「免费」、
-// 小字把话说全「外设键鼠 · 扩展屏」（brief H3：限免会过期，不上封面）；旁边一台显示 Snug 屏的手机（ToDesk 实录那一格），
+// 封面（竖、横各一张）：两枚图标夹一个叠印「×」、字标 Snug × ToDesk、一行「适配上线」，卖点大字「竖屏铺满」、
+// 小字「原生屏适配 · 免费开源」（README 原话「Snug 免费开源」）。下面两台手机就是片子里原生屏适配那一组对比：
+// 左边 ToDesk 默认显示（桌面挤在中间一条），右边 Snug 屏铺满，两格都是 ToDesk 实录；不看字也看得出「铺满了」。
+// 第一版封面拿 ToDesk 的免费功能「外设键鼠 · 扩展屏」当卖点，主人说偏了：这支片子的主角是适配，封面讲适配带来的结果。
 // 背后是开场那两块斜着交叠的青、蓝色板。底和开场同一种白，不动。
 import { Video } from "@remotion/media";
 import { AbsoluteFill, staticFile } from "remotion";
 import { Phone } from "../../../engine/snug/phone";
 import { assets } from "../assets.gen";
 import { AppIcon } from "../components/appicon";
+import { REC_SQUEEZE } from "../components/todesk";
 import { Plane } from "../components/planes";
 import { C, DISPLAY, FPS, SANS } from "../theme";
 
-/** 手机里那一格：Snug 的 App 资源库，菜单已收起 */
+/** 手机里那一格：右边 Snug 的 App 资源库（菜单已收起），左边 ToDesk 默认显示（片子里同一帧） */
 const SHOT_S = 23;
 
 type Layout = {
   w: number;
   h: number;
   text: { x: number; y: number; align: "center" | "left"; s: number };
-  phone: { x: number; y: number; s: number; rot: number };
+  /** 左：默认显示；右：Snug */
+  phones: [{ x: number; y: number; s: number; rot: number }, { x: number; y: number; s: number; rot: number }];
   planes: { x: number; y: number; len: number; thick: number; rot: number };
 };
 
 const PORTRAIT: Layout = {
   w: 1080,
   h: 1920,
-  text: { x: 0, y: 150, align: "center", s: 1 },
-  phone: { x: 540, y: 1530, s: 0.78, rot: -6 },
-  planes: { x: 540, y: 1460, len: 2200, thick: 300, rot: 34 },
+  text: { x: 0, y: 110, align: "center", s: 0.94 },
+  phones: [
+    { x: 292, y: 1480, s: 0.76, rot: -7 },
+    { x: 776, y: 1440, s: 0.84, rot: 5 },
+  ],
+  planes: { x: 540, y: 1440, len: 2200, thick: 300, rot: 34 },
 };
 const LANDSCAPE: Layout = {
   w: 1920,
   h: 1080,
-  text: { x: 130, y: 170, align: "left", s: 0.92 },
-  phone: { x: 1440, y: 560, s: 0.84, rot: -6 },
-  planes: { x: 1440, y: 540, len: 1900, thick: 280, rot: 52 },
+  text: { x: 110, y: 110, align: "left", s: 0.84 },
+  phones: [
+    { x: 1268, y: 590, s: 0.74, rot: -7 },
+    { x: 1664, y: 560, s: 0.8, rot: 5 },
+  ],
+  planes: { x: 1470, y: 540, len: 1900, thick: 280, rot: 52 },
 };
 
 const Text: React.FC<{ at: Layout["text"] }> = ({ at }) => {
@@ -53,21 +63,31 @@ const Text: React.FC<{ at: Layout["text"] }> = ({ at }) => {
         <span>ToDesk</span>
       </div>
       <div style={{ marginTop: 34 * s, fontFamily: SANS, fontWeight: 800, fontSize: 60 * s, letterSpacing: "0.34em", marginRight: "-0.34em", color: C.ink2, whiteSpace: "nowrap" }}>适配上线</div>
-      <div style={{ marginTop: 64 * s, display: "flex", alignItems: "center", gap: 32 * s, flexDirection: center ? "column" : "row" }}>
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 150 * s, lineHeight: 1, color: "#FFFFFF", background: C.blue, borderRadius: 34 * s, padding: `${14 * s}px ${40 * s}px`, transform: "rotate(-4deg)" }}>免费</div>
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 56 * s, color: C.ink, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>外设键鼠 · 扩展屏</div>
+      <div style={{ marginTop: 64 * s, display: "flex", alignItems: center ? "center" : "flex-start", gap: 32 * s, flexDirection: "column" }}>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 140 * s, lineHeight: 1, color: "#FFFFFF", background: C.deep, borderRadius: 34 * s, padding: `${16 * s}px ${40 * s}px`, transform: "rotate(-4deg)", whiteSpace: "nowrap" }}>竖屏铺满</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 56 * s, color: C.ink, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>原生屏适配 · 免费开源</div>
       </div>
     </div>
   );
 };
 
+/** 两台手机上的标签：和片子里原生屏适配那一组对比同一个样子，标签更大一点，缩成缩略图也认得出 */
+const Chip: React.FC<{ text: string; dark?: boolean }> = ({ text, dark }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top: 104, display: "flex", justifyContent: "center" }}>
+    <div style={{ padding: "8px 24px", borderRadius: 16, background: dark ? "rgba(10,18,32,0.84)" : C.deep, color: "#FFFFFF", fontFamily: dark ? SANS : DISPLAY, fontWeight: 800, fontSize: 52, whiteSpace: "nowrap" }}>{text}</div>
+  </div>
+);
+
 const Cover: React.FC<{ L: Layout }> = ({ L }) => (
   <AbsoluteFill style={{ background: C.paper, overflow: "hidden" }}>
     <Plane x={L.planes.x} y={L.planes.y} len={L.planes.len} thick={L.planes.thick} rot={L.planes.rot} color={C.cyan} radius={40} />
     <Plane x={L.planes.x} y={L.planes.y} len={L.planes.len} thick={L.planes.thick} rot={-L.planes.rot} color={C.blue} radius={40} />
-    <Phone x={L.phone.x} y={L.phone.y} scale={L.phone.s} rotate={L.phone.rot} bar={false} ink="light">
-      <Video src={staticFile(assets.recTodesk)} trimBefore={SHOT_S * FPS} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} objectFit="fill" />
-    </Phone>
+    {L.phones.map((p, k) => (
+      <Phone key={k} x={p.x} y={p.y} scale={p.s} rotate={p.rot} bar={false} ink="light">
+        <Video src={staticFile(assets.recTodesk)} trimBefore={Math.round((k ? SHOT_S : REC_SQUEEZE) * FPS)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} objectFit="fill" />
+        <Chip text={k ? "Snug" : "默认显示"} dark={!k} />
+      </Phone>
+    ))}
     <Text at={L.text} />
   </AbsoluteFill>
 );
