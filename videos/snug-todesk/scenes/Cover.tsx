@@ -1,5 +1,6 @@
-// 封面（竖、横各一张）：两枚图标夹一个叠印「×」、字标 Snug × ToDesk、一行「适配上线」，卖点大字「竖屏铺满」、
-// 小字「原生屏适配 · 免费开源」（README 原话「Snug 免费开源」）。下面两台手机就是片子里原生屏适配那一组对比：
+// 封面（竖、横各一张）：两枚图标夹一个叠印「×」、字标 Snug × ToDesk、一行「适配上线」，卖点大字「原生体验」、
+// 小字「任何设备 · 免费开源」，合起来就是 README 那句「Make Your Remote Mac Native on Any Device」的短说法
+// （「免费开源」是 README 原话）。上一版大字是「竖屏铺满」，主人说那只是其中一项功能，不该当主角。下面两台手机就是片子里原生屏适配那一组对比：
 // 左边 ToDesk 默认显示（桌面挤在中间一条），右边 Snug 屏铺满，两格都是 ToDesk 实录；不看字也看得出「铺满了」。
 // 第一版封面拿 ToDesk 的免费功能「外设键鼠 · 扩展屏」当卖点，主人说偏了：这支片子的主角是适配，封面讲适配带来的结果。
 // 背后是开场那两块斜着交叠的青、蓝色板。底和开场同一种白，不动。
@@ -64,8 +65,8 @@ const Text: React.FC<{ at: Layout["text"] }> = ({ at }) => {
       </div>
       <div style={{ marginTop: 34 * s, fontFamily: SANS, fontWeight: 800, fontSize: 60 * s, letterSpacing: "0.34em", marginRight: "-0.34em", color: C.ink2, whiteSpace: "nowrap" }}>适配上线</div>
       <div style={{ marginTop: 64 * s, display: "flex", alignItems: center ? "center" : "flex-start", gap: 32 * s, flexDirection: "column" }}>
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 140 * s, lineHeight: 1, color: "#FFFFFF", background: C.deep, borderRadius: 34 * s, padding: `${16 * s}px ${40 * s}px`, transform: "rotate(-4deg)", whiteSpace: "nowrap" }}>竖屏铺满</div>
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 56 * s, color: C.ink, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>原生屏适配 · 免费开源</div>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 140 * s, lineHeight: 1, color: "#FFFFFF", background: C.deep, borderRadius: 34 * s, padding: `${16 * s}px ${40 * s}px`, transform: "rotate(-4deg)", whiteSpace: "nowrap" }}>原生体验</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 56 * s, color: C.ink, letterSpacing: "0.06em", whiteSpace: "nowrap" }}>任何设备 · 免费开源</div>
       </div>
     </div>
   );
