@@ -5,9 +5,9 @@ import { Plane } from "./planes";
 // 纯色场景的活底：还是开场那套叠印色板（两家图标的母题），三块宽板 + 两条细条，各沿自己的方向匀速平移、
 // 垂直方向慢慢摆、整体角度微微晃，宽板慢、细条快，读得出前后景深。交叠处自然叠出第三个色。
 // 不画白底、不发光、不模糊：底色由各镜自己铺，这里只叠在上面。
-// tone 按底色挑板子的颜色和浓淡：白底用青、蓝相乘；色底用同色系深浅板（白、青、深蓝）正常叠。
+// tone 按底色挑板子的颜色和浓淡：白底用青、蓝相乘；色底用同色系深浅板（白、青、深蓝）正常叠；墨色底只压一点深蓝，保持够暗。
 
-export type Tone = "paper" | "cyan" | "blue" | "deep";
+export type Tone = "paper" | "cyan" | "blue" | "deep" | "ink";
 
 type Ink = { a: string; b: string; oa: number; ob: number; blend: "multiply" | "normal" };
 const INK: Record<Tone, Ink> = {
@@ -15,6 +15,7 @@ const INK: Record<Tone, Ink> = {
   cyan: { a: "#FFFFFF", b: C.blue, oa: 0.2, ob: 0.12, blend: "normal" },
   blue: { a: C.cyan, b: C.deep, oa: 0.16, ob: 0.7, blend: "normal" },
   deep: { a: C.cyan, b: C.blue, oa: 0.13, ob: 0.6, blend: "normal" },
+  ink: { a: C.cyan, b: C.deep, oa: 0.07, ob: 0.32, blend: "normal" },
 };
 
 type Slab = { u: number; v: number; len: number; thick: number; ink: "a" | "b"; speed: number; sway: number; o: number };

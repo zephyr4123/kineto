@@ -1,4 +1,4 @@
-// 第 12 镜 上手（第 96–144 拍）：三屏实录（snug-demo 录的外接屏、MacBook、手机），三件事连着走、中间不切，各 16 拍。
+// 第 12 镜 上手（第 128–176 拍；前 5.5 拍在实机演示字卡的字形窗里，见 Demo.tsx）：三屏实录（snug-demo 录的外接屏、MacBook、手机），三件事连着走、中间不切，各 16 拍。
 // 1. Claude Code：资源库点「新建窗口」，新窗口从外接屏飞到手机、铺满、字号放大；启动 Claude Code 问一句，回复出来，手指翻看。
 // 2. Safari：点 Safari，Claude 的窗口飞回外接屏，Safari 离开 MacBook 铺满手机；看网页；点「还原」，Safari 回到 Mac 原位。
 // 3. ChatGPT：搜索、点开没在运行的 ChatGPT；手机键盘打字、发出、回复。
@@ -51,8 +51,8 @@ const reply = at(98.25);
 const WIN = { u: (WINDOWS.ghostty.l + WINDOWS.ghostty.w / 2) / 100, v: (WINDOWS.ghostty.t + WINDOWS.ghostty.h / 2) / 100 };
 const SAFARI = { u: (WINDOWS.safari.l + WINDOWS.safari.w / 2) / 100, v: (WINDOWS.safari.t + WINDOWS.safari.h / 2) / 100 };
 
-/** 入场：手机已经在位（上一镜交过来的那台），两块 Mac 屏还在画外 */
-const ENTER: Shot = { mon: { ...TOP_ROW.mon, x: TOP_ROW.mon.x - 760 }, mac: { ...TOP_ROW.mac, x: TOP_ROW.mac.x + 760 }, phone: TOP_ROW.phone };
+/** 字卡期间：三台设备已经摆好，镜头先贴近一点，在字形窗里慢慢退到开场的全景 */
+const ENTER: Shot = withCam(TOP_ROW, cam(540, 900, 1.14));
 const MON = withCam(MON_HERO, cam(540, 925, 1));
 const DUO = withCam(DUAL, cam(540, 860, 0.92));
 /** 结尾：手机居中特写停住，落版的叠印从两侧盖上来 */
@@ -60,7 +60,7 @@ const LAST = withCam(tilt(PHONE_CENTER, -4, 2), cam(540, 960, 1.06));
 
 const KEYS: readonly ShotKey[] = [
   [HANDS_FROM, ENTER],
-  [T.claude - 4, TOP_ROW, outExpo],
+  [T.claude - 4, TOP_ROW],
   [tapNew - 22, TOP_ROW],
   [tapNew + 30, TOP_ROW],
   [extIn - 2, MON],
@@ -92,12 +92,10 @@ const KEYS: readonly ShotKey[] = [
 export const Hands: React.FC = () => (
   <DeskScene
     rig={RIG}
-    backdrop={(g, c) => <PlaneBackdrop g={g} cam={c} on={Math.min(1, Math.max(0, (g - HANDS_FROM) / 40))} />}
+    backdrop={(g, c) => <PlaneBackdrop g={g} cam={c} />}
     offset={HANDS_FROM}
     length={HANDS_LEN}
     keys={KEYS}
-    // 上一镜的手机停在同一个位置，这台在入场的前 16 帧里淡入，屏幕内容从 ToDesk 实录过渡到三屏实录
-    adjust={(shot, g) => (g < HANDS_FROM + 16 ? { ...shot, phone: { ...shot.phone, op: (g - HANDS_FROM) / 16 } } : shot)}
     mon={({ g }) => <Spotlight frame={g} at={settled - 4} out={extOut + 6} {...WINDOWS.ghostty} />}
     mac={({ g }) => (
       <>

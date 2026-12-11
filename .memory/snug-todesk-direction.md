@@ -1,6 +1,6 @@
 ---
 name: snug-todesk-direction
-description: Snug × ToDesk 联合推广片（2026-12-10 起）：大纲和主题色一起定，定了之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；竖版，标题「国民级远控」
+description: Snug × ToDesk 联合推广片（2026-12-10 起）：大纲和主题色一起定，第一版全面用 video-shotcraft 自主做完；竖版、「国民级远控」；Snug 简介只讲 Star、两种模式、原生屏适配，不提支持多家远控
 metadata:
   node_type: memory
   type: project
@@ -30,6 +30,8 @@ ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk �
 
 **ToDesk 下要避开的（snug 仓库 `docs/guide/limitations.md`）：** 单指滑不发到 Mac（改成按住约半秒再拖）、长按不是右键、拖选文字不可用，照 [[promo-play-to-strengths]] 不上画面。
 
-**我的理解（brief 的 S6 写明了，主人还没表态）：** 全量用 shotcraft 包括它的独立终检子 agent、中间产物不停下来确认。这和 [[no-subagents-for-build]] 的旧定法不同，主人有异议就照旧。配色我原本想自己定，主人 2026-12-10 说要他选，照 [[video-backgrounds]] 出对比图。
+**终检：** 我原想照 shotcraft 派独立终检子 agent，主人 2026-12-10 说「没必要审,直接渲染看,然后再改」，照 [[no-subagents-for-build]]。配色主人要自己选，照 [[video-backgrounds]] 出对比图。
+
+**第三版之后（2026-12-10）主人补的内容：** ToDesk 转到 Snug 那里太突兀，要补一段 Snug 简介，但不是重新全面介绍：只讲 Star 涨得快（画增长趋势）、两种模式（触摸 / 桌面随意切）、原生屏适配（去黑边，手机和 iPad 都铺满，分开讲）；配图从 Snug README 复用。**不讲「已支持很多家远控」**，这是给 ToDesk 做的片子，只讲 ToDesk，「千万不要喧宾夺主」。「Snug 接入 ToDesk」不能只贴一行字，要做图标注入这类高审美的过渡；上手三件实事前要一两秒的「实机演示」总引。ToDesk 图标下要配名字（[[logo-needs-name]]）。
 
 **How to apply:** 大纲阶段照 [[align-before-build]]，对着 brief 改、主人说开干再做。开干后按 shotcraft 的「自主自由创作」连续做到第一版，不逐阶段问；但 kineto 的仓库规矩（素材走 `./kineto asset add`、出片走 `./kineto render`、Remotion 版本统一）压过 shotcraft 自带的工程做法。结构和素材复用参照 [[snug-asklink-direction]]。

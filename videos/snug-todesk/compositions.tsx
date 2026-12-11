@@ -3,7 +3,9 @@ import { Brand, BRAND_LEN } from "./scenes/Brand";
 import { CoverLandscape, CoverPortrait } from "./scenes/Cover";
 import { Open, OPEN_LEN } from "./scenes/Open";
 import { Outro, OUTRO_LEN } from "./scenes/Outro";
+import { DemoCard, DEMO_LEN } from "./scenes/Demo";
 import { Hands, HANDS_LEN } from "./scenes/Hands";
+import { Intro, INTRO_LEN } from "./scenes/Intro";
 import { Keys, KEYS_LEN } from "./scenes/Keys";
 import { Quad, QUAD_LEN } from "./scenes/Quad";
 import { Snug, SNUG_LEN } from "./scenes/Snug";
@@ -27,6 +29,8 @@ export const Compositions: React.FC = () => (
     <Composition id="snug-todesk-unlock" component={Unlock} durationInFrames={UNLOCK_LEN} fps={FPS} width={W} height={H} />
     <Composition id="snug-todesk-keys" component={Keys} durationInFrames={KEYS_LEN} fps={FPS} width={W} height={H} />
     <Composition id="snug-todesk-snug" component={Snug} durationInFrames={SNUG_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-intro" component={Intro} durationInFrames={INTRO_LEN} fps={FPS} width={W} height={H} />
+    <Composition id="snug-todesk-demo" component={DemoCard} durationInFrames={DEMO_LEN} fps={FPS} width={W} height={H} />
     <Composition id="snug-todesk-hands" component={Hands} durationInFrames={HANDS_LEN} fps={FPS} width={W} height={H} />
     <Composition id="snug-todesk-outro" component={Outro} durationInFrames={OUTRO_LEN} fps={FPS} width={W} height={H} />
     {/* 封面是只有一帧的 composition（kineto render 照样出 PNG）。不用 <Still>：它的帧率固定为 1，手机里那一格要按 60 帧从录屏里取 */}

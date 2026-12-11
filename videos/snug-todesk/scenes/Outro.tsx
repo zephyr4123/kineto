@@ -20,14 +20,14 @@ export const OUTRO_FROM = beat(B.outro) - 10;
 export const OUTRO_LEN = END - OUTRO_FROM;
 
 const FLOOD = beat(B.outro) - 8;
-const CUE0 = beat(145.5);
+const CUE0 = beat(B.outro + 1.5);
 const CUE_STEP = 4;
 const FLY = 26;
 const FLY_EASE = bezier(0.34, 1.4, 0.44, 1);
-const ICONS_IN = beat(152);
-const WORD = beat(153.5);
+const ICONS_IN = beat(B.outro + 8);
+const WORD = beat(B.outro + 9.5);
 const SLAM = beat(B.lockup);
-const SPLIT = beat(159);
+const SPLIT = beat(B.lockup + 3);
 const CARDS = SPLIT + 18;
 const STAR = CARDS + 70;
 

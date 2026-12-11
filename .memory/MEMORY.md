@@ -26,7 +26,7 @@
 - [自己能做的活不派子 agent](no-subagents-for-build.md) — 做片子、写代码一个人做完，再和主人小步快跑地调；终检也不派，直接渲出来给主人看；主人点名要并行才派
 - [合作方图标全程正常形态](partner-icon-always-normal.md) — 不置灰、不压暗来表示「还没接通」；状态用开关、连线、位置、框来说
 - [定稿后清理过程产物](cleanup-after-delivery.md) — 合并后同一轮清掉打包缓存、临时目录、预览、本机素材副本；out/<id>/ 只留成片和封面
-- [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲和主题色一起定，之后第一版全面用 video-shotcraft 自主做完，主人不中途干预；竖版、「国民级远控」；ToDesk 下单指滑、长按右键不上画面
+- [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲和主题色一起定，之后第一版全面用 video-shotcraft 自主做完；竖版、「国民级远控」；ToDesk 下单指滑、长按右键不上画面；Snug 简介只讲 Star、两种模式、原生屏适配，不提支持多家远控
 - [联合推广片要有主线](promo-needs-axis.md) — 先定圆心和轴，合作方与我们的项目挂在同一条轴上总分总；不先播合作方广告再突兀引出项目，不照搬上一支结构；大品牌合作方要立成就
 - [合作方数据照原话](partner-claims-verbatim.md) — 「累计服务 8 亿+ 用户」不写成「8 亿用户」；口径小分歧自己拍板，不拿去等对接人
 - [客观分析，不盲从](analyze-not-comply.md) — 主人提方案时先评估：认同的说理由、不同意的拿证据、缺的补上，有更好的直接提
@@ -34,3 +34,4 @@
 - [封面带卖点词](cover-selling-hooks.md) — 除了主题再放一两个最吸引点击的卖点（如「免费」「4K」）；大字钩子、小字说全
 - [方案只定讲什么](brief-defines-content-only.md) — 拿 shotcraft 当老师的片子，brief 不写画面和交互，开工后从样片和卡里淘
 - [App 图标不加框](app-icon-no-frame.md) — 只留图标本身，不垫白卡、不加外圈；图标素材有透明边，按底板裁
+- [Logo 配名字](logo-needs-name.md) — 图标居中当主角时正下方配一行加粗产品名，几家远控图标长得像；字是补充，不抢图标

@@ -3,7 +3,9 @@ import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame } from
 import { assets } from "./assets.gen";
 import { SfxTrack } from "./components/sfx";
 import { Brand, BRAND_FROM, BRAND_LEN, BRAND_SFX } from "./scenes/Brand";
+import { DemoCard, DemoMask, DEMO_FROM, DEMO_LEN, DEMO_SFX } from "./scenes/Demo";
 import { Hands, HANDS_FROM, HANDS_LEN, HANDS_SFX } from "./scenes/Hands";
+import { Intro, INTRO_FROM, INTRO_LEN, INTRO_SFX } from "./scenes/Intro";
 import { Keys, KEYS_FROM, KEYS_LEN, KEYS_SFX } from "./scenes/Keys";
 import { Open, OPEN_FROM, OPEN_LEN, OPEN_SFX } from "./scenes/Open";
 import { Outro, OUTRO_FROM, OUTRO_LEN, OUTRO_SFX } from "./scenes/Outro";
@@ -18,8 +20,8 @@ import { BEAT0_S, BEAT_S, beat, CUT_BEAT, CUT_JUMP_BEATS, END, FPS } from "./the
 // 「顶出去」这种要动前一个场景的转场，由后一个场景给出位移函数，这里套在前一个场景外面。
 // 叠放顺序就是 JSX 顺序（后写的在上），年末限免排在四格下面：四格飞散时露出它。
 //
-// 配乐 ATOM《confused future》只剪一刀（storyboard.md「配乐与拍子」）：从头放到第 144 拍，接歌的第 432 拍放到完。
-// 两处差 288 拍、是 16 拍和弦循环的整数倍；接口处两段交叉 8 帧，免得咔哒一声。片尾 1 秒淡出。
+// 配乐 ATOM《confused future》只剪一刀（storyboard.md「配乐与拍子」）：从头放到第 176 拍，接歌的第 432 拍放到完。
+// 两处差 256 拍、是 16 拍和弦循环的整数倍；接口处两段交叉 8 帧，免得咔哒一声。片尾 1 秒淡出。
 // bgm=false 是不带配乐的版本（只留音效），给想自己配乐的平台。
 
 const MUSIC_VOL = 0.85;
@@ -30,7 +32,7 @@ const XF = 8;
 const FADE = 60;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-const SFX = [OPEN_SFX, BRAND_SFX, STATS_SFX, PLATFORM_SFX, QUAD_SFX, UNLOCK_SFX, KEYS_SFX, SNUG_SFX, HANDS_SFX, OUTRO_SFX].flat();
+const SFX = [OPEN_SFX, BRAND_SFX, STATS_SFX, PLATFORM_SFX, QUAD_SFX, UNLOCK_SFX, KEYS_SFX, SNUG_SFX, INTRO_SFX, DEMO_SFX, HANDS_SFX, OUTRO_SFX].flat();
 
 export const Video: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
   const g = useCurrentFrame();
@@ -74,11 +76,19 @@ export const Video: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
       <Sequence name="外设键鼠" from={KEYS_FROM} durationInFrames={KEYS_LEN}>
         <Keys />
       </Sequence>
-      <Sequence name="转折 → 加上 Snug" from={SNUG_FROM} durationInFrames={SNUG_LEN}>
+      <Sequence name="转折 → 注入 → 原生屏适配" from={SNUG_FROM} durationInFrames={SNUG_LEN}>
         <Snug />
       </Sequence>
+      <Sequence name="Snug 简介" from={INTRO_FROM} durationInFrames={INTRO_LEN}>
+        <Intro />
+      </Sequence>
+      <Sequence name="实机演示字卡" from={DEMO_FROM} durationInFrames={DEMO_LEN}>
+        <DemoCard />
+      </Sequence>
       <Sequence name="上手" from={HANDS_FROM} durationInFrames={HANDS_LEN}>
-        <Hands />
+        <DemoMask from={HANDS_FROM}>
+          <Hands />
+        </DemoMask>
       </Sequence>
       <Sequence name="落版" from={OUTRO_FROM} durationInFrames={OUTRO_LEN}>
         <Outro />

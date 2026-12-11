@@ -86,7 +86,7 @@ const AVATARS: { ring: number; deg: number; size: number; tone: 0 | 1 | 2 }[] = 
   { ring: 2, deg: 112, size: 84, tone: 0 },
   { ring: 1, deg: 150, size: 92, tone: 2 },
   { ring: 3, deg: -78, size: 76, tone: 0 },
-  { ring: 0, deg: 25, size: 100, tone: 1 },
+  { ring: 0, deg: -20, size: 100, tone: 1 }, // 转一整镜也到不了图标正下方的字标
   { ring: 2, deg: 268, size: 84, tone: 2 },
   { ring: 3, deg: 52, size: 76, tone: 1 },
 ];
@@ -183,6 +183,7 @@ export const Brand: React.FC = () => {
   // 图标落到圈心那一下轻轻一弹，和第一圈荡开同步
   const settle = g >= RING_IN(0) - 4 && g < RING_IN(0) + 16 ? 1 + 0.05 * Math.sin(((g - RING_IN(0) + 4) / 20) * Math.PI) : 1;
   const push = 1 + 0.02 * ramp(g, beat(28), beat(32) - beat(28), EASE.smooth);
+  const wordIn = ramp(g, FLOOD + 44, 20, EASE.out);
 
   return (
     <AbsoluteFill style={{ background: C.paper, overflow: "hidden" }}>
@@ -266,6 +267,27 @@ export const Brand: React.FC = () => {
         size={logo.s}
         style={{ position: "absolute", left: logo.x - logo.s / 2, top: logo.y - logo.s / 2, opacity: Math.min(1, logoIn * 2), transform: `scale(${(logoIn * settle * (g >= FLOOD ? push : cam * kick)).toFixed(4)})` }}
       />
+      {/* 圈心图标下面写上名字：几家远控的图标都是蓝青色调、长得像，光有图标要想一下才认得出（主人 2026-12-10）。字小于图标，只做补充 */}
+      {flooded ? (
+        <div
+          style={{
+            position: "absolute",
+            left: LOGO_B.x - 300,
+            width: 600,
+            top: LOGO_B.y + (LOGO_B.s / 2) * push + 22,
+            textAlign: "center",
+            fontFamily: DISPLAY,
+            fontWeight: 800,
+            fontSize: 60,
+            letterSpacing: "-0.01em",
+            color: C.onDark,
+            opacity: wordIn,
+            transform: `translateY(${mix(18, 0, wordIn).toFixed(1)}px)`,
+          }}
+        >
+          ToDesk
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };

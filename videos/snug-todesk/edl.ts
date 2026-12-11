@@ -9,8 +9,8 @@ export { EVENTS, WINDOWS } from "../../engine/snug/desk/footage";
 
 const s = (frame: number) => frame / FPS;
 
-/** 三屏的桌面提前这么多帧入场（两块 Mac 屏从画外滑进来），之后多放这么多帧（落版的叠印铺满在这期间盖上来） */
-export const LEAD = 60;
+/** 三屏舞台提前这么多帧就开始画：实机演示字卡的字形窗里透出的就是它（Demo.tsx）；之后多放这么多帧（落版的叠印铺满在这期间盖上来） */
+export const LEAD = beat(B.claude) - (beat(B.demo) - 16);
 export const TAIL = 40;
 /** 三块屏的录像从素材的这一秒开始；上一镜交过来的手机在这之前停在资源库 */
 export const HANDOFF = 9.2;
@@ -18,7 +18,7 @@ export const HANDOFF = 9.2;
 export const T = { claude: beat(B.claude), web: beat(B.web), chat: beat(B.chat), end: beat(B.outro) };
 
 const PLAN: readonly Act[] = [
-  // 入场：资源库停着，外接屏和 MacBook 滑进来
+  // 字卡期间：资源库停着（字形窗里看得到）
   { from: s(T.claude - LEAD), to: s(T.claude), parts: [[HANDOFF - 1, HANDOFF, null]] },
   // Claude Code：点「新建窗口」→ 新窗口从外接屏飞到手机、铺满、字号放大 → 启动 Claude Code 打出问题（快进）→ 回复（快进）→ 手指往回翻
   {
