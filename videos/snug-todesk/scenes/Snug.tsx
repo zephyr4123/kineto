@@ -66,7 +66,7 @@ const pourSize = (u: number) => (u < 0.75 ? mix(PERCH.s, 64, u / 0.75) : mix(64,
 
 // ── 原生屏适配 ──
 const RIPPLE_DUR = 68;
-const TITLE = CRASH + 26;
+const TITLE = CRASH + 30;
 const SLIDE = beat(108);
 const SCRUB_END = beat(112.4);
 const PAIR = beat(B.ipad);
@@ -84,7 +84,8 @@ const zoomAt = (g: number) => {
   const base = g >= INJECT && g < PUSH ? INJ.s : 1;
   const back = base * (1 - 0.03 * ramp(g, PREP, 8, EASE.smooth));
   const push = Math.exp(Math.log(1.1 / (0.97 * INJ.s)) * ramp(g, PUSH, 12, EASE.inCubic));
-  const rel = ramp(g, CRASH + 24, 70, EASE.smooth);
+  // 撞停后回到 1 的这段要在标题升起之前走完大半：标题两行（图标 + Snug、原生屏适配），手机放大时会顶到它
+  const rel = ramp(g, CRASH + 12, 40, EASE.smooth);
   return g < PUSH ? back : mix(0.97 * INJ.s * push, 1, rel);
 };
 /** 注入时手机往下让的距离：急推时收回 */
@@ -253,11 +254,14 @@ export const Snug: React.FC = () => {
       {ripple > 0.5 ? <Ambient g={g} t0={CRASH} tone="paper" angle={-30} on={ramp(g, CRASH + 20, 40, EASE.out)} /> : null}
       {g >= CRASH && g < CRASH + 2 ? <AbsoluteFill style={{ background: g === CRASH ? C.cyan : C.deep, opacity: g === CRASH ? 0.9 : 0.5 }} /> : null}
 
-      {/* 原生屏适配：标题（Snug 图标 + 字） */}
+      {/* 原生屏适配：上面「图标 + Snug」（和简介那两段的抬头一样，图标配名字），下面标题 */}
       {title > 0 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 96, display: "flex", justifyContent: "center", alignItems: "center", gap: 26, opacity: title, transform: `translateY(${mix(30, 0, title).toFixed(1)}px)` }}>
-          <AppIcon src={assets.snugIcon} size={104} />
-          <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 100, color: C.ink, letterSpacing: "0.06em" }}>原生屏适配</span>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 58, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: title, transform: `translateY(${mix(30, 0, title).toFixed(1)}px)` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            <AppIcon src={assets.snugIcon} size={84} />
+            <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 78, lineHeight: "90px", letterSpacing: "-0.02em", color: C.ink }}>Snug</span>
+          </div>
+          <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 92, lineHeight: "110px", color: C.ink, letterSpacing: "0.06em" }}>原生屏适配</span>
         </div>
       ) : null}
 

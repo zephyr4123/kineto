@@ -35,3 +35,5 @@ ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk �
 **第三版之后（2026-12-10）主人补的内容：** ToDesk 转到 Snug 那里太突兀，要补一段 Snug 简介，但不是重新全面介绍：只讲 Star 涨得快（画增长趋势）、两种模式（触摸 / 桌面随意切）、原生屏适配（去黑边，手机和 iPad 都铺满，分开讲）；配图从 Snug README 复用。**不讲「已支持很多家远控」**，这是给 ToDesk 做的片子，只讲 ToDesk，「千万不要喧宾夺主」。「Snug 接入 ToDesk」不能只贴一行字，要做图标注入这类高审美的过渡；上手三件实事前要一两秒的「实机演示」总引。ToDesk 图标下要配名字（[[logo-needs-name]]）。
 
 **How to apply:** 大纲阶段照 [[align-before-build]]，对着 brief 改、主人说开干再做。开干后按 shotcraft 的「自主自由创作」连续做到第一版，不逐阶段问；但 kineto 的仓库规矩（素材走 `./kineto asset add`、出片走 `./kineto render`、Remotion 版本统一）压过 shotcraft 自带的工程做法。结构和素材复用参照 [[snug-asklink-direction]]。
+
+**第四版之后（2026-12-10）：** shotcraft 的数据图卡主人看了说「太简单」「data 这一部分确实不是太行」，Star 那一镜改为按自己的审美手搓，不受 shotcraft 限制；其余镜头照旧以 shotcraft 为老师。两种模式要有看得见的点按结果（[[tap-needs-feedback]]）。

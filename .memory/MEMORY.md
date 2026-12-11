@@ -35,3 +35,4 @@
 - [方案只定讲什么](brief-defines-content-only.md) — 拿 shotcraft 当老师的片子，brief 不写画面和交互，开工后从样片和卡里淘
 - [App 图标不加框](app-icon-no-frame.md) — 只留图标本身，不垫白卡、不加外圈；图标素材有透明边，按底板裁
 - [Logo 配名字](logo-needs-name.md) — 图标居中当主角时正下方配一行加粗产品名，几家远控图标长得像；字是补充，不抢图标
+- [点按要有结果](tap-needs-feedback.md) — 演手指、光标点按：落点 + 按下的样子 + 点完看得见的变化，不能点了画面不动

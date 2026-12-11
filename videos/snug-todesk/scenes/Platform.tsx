@@ -15,7 +15,7 @@ import { Device, DEVICE_SIZE, OS, OsLabel } from "../components/os";
 import { Ambient } from "../components/ambient";
 import { useG } from "../components/planes";
 import { bezier, EASE, mix, ramp, SpeedBlur, velocity } from "../components/shotcraft";
-import { B, beat, C, H, SANS, W } from "../theme";
+import { B, beat, C, DISPLAY, H, SANS, W } from "../theme";
 import { RatingCard, STATS_FROM } from "./Stats";
 import type { Cue } from "../components/sfx";
 
@@ -93,6 +93,10 @@ const HubPage: React.FC<{ g: number }> = ({ g }) => {
         );
       })}
       <AppIcon src={assets.todeskIcon} size={220} style={{ position: "absolute", left: HUB.x - 110, top: HUB.y - 110, transform: `scale(${ramp(g, POP - 6, 28, EASE.outBack).toFixed(4)})` }} />
+      {/* 中枢写上名字（[[logo-needs-name]]）：字宽在往下两台设备的连线之间，不压线 */}
+      <div style={{ position: "absolute", left: HUB.x - 200, width: 400, top: HUB.y + 124, textAlign: "center", fontFamily: DISPLAY, fontWeight: 800, fontSize: 50, letterSpacing: "-0.01em", color: C.onDark, opacity: ramp(g, POP + 4, 18, EASE.out), transform: `translateY(${mix(14, 0, ramp(g, POP + 4, 22, EASE.out)).toFixed(1)}px)` }}>
+        ToDesk
+      </div>
     </AbsoluteFill>
   );
 };

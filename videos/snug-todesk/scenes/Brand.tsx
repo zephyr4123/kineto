@@ -1,5 +1,5 @@
 // 第 2、3 镜 国民级远控（第 16–32 拍）。
-// 第 2 镜 镜头卡 riso-print-hits：ToDesk 图标先弹出；标题撞停瞬间裂成两份单色印版（青版、蓝版，multiply 叠在白纸上），
+// 第 2 镜 镜头卡 riso-print-hits：ToDesk 图标和名字先弹出；一行「国民级远控」撞停瞬间裂成两份单色印版（青版、蓝版，multiply 叠在白纸上），
 // 反向错位、衰减震荡，第 20 拍啪地硬切套准——两版相乘正好是叠色深蓝；套准后「上线五年」升起，下面五格一格一年依次填满。
 // 第 3 镜 叠印铺满：青板从左、蓝板从右推进来盖满整屏，叠成深蓝暗场；标题按 title-demote-to-label 降成左上角门牌；
 // ToDesk 图标留在台上、缩到画面中间，镜头卡 radial-ripple-phone-chips：四圈同心圆从图标往外荡开、错相呼吸，
@@ -33,22 +33,24 @@ const TAU = 120;
 const inCubic = bezier(0.55, 0.055, 0.675, 0.19);
 const demoteEase = bezier(0.6, 0, 0.18, 1);
 
-const TITLE_SIZE = 230;
-/** 两行标题的块宽（按「国民级」三个字算，字距 -0.02em），整块水平居中，两行各自居中 */
-const TITLE_W = Math.round(TITLE_SIZE * 2.94);
-const TITLE = { left: Math.round((W - TITLE_W) / 2), top: 800, size: TITLE_SIZE };
-/** ToDesk 图标：第 2 镜在标题上方，第 3 镜缩到同心圆中间 */
-const LOGO_A = { x: 540, y: 560, s: 280 };
+const TITLE_SIZE = 168;
+/** 标题一行五个字（主人 2026-12-10：不换行、小一些），块宽按五个字算（字距 -0.02em），水平居中 */
+const TITLE_W = Math.round(TITLE_SIZE * 4.9);
+const TITLE = { left: Math.round((W - TITLE_W) / 2), top: 980, size: TITLE_SIZE };
+/** ToDesk 图标：第 2 镜在标题上方，第 3 镜缩到同心圆中间；名字一直跟在图标正下方 */
+const LOGO_A = { x: 540, y: 660, s: 280 };
 const LOGO_B = { x: 540, y: 820, s: 196 };
+const NAME_A = 72;
+const NAME_B = 60;
 /** 「上线五年」和下面那五格 */
-const SUB_Y = 1350;
-const TRACK_Y = 1468;
+const SUB_Y = 1236;
+const TRACK_Y = 1350;
 const SEG_W = 104;
 const SEG_GAP = 16;
 const SEG_FILL = (k: number) => SNAP + 18 + k * 8;
 
-// 门牌：标题降格的终点（左上角），scale 0.2
-const LABEL = { x: 92, y: 168, s: 0.2 };
+// 门牌：标题降格的终点（左上角），scale 0.3（一行，字高约 50px）
+const LABEL = { x: 92, y: 168, s: 0.3 };
 
 const Plate: React.FC<{ color: string; dx: number; dy: number; scale?: number; blend?: "multiply" | "normal" }> = ({ color, dx, dy, scale = 1, blend = "multiply" }) => (
   <div
@@ -70,8 +72,7 @@ const Plate: React.FC<{ color: string; dx: number; dy: number; scale?: number; b
       textAlign: "center",
     }}
   >
-    <div>国民级</div>
-    <div>远控</div>
+    国民级远控
   </div>
 );
 
@@ -183,7 +184,9 @@ export const Brand: React.FC = () => {
   // 图标落到圈心那一下轻轻一弹，和第一圈荡开同步
   const settle = g >= RING_IN(0) - 4 && g < RING_IN(0) + 16 ? 1 + 0.05 * Math.sin(((g - RING_IN(0) + 4) / 20) * Math.PI) : 1;
   const push = 1 + 0.02 * ramp(g, beat(28), beat(32) - beat(28), EASE.smooth);
-  const wordIn = ramp(g, FLOOD + 44, 20, EASE.out);
+  const nameIn = ramp(g, HIT - 14, 20, EASE.out);
+  // 名字换色赶在蓝板扫过它的那几帧（蓝板从右往左，第 FLOOD 帧前后过画面中线）
+  const toWhiteName = ramp(g, FLOOD + 4, 2, EASE.linear);
 
   return (
     <AbsoluteFill style={{ background: C.paper, overflow: "hidden" }}>
@@ -241,7 +244,7 @@ export const Brand: React.FC = () => {
           style={{
             position: "absolute",
             left: LABEL.x + 2,
-            top: LABEL.y + Math.round(2 * 1.02 * TITLE_SIZE * LABEL.s) + 16,
+            top: LABEL.y + Math.round(1.02 * TITLE_SIZE * LABEL.s) + 14,
             fontFamily: MONO,
             fontWeight: 600,
             fontSize: 30,
@@ -267,27 +270,26 @@ export const Brand: React.FC = () => {
         size={logo.s}
         style={{ position: "absolute", left: logo.x - logo.s / 2, top: logo.y - logo.s / 2, opacity: Math.min(1, logoIn * 2), transform: `scale(${(logoIn * settle * (g >= FLOOD ? push : cam * kick)).toFixed(4)})` }}
       />
-      {/* 圈心图标下面写上名字：几家远控的图标都是蓝青色调、长得像，光有图标要想一下才认得出（主人 2026-12-10）。字小于图标，只做补充 */}
-      {flooded ? (
-        <div
-          style={{
-            position: "absolute",
-            left: LOGO_B.x - 300,
-            width: 600,
-            top: LOGO_B.y + (LOGO_B.s / 2) * push + 22,
-            textAlign: "center",
-            fontFamily: DISPLAY,
-            fontWeight: 800,
-            fontSize: 60,
-            letterSpacing: "-0.01em",
-            color: C.onDark,
-            opacity: wordIn,
-            transform: `translateY(${mix(18, 0, wordIn).toFixed(1)}px)`,
-          }}
-        >
-          ToDesk
-        </div>
-      ) : null}
+      {/* 图标下面一直跟着名字：几家远控的图标都是蓝青色调、长得像，光有图标要想一下才认得出（主人 2026-12-10，[[logo-needs-name]]）。
+          字小于图标，只做补充；白底上是墨色，铺满以后换成白色 */}
+      <div
+        style={{
+          position: "absolute",
+          left: logo.x - 300,
+          width: 600,
+          top: logo.y + (logo.s / 2) * logoIn * (g >= FLOOD ? push : cam * kick) + mix(26, 20, lg),
+          textAlign: "center",
+          fontFamily: DISPLAY,
+          fontWeight: 800,
+          fontSize: mix(NAME_A, NAME_B, lg),
+          letterSpacing: "-0.01em",
+          color: toWhiteName > 0.5 ? C.onDark : C.ink,
+          opacity: nameIn,
+          transform: `translateY(${mix(18, 0, nameIn).toFixed(1)}px)`,
+        }}
+      >
+        ToDesk
+      </div>
     </AbsoluteFill>
   );
 };

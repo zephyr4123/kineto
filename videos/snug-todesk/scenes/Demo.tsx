@@ -1,5 +1,5 @@
 // 第 11b 镜 实机演示字卡（第 121.5–128 拍，字落在第 122 拍），照镜头卡 text-as-mask：墨色底从下面斜着推满，压出四个超粗的「实机演示」，
-// 字是一扇窗，窗里透出下一镜亮着的三屏舞台（舞台在里面慢慢退远）；字下面一排三个要演的 App 图标。
+// 字是一扇窗：停着时是干净的白字，吸气时白色褪掉，冲入时窗里透出下一镜亮着的三屏舞台；字下面一排三个要演的 App 图标。
 // 停两秒左右，字吸一口气（缩到 0.965），然后指数冲入（对数空间 t^1.8，26 帧放大到 46 倍），原点钉在「实」字一笔的实心处，
 // 窗里的舞台撑满全屏，正好是上手一镜的开场。字卡一共两秒多，承上（原生屏适配）启下（Claude Code、Safari、ChatGPT），
 // 亮（原生屏适配）→ 暗（字卡）→ 亮（上手）。
@@ -68,7 +68,7 @@ export const DemoMask: React.FC<{ from: number; children: React.ReactNode }> = (
   const s = wordScale(g);
   const masked = g < RUSH1;
   const appear = ramp(g, WORD_IN, 10, EASE.out);
-  const tint = 1 - ramp(g, RUSH0 + 8, RUSH1 - RUSH0 - 6, EASE.out);
+  const solid = 1 - ramp(g, BREATH + 2, RUSH0 + 10 - BREATH - 2, EASE.smooth);
   // 冲入最后几帧：从原点长出一个圆并进裁切区，补齐字缝
   const fillR = ramp(g, RUSH1 - 10, 10, EASE.inCubic) * 2300;
   return (
@@ -96,8 +96,9 @@ export const DemoMask: React.FC<{ from: number; children: React.ReactNode }> = (
         {/* 舞台自己不画底（底在成片最下层），透过字形窗时要自带一层瓷白 */}
         <AbsoluteFill style={{ background: C.paper }} />
         {children}
-        {/* 舞台里显示器的黑边在墨色底上会把字形吃掉：叠一层青色「滤色」，暗处提亮成青、亮处不变 */}
-        {tint > 0 ? <AbsoluteFill style={{ background: C.cyan, mixBlendMode: "screen", opacity: tint * 0.3 }} /> : null}
+        {/* 字停着的时候是干净的白字：舞台上手机的边框、黑屏透在字里像穿帮（主人看第四版：「咋溢出来了」）。
+            吸气那一下白色褪掉，冲进去时字里才透出舞台 */}
+        {solid > 0 ? <AbsoluteFill style={{ background: "linear-gradient(180deg, #FFFFFF 40%, #E4FAFB 100%)", opacity: solid }} /> : null}
       </AbsoluteFill>
     </AbsoluteFill>
   );
