@@ -3,36 +3,37 @@
 - [前端 skill 路由](skill-routing-frontend.md) — 网页 UI、动效、手势交互用哪个 skill（impeccable 主导）
 - [通用 skill 路由](skill-routing-general.md) — 密钥、多仓、云运维、Multica、编排、长任务、去 AI 腔用哪个 skill
 - [iOS skill 路由](skill-routing-ios.md) — SwiftUI 视图、iOS 验证闭环用哪个 skill
-- [审查力度按活的大小](review-proportional.md) — 小活不开审查子 agent，靠测试和实跑取证
-- [不走 issue-driven](no-issue-driven.md) — 本项目不为干活、记技术债开 issue，问题在汇报里说
-- [GitHub 账号锁定](gh-account-lock.md) — 专用 gh 配置 + ship 自锁，不受别的会话切号影响；推送 403 先查这里
-- [代码画界面的宣传片](video-ui-fidelity.md) — 要有真实交互、终端排满整行、现代 iPhone、底色跟品牌走；真实页面照应用里的真页面高仿，别家图标名称照实
-- [剪配乐顺着歌的段落](video-music-edit.md) — 每段放够再换段，不来回硬切；接点在小节头、前后小节频谱相近
-- [宣传片画面文字](video-caption-copy.md) — 写成功能名一样的短语，不写口语句子（被指出四次）、不写中二对仗；能用图形交互表达的不写字；不看图说话；无信息的副标题砍掉；中文是主角要大；对比度 ≥ 4.5:1
-- [多 feature 用总分结构](video-feature-structure.md) — 每章先一屏章节卡点题再演；四张卡底、版式、转场各不相同，免得像 PPT；卖点按角度分模块、每条配视觉交互，不整屏贴字
-- [Snug 宣传片定位](snug-promo-positioning.md) — UU远程 的 iPhone 插件，通篇只讲 iPhone 原生手感；四章：原生手势 / 流转自如 / 万窗皆宜 / 开箱即用；手势先演原版再演 Snug；不拉踩，不放生活场景、UU 功能介绍、AI 卖点
-- [投稿文案标题三要素](publish-copy-titles.md) — 标题和正文第一句要有项目名、开源、一句话主旨；正文用书面语和官方语气，不写口语陈述句
-- [UU远程 界面事实](uu-remote-ui-facts.md) — 竖屏黑边、横屏右侧工具栏、键盘弹出整体上推、电脑键盘排布，及各自出处
-- [Snug 三屏实录演示](snug-demo-direction.md) — 实录不演绎、先打码；居中字标点题、标明三块屏，不分章；手指可视化、鼠标指针抹干净；字讲究不套模板；配乐不剪歌；收尾点 Star
-- [交付放 out/<id>/](deliverables-in-out.md) — 成片、封面、投稿页都复制到 out/<id>/ 再汇报，不只报 .kineto/cache 路径
-- [Snug × 向日葵联合发布](snug-sunlogin-direction.md) — 基于向日葵原片重做；实录高清化复用、亮色加橙、出向日葵 App 图标；口径写「向日葵官方适配」、落版先展示向日葵仓库；双系统用 logo 交互
-- [转场和动效要下功夫](video-transitions-motion.md) — 不能像流水账、要明暗交替；设备走位衔接、动作卡底鼓、对位要实测；前后对比要挑明谁是原样、加了什么才变
-- [宣传片扬长避短](promo-play-to-strengths.md) — 缺点和细微差异不上画面，限制留给 README；不演不等于演反的
-- [Snug × 连连控推广片](snug-asklink-direction.md) — 主题是「已适配连连控」而不是再介绍 Snug；复用 snug-demo 三屏实录，只补连连控的 5%；榜单写「远控第一」在前加「免费榜 Top 5」；官方邀请和送会员不进片
-- [方向没定不开工](align-before-build.md) — 新片子先写方案文档 videos/<id>/brief.md，对着文档调，主人说开干再做
-- [例子不是范围](examples-are-not-scope.md) — 主人随口举的例子是抛砖引玉；自己把全集查清、分类后再给方案
-- [配色与背景](video-backgrounds.md) — 亮色为主、暗色只做过渡；背景随场景换但色调统一、动效要丰富；定配色前先画对比图给主人选；不用网格、发光、毛玻璃这类 AI 味底，颜色从产品里取
-- [配乐来自网易云](music-from-netease.md) — 主人指定本机网易云目录里的文件，.ncm 先还原成 mp3；他已购买，不强调版权
-- [自己能做的活不派子 agent](no-subagents-for-build.md) — 做片子、写代码一个人做完，再和主人小步快跑地调；终检也不派，直接渲出来给主人看；主人点名要并行才派
-- [合作方图标全程正常形态](partner-icon-always-normal.md) — 不置灰、不压暗来表示「还没接通」；状态用开关、连线、位置、框来说
-- [定稿后清理过程产物](cleanup-after-delivery.md) — 合并后同一轮清掉打包缓存、临时目录、预览、本机素材副本；out/<id>/ 只留成片和封面
-- [Snug × ToDesk 推广片](snug-todesk-direction.md) — 大纲和主题色一起定，之后第一版全面用 video-shotcraft 自主做完；竖版、「国民级远控」；ToDesk 下单指滑、长按右键不上画面；Snug 简介只讲 Star、两种模式、原生屏适配，不提支持多家远控
-- [联合推广片要有主线](promo-needs-axis.md) — 先定圆心和轴，合作方与我们的项目挂在同一条轴上总分总；不先播合作方广告再突兀引出项目，不照搬上一支结构；大品牌合作方要立成就
-- [合作方数据照原话](partner-claims-verbatim.md) — 「累计服务 8 亿+ 用户」不写成「8 亿用户」；口径小分歧自己拍板，不拿去等对接人
-- [客观分析，不盲从](analyze-not-comply.md) — 主人提方案时先评估：认同的说理由、不同意的拿证据、缺的补上，有更好的直接提
-- [遮掉字也看得懂](see-without-reading.md) — 每个画面都要有交互、图文并茂，没实录就代码画；总分不做成目录展开逐项亮的 PPT 页
-- [封面带卖点词](cover-selling-hooks.md) — 除了主题再放一两个最吸引点击的卖点（如「免费」「4K」）；大字钩子、小字说全
-- [方案只定讲什么](brief-defines-content-only.md) — 拿 shotcraft 当老师的片子，brief 不写画面和交互，开工后从样片和卡里淘
-- [App 图标不加框](app-icon-no-frame.md) — 只留图标本身，不垫白卡、不加外圈；图标素材有透明边，按底板裁
-- [Logo 配名字](logo-needs-name.md) — 图标居中当主角时正下方配一行加粗产品名，几家远控图标长得像；字是补充，不抢图标
-- [点按要有结果](tap-needs-feedback.md) — 演手指、光标点按：落点 + 按下的样子 + 点完看得见的变化，不能点了画面不动
+- [审查力度与规模相称](review-proportional.md) — 默认不启动审查 agent 或 workflow，以测试与实测取证；需第二意见时由 Antigravity 复核
+- [不采用 issue-driven](no-issue-driven.md) — 不为任务或技术债创建 issue，问题在汇报中列出
+- [GitHub 账号锁定](gh-account-lock.md) — 专用 gh 配置与 ship 自锁，不受其他会话切号影响；推送 403 先查此处
+- [代码绘制界面的宣传片](video-ui-fidelity.md) — 真实交互、终端排满整行、现代 iPhone、底色随品牌；真实页面按应用内页面高仿；实录内容完整优先
+- [配乐剪辑遵循歌曲段落](video-music-edit.md) — 每段放足再换段，接点在小节头且前后小节频谱相近
+- [宣传片画面文字](video-caption-copy.md) — 功能名式短语，不用口语句子与诗化短句；能以图形交互表达的不写字；不解说画面；中文为主且字号大；对比度 ≥ 4.5:1
+- [多功能片采用总分结构](video-feature-structure.md) — 每章以独立章节卡点题，卡片互不雷同；卖点按角度分模块并配交互；段落之间有因果
+- [Snug 宣传片定位](snug-promo-positioning.md) — UU远程 的 iPhone 插件，通篇只讲 iPhone 原生手感；四章结构；手势先演原版再演 Snug；不贬低同类产品
+- [投稿文案三要素](publish-copy-titles.md) — 标题与正文首句含项目名、开源、主旨；书面语，「功能名：短语」，不用 emoji
+- [UU远程 界面事实](uu-remote-ui-facts.md) — 竖屏黑边、横屏右侧工具栏、键盘弹出整体上推、电脑键盘排布，附出处
+- [Snug 三屏实录演示](snug-demo-direction.md) — 实录不演绎、先打码；居中字标、标明三块屏、不分章；手指可视化、抹除鼠标指针；配乐不剪辑
+- [交付件位于 out/<id>/](deliverables-in-out.md) — render 直接写入，汇报给出该路径；publish.html 仅此一份，不得删除
+- [Snug × 向日葵联合发布片](snug-sunlogin-direction.md) — 基于原片重做、实录高清化；口径「向日葵官方适配」，落版先展示向日葵版仓库；双系统以 logo 交互
+- [转场与动效重点打磨](video-transitions-motion.md) — 设备走位衔接、动作落在底鼓并实测对位、明暗交替、手法多样；前后对比明确标注
+- [宣传片扬长避短](promo-play-to-strengths.md) — 限制与细微差异不上画面，留给 README；不得演示相反的内容
+- [Snug × 连连控推广片](snug-asklink-direction.md) — 主题为「已适配连连控」；复用三屏实录，仅补录差异；「远控第一」与「商务免费榜 Top 5」并列
+- [方向未定不开工](align-before-build.md) — 新片先写 videos/<id>/brief.md，据此修订，用户确认后制作
+- [例子不构成范围](examples-are-not-scope.md) — 先查清全集并分类，再给出方案
+- [配色与背景](video-backgrounds.md) — 亮色为主、暗色作过渡；背景随场景变化且有动效；先出对比图由用户选定；避免网格、发光、毛玻璃；颜色取自产品
+- [配乐来源](music-from-netease.md) — 用户从本机网易云音乐目录指定，.ncm 先还原为 mp3；不再提示版权
+- [主体工作不派子 agent](no-subagents-for-build.md) — 片子与代码独立完成，不派终检，渲染后交用户查看
+- [合作方图标保持正常形态](partner-icon-always-normal.md) — 不置灰、不压暗；状态由开关、连线、位置与边框表达
+- [定稿后清理过程产物](cleanup-after-delivery.md) — 同一轮运行 storage clean 并清空临时目录；out/<id>/ 只留交付件；草稿放 .kineto/tmp
+- [Snug × ToDesk 推广片](snug-todesk-direction.md) — 以 video-shotcraft 为参考库；竖版、「国民级远控」；连接线一路推近的主线；Snug 简介只讲 Star、两种模式、原生屏适配
+- [联合推广片须有主线](promo-needs-axis.md) — 合作方与本项目挂在同一主线上，总分总；不套用上一支结构；知名合作方须呈现成就
+- [合作方数据照录原文](partner-claims-verbatim.md) — 限定词不省略；细小口径分歧自行确定
+- [客观评估用户方案](analyze-not-comply.md) — 认同的说明理由，不认同的给出证据，有更优方案直接提出
+- [遮去文字仍可理解](see-without-reading.md) — 每个画面有交互、图文并茂；图形少而大；总分不做成目录展开页
+- [封面卖点词](cover-selling-hooks.md) — 除主题外放一至两个主轴卖点；大字写总定位，小字补全
+- [方案只定内容](brief-defines-content-only.md) — 以 shotcraft 为参考库的片子，brief 不写画面与交互
+- [App 图标不加框](app-icon-no-frame.md) — 只保留图标本身；素材有透明边，按底板裁切
+- [logo 配产品名](logo-needs-name.md) — 正下方一行加粗名称，作补充信息；修改时全片逐处检查
+- [点按须有结果](tap-needs-feedback.md) — 落点、按下状态与可见变化三层反馈
+- [Antigravity 沿用原 pane](agy-reuse-pane.md) — 同一任务发送至已打开的 pane，不新开

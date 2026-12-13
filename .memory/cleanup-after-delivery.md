@@ -1,21 +1,17 @@
 ---
 name: cleanup-after-delivery
-description: 片子定稿合并后，同一轮里把过程产物清干净：预览抽帧、临时目录、打包和渲染缓存；out/<id>/ 只留成片、封面（和投稿页）
+description: 片子定稿合并后，同一轮完成清理：运行 storage clean，清空会话临时目录，out/<id>/ 只保留交付件；草稿一律放 .kineto/tmp
 metadata:
   type: feedback
 ---
 
-片子定稿、合并之后，同一轮里把做片过程中产生的东西清掉，不等主人提。
+片子定稿并合并后，在同一轮内清理制作过程中的产物，无需等待用户提出；制作途中也不在仓库各处留存草稿。
 
-**Why:** 2026-12-01 snug-asklink 定稿时主人说（原话）：「你得清理一下中间产生的一些过程产物。把产生的缓存、渲染视频产生的缓存啥的都给清理干净，这东西是不会复用的，不要整得电脑里一堆垃圾。」那次盘出来约 30 GB，最大的一块是 `node_modules/.cache/webpack`（约 20 GB，每次预览、渲染打包都往里加，从没清过）。
+**Why:** 过程产物不会复用。2026-12-01 snug-asklink 定稿时累计约 30 GB。2026-12-12 项目瘦身已在代码中消除最大来源（每次渲染遗留约 80 MB 打包缓存），`./kineto new` 也会自动清理上一条片子的素材副本；其余步骤仍需手动完成。
 
-**How to apply（那次清的清单；先 `du -sh` 看一眼再删）：**
-- `node_modules/.cache/webpack`：Remotion 打包缓存，删了下次打包自己重建
-- `$TMPDIR` 下的 `remotion-webpack-bundle-*`、`remotion-v*-assets*`、`react-motion-render*`：渲染留下的临时目录（先 `pgrep -fl remotion` 确认没有在跑的渲染）
-- `.kineto/tmp/preview-*`：我的预览抽帧脚本建的打包目录和素材副本
-- `./kineto storage clean`（先 `--dry-run`）：本机缓存的素材和成片副本、Studio 的暂存；存储后端里都有，用到时自己取回。清完再跑 `kineto check --deep` 会把素材重新下回来，所以 verify 和出片都放在清理之前
-- 会话的临时目录（scratchpad）：抽帧、联系表、参照截图、venv、转码中间文件，整个清空；带主人账号名的参照截图也在里面
-- `.playwright-mcp/`：浏览器截图和日志
-- `out/<id>/`：只留交付的成片、横竖封面、投稿页（[[deliverables-in-out]]）；配色对比图（[[video-backgrounds]]）、转码的配乐、给主人看的对照图都是过程产物，定稿后清掉，方案文档里指向它们的路径同步改掉
-- 不是这次产生的、来历不明的（那次有 `.kineto/promo4-work/`、仓库根目录的一个 mp4）不动，在汇报里列出来问
-- 汇报时写清各清了多少、哪些没动
+**How to apply:**
+- 运行 `./kineto storage clean`，一次清理素材缓存、Studio 暂存与打包缓存、`.kineto/tmp` 全部内容
+- 抽帧、联系表、对照图、虚拟环境、转码中间文件存放于 `.kineto/tmp/<名字>/` 或会话临时目录，不放在 `.kineto/` 根目录或 `out/`
+- `out/<id>/` 只保留成片、横竖封面与投稿页（[[deliverables-in-out]]）；场景片段与配色对比图（[[video-backgrounds]]）定稿后删除，并同步修正方案文档中的引用路径
+- 清空会话临时目录与 `.playwright-mcp/`（其中的参照截图可能含账号信息）
+- 来源不明的文件不删除，在汇报中列出；汇报写明清理量与保留项

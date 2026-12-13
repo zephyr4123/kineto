@@ -1,6 +1,6 @@
 ---
 name: snug-todesk-direction
-description: Snug × ToDesk 联合推广片（2026-12-10 起）：大纲和主题色一起定，第一版全面用 video-shotcraft 自主做完；竖版、「国民级远控」；Snug 简介只讲 Star、两种模式、原生屏适配，不提支持多家远控
+description: Snug × ToDesk 联合推广片（2026-12-10）：竖版，「国民级远控」，主线为连接线一路推近至手机；以 video-shotcraft 为参考库；Snug 简介只讲 Star、两种模式与原生屏适配
 metadata:
   node_type: memory
   type: project
@@ -8,34 +8,28 @@ metadata:
   modified: 2026-12-10T15:07:59.570Z
 ---
 
-ToDesk 官方找主人做适配，Snug 2.16.0（2026-12-09）已发布 ToDesk 支持。主人要像向日葵、连连控那样做一支联合推广片，分支 `feat/snug-todesk`，方案文档 `videos/snug-todesk/brief.md`。
+Snug 2.16.0（2026-12-09）起支持 ToDesk，据此制作联合推广片。方案文档为 `videos/snug-todesk/brief.md`，以其为准。
 
-**主人 2026-12-10 定的做法：**
-- 这次要尝试新的视频技巧，用开源的 video-shotcraft（github.com/Vincentwei1021/video-shotcraft，Remotion 镜头卡 skill，Apache-2.0）。主人原话要点：它的库和样板「非常丰富，是一块宝藏」「经过精挑细选打磨出来的高审美视频素材」，「不只是借助一部分，全都可以去尝试一下」，「最大程度释放、尽最大可能去利用」，做到「高审美、非常炫酷」
-- 节奏：先把内容大纲讨论清楚；大纲定了之后，第一版交给我借助 shotcraft 全面发挥，「我就不干预你了」，主人说这是「一次比较大的尝试」
+**制作方式**
+- 以开源 Remotion 镜头卡库 video-shotcraft（Apache-2.0）为参考库，内容大纲与主题色由用户确定后，第一版自主连续完成，不逐阶段确认（[[brief-defines-content-only]]）
+- kineto 的仓库规则（`./kineto asset add`、`./kineto render`、Remotion 版本统一）优先于参考库的工程做法
+- 参考库的数据图卡效果不足，Star 增长一镜改为自行设计；其余镜头仍以其为参考
+- 不派终检 agent（[[no-subagents-for-build]]）
 
-**ToDesk 对接人要讲的（主人 2026-12-10 转达）：** 免费的「移动端外设键鼠连接」和「扩展屏」，再「稍微提及」年末限免；限免清单是官网资讯 todesk.com/news/815.html（2026-12-01，没写截止日，发片当天重查）。我在 brief C 节的落法还待主人看。
+**内容与结构**
+- 主线：镜头沿一根 ToDesk 色连接线连续推近 —— 网络（成就）→ 中枢（全平台）→ 桌面（免费）→ 手机（Snug）；ToDesk 部分按「成就 · 全平台 · 免费」总分
+- 合作方重点：免费的「移动端外接键鼠」与「扩展屏」，年末限免（含 60 帧试用）仅简要提及，发片当天重查官网清单
+- 片中写「Snug × ToDesk　适配上线」，ToDesk 段标题为「国民级远控」；数据定稿为「上线六年」「用户支持数 3 亿+」（[[partner-claims-verbatim]]）
+- 免费版仅支持 1080P 30 帧，画质与帧率不归入「免费」
+- ToDesk 转入 Snug 时以图标注入式过渡衔接，并插入 Snug 简介，仅讲三项：Star 增长、触摸 / 桌面两种模式、原生屏适配（手机与 iPad 分开呈现）。不提已支持多家远控，避免喧宾夺主
+- 上手演示前以一至两秒「实机演示」总起
 
-**第二稿之后主人的意见（2026-12-10）：** ToDesk 是国内远控里国民级的产品，品牌要立住、成就要点出来；结构缺主线、像照抄连连控那支（见 [[promo-needs-axis]]）。第三稿立了圆心和轴：离电脑越来越远、设备越来越少（桌前扩展屏 → 外出外设键鼠 → 随身只有手机，加上 Snug），总分总，限免挪到落版。
+**素材与视觉**
+- 主题色为「叠印」：纯白底上青、蓝两块大色板交叠，叠出的深蓝铺满即为暗场；颜色取自双方产品（[[video-backgrounds]]）
+- 配乐为 ATOM《confused future》（素材别名 `music`）
+- 仅新录「连接并切换至 Snug 屏」一段，其余复用 snug-demo 三屏实录；比例的细小差异直接适配，不要求重录
+- ToDesk 下单指滑不发送至 Mac、长按不是右键、拖选文字不可用（snug 仓库 `docs/guide/limitations.md`），均不上画面（[[promo-play-to-strengths]]）
 
-**第三稿之后（2026-12-10）：** 配乐定为 ATOM《confused future》（已入库，别名 `music`）；品牌数据主人自己拍板：上线五年、「累计服务 8 亿+ 用户」照原话（[[partner-claims-verbatim]]）。主人指出扩展屏、外设键鼠只是「免费」下的小项，第三稿让它们撑起前半段是权重错了，提议 ToDesk 一段按「成就 · 全平台 · 免费」三项总分；第四稿照此改，另补了一路推近到手机的轴、限免并回「免费」、画质帧率不进「免费」（免费版只有 1080P 30 帧）。
+**Why:** 前两稿缺少主线（[[promo-needs-axis]]），第四稿的目录式展开形同演示文稿（[[see-without-reading]]），第五稿在方案中写定画面，均据此调整。
 
-**第四稿之后（2026-12-10）：** 主人说结构「挺不错的」，但 ToDesk 一段的目录式三项展开像 PPT（[[see-without-reading]]）。第五稿改成镜头跟着一根 ToDesk 色的连接线一路推近、全程不切：网（成就）→ 中枢（全平台）→ 一张桌子（免费）→ 一部手机（Snug）。
-
-**第五稿之后（2026-12-10）：** 主人答了四件：竖版；片子里写「Snug × ToDesk　适配上线」，不提合作；手机录屏他来录（我列清单）；ToDesk 段标题「国民级远控」。同时纠正：第五稿把画面和交互写死了，跟「去 shotcraft 里淘」相反，方案只定内容（[[brief-defines-content-only]]）；加一条明暗交替、转场丰富（记在 [[video-transitions-motion]]）；主题色要他来选。第六稿删掉了所有画面描述，出了甲乙丙丁四套配色对比图（`out/snug-todesk/palette/`），等他选。
-
-**主题色（2026-12-10）：** 第一轮被主人说 AI 味重（见 [[video-backgrounds]]），第二轮主人选定丙「叠印」：纯白底上青、蓝两块大色板交叠，叠出的深蓝铺满整屏就是暗场；颜色取自两家产品，色板本身当转场。
-
-**录屏（2026-12-10）：** 主人只录 D2a（连上、切到 Snug 屏）；J5 复用旧三屏实录。旧录像手机屏比例（1080×1900）和 ToDesk 配的 2:1 有差，主人原话「根本不是问题」「这一点东西没必要抠了」：左右裁一下放进去，不为这类小差异让他重录。
-
-**ToDesk 下要避开的（snug 仓库 `docs/guide/limitations.md`）：** 单指滑不发到 Mac（改成按住约半秒再拖）、长按不是右键、拖选文字不可用，照 [[promo-play-to-strengths]] 不上画面。
-
-**终检：** 我原想照 shotcraft 派独立终检子 agent，主人 2026-12-10 说「没必要审,直接渲染看,然后再改」，照 [[no-subagents-for-build]]。配色主人要自己选，照 [[video-backgrounds]] 出对比图。
-
-**第三版之后（2026-12-10）主人补的内容：** ToDesk 转到 Snug 那里太突兀，要补一段 Snug 简介，但不是重新全面介绍：只讲 Star 涨得快（画增长趋势）、两种模式（触摸 / 桌面随意切）、原生屏适配（去黑边，手机和 iPad 都铺满，分开讲）；配图从 Snug README 复用。**不讲「已支持很多家远控」**，这是给 ToDesk 做的片子，只讲 ToDesk，「千万不要喧宾夺主」。「Snug 接入 ToDesk」不能只贴一行字，要做图标注入这类高审美的过渡；上手三件实事前要一两秒的「实机演示」总引。ToDesk 图标下要配名字（[[logo-needs-name]]）。
-
-**How to apply:** 大纲阶段照 [[align-before-build]]，对着 brief 改、主人说开干再做。开干后按 shotcraft 的「自主自由创作」连续做到第一版，不逐阶段问；但 kineto 的仓库规矩（素材走 `./kineto asset add`、出片走 `./kineto render`、Remotion 版本统一）压过 shotcraft 自带的工程做法。结构和素材复用参照 [[snug-asklink-direction]]。
-
-**第四版之后（2026-12-10）：** shotcraft 的数据图卡主人看了说「太简单」「data 这一部分确实不是太行」，Star 那一镜改为按自己的审美手搓，不受 shotcraft 限制；其余镜头照旧以 shotcraft 为老师。两种模式要有看得见的点按结果（[[tap-needs-feedback]]）。
-
-**定稿后（2026-12-10）：** 对接人改了用户数口径：片子里写「用户支持数 3 亿+」（官网首页），不再用「累计服务 8 亿+ 用户」。 同日主人又把「上线五年」改为「上线六年」。 之后对接人又要求：「外设键鼠」改叫「移动端外接键鼠」，年末限免加「60 帧试用」，片子和投稿文案都照改。
+**How to apply:** 修改前先对照 brief；图标配名称（[[logo-needs-name]]），点按须有可见结果（[[tap-needs-feedback]]）。

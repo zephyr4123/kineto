@@ -1,6 +1,6 @@
 ---
 name: review-proportional
-description: 审查力度按活的大小来，小活不开审查子 agent
+description: 审查力度与改动规模相称：默认不启动审查 agent 或 workflow，以测试与实际运行取证；需要第二意见时由 Antigravity 复核
 metadata:
   node_type: memory
   type: feedback
@@ -8,8 +8,8 @@ metadata:
   modified: 2026-10-26T06:32:09.619Z
 ---
 
-小规模的活（几个脚本、配置、文档这种量级）不要开对抗审查子 agent，自己跑测试、做正负样本验证就够了。
+代码审查与多 agent workflow 由用户发起，不自行启动。默认以测试、正反样本验证与实际运行取证。
 
-**Why:** 2026-10-25 给 kineto 定 git/GitHub 规范时我开了两个审查 agent，用户叫停："这不是什么大任务，不要大炮打蚊子"。
+**Why:** 2026-10-25 制定 git 规范时启动两个审查 agent，2026-12-12 项目瘦身时启动审查 workflow，均被用户终止，原因是投入与改动规模不相称。
 
-**How to apply:** AGENTS.md 里"对抗性审查"那条留给大改动、高风险改动（数据 schema、kernel 核心逻辑、对外 API）；小活靠测试和实跑取证，不额外起 agent。拿不准规模时先问一句。
+**How to apply:** 完成后自行运行测试并实测；用户需要第二意见时，通常指定由 Antigravity 复核，做法见 [[agy-reuse-pane]]。
