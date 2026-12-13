@@ -1,4 +1,4 @@
-// 渲染：暂存这条视频 → 只打包这条视频 → selectComposition → renderMedia（<Still> 走 renderStill）→ 入存储 → 追加 renders.jsonl。
+// 渲染：暂存这条视频 → 只打包这条视频 → selectComposition → renderMedia（<Still> 走 renderStill）→ 入存储、放进 out/ → 追加 renders.jsonl。
 // 走 Node API 而不是 `npx remotion render`：拿得到结构化结果，才能入库和留痕。
 // 只打包目标视频是硬要求：别的视频模块顶层就加载素材（官方字体示例即如此），
 // 一条视频缺素材或写坏了，不能拖累整个仓库都渲染不了。
@@ -167,7 +167,16 @@ export async function renderVideo(
 
     const [hex, { size }] = await Promise.all([sha256File(tmp), stat(tmp)]);
     const key = `renders/${video.id}/${compositionId}-${hex.slice(0, 12)}.${ext}`;
-    const stored = await storage.put(tmp, key, { sha256: hex });
+    // 本机只留最新一版，同名的直接换掉；历史版本在存储后端里，renders.jsonl 记着各自的 key
+    const file = path.join(paths.outDir, video.id, `${compositionId}.${ext}`);
+    await mkdir(path.dirname(file), { recursive: true });
+    const stored = await storage.put(tmp, key, { sha256: hex, cache: false }).catch(async (err: unknown) => {
+      // 成片已经渲好，只是没存上：照样留给用户，不逼人重渲一遍才看得到
+      await rename(tmp, file);
+      if (!(err instanceof KinetoError)) throw err;
+      throw new KinetoError(err.code, `${err.message} (the rendered file is at ${file}, but it is not stored or recorded)`, { hint: err.hint, cause: err });
+    });
+    await rename(tmp, file);
     const record: RenderRecord = {
       renderedAt: new Date().toISOString(),
       composition: compositionId,
@@ -185,7 +194,7 @@ export async function renderVideo(
       elapsedMs: Date.now() - started,
     };
     await withRepoLock(paths, () => appendRender(paths, video.id, record));
-    return { record, file: await storage.fetch(key) };
+    return { record, file };
   });
 }
 

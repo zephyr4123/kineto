@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { lstatSync, readdirSync } from "node:fs";
-import { mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,10 @@ import { makeRepo } from "../testing/fixture.ts";
 import { ingestAsset } from "../assets/assets.ts";
 import { createVideo, linkAsset } from "../catalog/catalog.ts";
 import { loadConfig } from "../config.ts";
+import { KinetoError } from "../errors.ts";
 import { LocalStorage } from "../storage/local.ts";
+import { S3Storage } from "../storage/s3.ts";
+import { FakeTransport } from "../testing/fake-s3.ts";
 import { readRenders } from "./records.ts";
 import { renderVideo } from "./render.ts";
 
@@ -69,6 +72,8 @@ test("render 只打包目标视频：另一条视频模块加载即抛错、还�
     assert.deepEqual([record.width, record.height, record.durationInFrames], [320, 180, 10]);
     assert.ok((await stat(file)).size > 0);
     assert.equal(record.bytes, (await stat(file)).size);
+    // 成片直接放在 out/<视频 id>/，文件名就是 composition id
+    assert.equal(file, path.join(fx.root, "out/demo/demo.mp4"));
     assert.deepEqual((await readRenders(fx.paths, "demo")).map((r) => r.sha256), [record.sha256]);
 
     // <Still> 出图片：默认 png，同样入库留痕
@@ -217,6 +222,47 @@ test("渲染不在别处留垃圾：不写打包缓存、临时文件都在自�
     if (previous === undefined) delete process.env.TMPDIR;
     else process.env.TMPDIR = previous;
     await rm(systemTmp, { recursive: true, force: true });
+    await fx.cleanup();
+  }
+});
+
+test("成片只在 out/ 留最新一份：重渲覆盖旧的（哪怕是只读的），缓存里不另存；上传失败时成片还在，且不留记录", async () => {
+  const fx = await makeRepo();
+  try {
+    await symlink(path.join(REPO, "node_modules"), path.join(fx.root, "node_modules"));
+    await createVideo(fx.paths, { id: "pic", title: "Picture" });
+    const compositions = path.join(fx.root, "videos/pic/compositions.tsx");
+    const still = (color: string) =>
+      `import { AbsoluteFill, Still } from "remotion";\n` +
+      `const Fill: React.FC = () => <AbsoluteFill style={{ backgroundColor: "${color}" }} />;\n` +
+      `export const Compositions: React.FC = () => <Still id="pic" component={Fill} width={64} height={64} />;\n`;
+    const transport = new FakeTransport();
+    const settings = { endpoint: "https://cos.example.com", region: "r", bucket: "b", prefix: "", publicUrl: undefined };
+    const store = new S3Storage(settings, fx.paths.cacheDir, transport);
+    const { config } = await loadConfig(fx.paths, {});
+
+    await writeFile(compositions, still("#ff0000"));
+    const first = await renderVideo(fx.paths, store, config, { id: "pic" });
+    await chmod(first.file, 0o444);
+    await writeFile(compositions, still("#0000ff"));
+    const second = await renderVideo(fx.paths, store, config, { id: "pic" });
+    assert.equal(second.file, first.file);
+    assert.deepEqual(await firstPixel(second.file), [0, 0, 255]);
+    assert.deepEqual(list(path.join(fx.root, "out/pic")), ["pic.png"]);
+    // 两版都在远端，本机缓存里一份也没有
+    assert.equal(transport.objects.size, 2);
+    assert.deepEqual(list(fx.paths.cacheDir), []);
+
+    await writeFile(compositions, still("#00ff00"));
+    transport.upload = () => Promise.reject(new KinetoError("STORAGE_UNAVAILABLE", "network down", { hint: "retry" }));
+    await assert.rejects(renderVideo(fx.paths, store, config, { id: "pic" }), {
+      code: "STORAGE_UNAVAILABLE",
+      message: /network down.*out\/pic\/pic\.png/,
+      hint: "retry",
+    });
+    assert.deepEqual(await firstPixel(second.file), [0, 255, 0]);
+    assert.equal((await readRenders(fx.paths, "pic")).length, 2);
+  } finally {
     await fx.cleanup();
   }
 });

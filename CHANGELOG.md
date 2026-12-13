@@ -14,6 +14,10 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 - `engine/snug/phone`: `Phone` takes `ink` (`"dark"` or `"light"`) for the status bar, so a remote app that shows the picture on black gets white status text; a `DeskRig` sets it with `statusBar`.
 - `engine/snug/desk`: a `Display` can take `w`, the width the phone footage is laid out at. When a remote app's picture is taller and narrower than the footage, the footage fills the height and is cropped at both sides, and finger positions follow it. `statusBar: "none"` hides the time and status icons for remote apps that run full screen.
 
+### Changed
+
+- `./kineto render` writes the file to `out/<id>/<composition>.<ext>`, replacing the previous version there, and returns that path. Renders are no longer kept in `.kineto/cache`, so drafts do not pile up on this machine; every version stays in the storage backend, and `renders.jsonl` is unchanged. If the upload fails, the rendered file is still in `out/`.
+
 ### Fixed
 
 - Rendering, `check --deep` and the tests no longer fill the disk. Each bundle left about 80 MB in `node_modules/.cache/webpack` that no later run could reuse; bundles are now made without that cache, and render just as fast. After updating, delete `node_modules/.cache` once.

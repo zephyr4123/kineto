@@ -66,7 +66,7 @@ export class S3Storage implements StorageBackend {
     const intact = !force && head !== null && head.size === size && head.sha256 === hex;
     if (!intact) await this.#transport.upload(localFile, objectKey, { contentType: contentTypeFor(key), sha256: hex });
     // 顺手把缓存对齐到这份验过的内容：缓存被改坏时这是修复途径（asset add 原文件）
-    await this.#cacheCopy(localFile, key, hex);
+    if (options.cache !== false) await this.#cacheCopy(localFile, key, hex);
     return { backend: this.name, key, url: this.#url(key), written: !intact };
   }
 
@@ -162,7 +162,7 @@ export class S3Storage implements StorageBackend {
     return base ? `${base}/${this.#objectKey(key).split("/").map(encodeURIComponent).join("/")}` : null;
   }
 
-  // 刚上传的文件顺手放进缓存，紧接着的 fetch（如渲染完返回路径）不用再下载一遍；
+  // 刚上传的文件顺手放进缓存，紧接着的 fetch（如登记完素材就暂存）不用再下载一遍；
   // 已有缓存但内容不对（被改坏）时用这份完好的替换掉——这也是修复坏缓存的途径。
   // 复制而不是硬链接：缓存要改成只读，硬链接会把调用方自己的文件也改成只读
   async #cacheCopy(localFile: string, key: string, hex: string): Promise<void> {

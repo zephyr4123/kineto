@@ -38,7 +38,8 @@ export class LocalStorage implements StorageBackend {
       // 先写临时名再 rename，中途失败不会留下半截文件冒充完整对象
       const partial = `${dest}.partial-${process.pid}`;
       try {
-        await copyFile(localFile, partial);
+        // APFS / btrfs 上是写时复制克隆：渲染产物在 out/ 和存储里各有一份，数据只占一份
+        await copyFile(localFile, partial, constants.COPYFILE_FICLONE);
         // 只读：硬链接出去的暂存文件也是只读的，误写会直接报错而不是悄悄污染存储
         await chmod(partial, 0o444);
         await rename(partial, dest);

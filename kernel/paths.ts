@@ -21,6 +21,8 @@ export interface KinetoPaths {
   tmpDir: string;
   // 远端存储后端在本机的只读缓存
   cacheDir: string;
+  // 交付目录：每个 composition 最新一版成片放在 out/<视频 id>/<composition>.<扩展名>
+  outDir: string;
   // 工具插件：tools/<name>/index.ts
   toolsDir: string;
 }
@@ -40,6 +42,7 @@ export function pathsFor(root: string): KinetoPaths {
     publicDir: at(remotionSettings.publicDir),
     tmpDir: at(".kineto", "tmp"),
     cacheDir: at(".kineto", "cache"),
+    outDir: at("out"),
     toolsDir: at("tools"),
   };
 }

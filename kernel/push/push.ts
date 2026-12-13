@@ -39,7 +39,7 @@ export async function pushObjects(
     }
     try {
       // reupload：远端内容坏了、元数据却对得上（旧版本留下的）时，只能强制重传修复
-      const stored = await to.put(await from.fetch(key), key, { sha256, force: reupload, trustRecord: { bytes } });
+      const stored = await to.put(await from.fetch(key), key, { sha256, force: reupload, trustRecord: { bytes }, cache: kind === "asset" });
       objects.push({ key, kind, status: stored.written ? "uploaded" : "present", url: stored.url });
     } catch (err) {
       // 一份坏副本不中止整次 push：记下来，其余照推

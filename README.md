@@ -109,7 +109,7 @@ strategies    engine: Remotion · storage: local, S3-compatible · tools: tts, t
 | 🖼️ Asset | Content-addressed file with license, author and source | `assets/manifest.jsonl` + storage |
 | 📦 Render | Each export with git sha, codec and Remotion version | `videos/<id>/renders.jsonl` + storage |
 
-Each render bundles only its own video, so a broken video cannot block the others.
+Each render bundles only its own video, so a broken video cannot block the others. The latest version of every export is in `out/<id>/`; earlier versions stay in storage.
 
 ## ☁️ Storage
 

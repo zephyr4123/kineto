@@ -12,6 +12,7 @@ export interface PutOptions {
   sha256?: string;
   force?: boolean;
   trustRecord?: { bytes: number };
+  cache?: boolean;
 }
 
 export interface CachedCopy {
@@ -37,7 +38,8 @@ export interface StorageBackend {
   // sha256：已知的内容哈希。所有后端用它判断目标是否完好（不传时只能按大小判断）；
   // 远端后端还用它验源文件，因为远端元数据里的哈希是日后判断完好的依据。
   // force：不管目标是否完好都重新写入（修复用）。
-  // trustRecord（storage push 用）：远端后端上目标与登记的大小、哈希都对得上就直接判完好，不读源文件、不碰缓存
+  // trustRecord（storage push 用）：远端后端上目标与登记的大小、哈希都对得上就直接判完好，不读源文件、不碰缓存。
+  // cache（默认 true）：远端后端顺手在本机缓存里留一份，紧接着的 fetch 不用再下载。渲染产物传 false：没有谁会 fetch 它，留着只占磁盘
   put(localFile: string, key: string, options?: PutOptions): Promise<StoredObject>;
   has(key: string): Promise<boolean>;
   // 对象字节数；不存在为 null（check 用它发现被改坏的对象）
