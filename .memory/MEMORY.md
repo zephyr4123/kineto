@@ -37,3 +37,4 @@
 - [logo 配产品名](logo-needs-name.md) — 正下方一行加粗名称，作补充信息；修改时全片逐处检查
 - [点按须有结果](tap-needs-feedback.md) — 落点、按下状态与可见变化三层反馈
 - [Antigravity 沿用原 pane](agy-reuse-pane.md) — 同一任务发送至已打开的 pane，不新开
+- [宣传片节奏与交付检查](video-pacing-lessons.md) — 停留不少于 1 秒、加条目须加时长、音效实测、结尾能量最高、逐帧查重叠与穿帮；下一支片落实
