@@ -46,7 +46,7 @@ jobs:
               console.error("::error file=package.json::remotion packages are pinned to different versions: " + deps.map(([n, v]) => n + "@" + v).join(", "));
               process.exit(1);
             }'
-      # 类型检查 + lint + 单测 + kineto check --deep（CI 上没有素材二进制，只会出 ASSET_NOT_LOCAL 警告）
+      # 类型检查 + lint + 单测 + kineto check（CI 上没有素材二进制，只会出 ASSET_NOT_LOCAL 警告）
       - run: npm run verify
       - name: CHANGELOG.md has a section for the package.json version
         run: |

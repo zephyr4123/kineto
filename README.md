@@ -173,7 +173,7 @@ Tools are plugins in [`tools/`](tools/README.md) that produce media outside Remo
 ## 🛠️ Development
 
 ```bash
-npm run verify    # typecheck, lint, tests and ./kineto check --deep (the CI gate)
+npm run verify    # typecheck, lint, tests and ./kineto check (the CI gate)
 npm run ship      # land the current branch on main once CI is green
 ```
 

@@ -108,6 +108,9 @@ Things that bite:
 npm run verify     # typecheck + lint + unit tests + ./kineto check
 ```
 
+After changing `engine/` or upgrading Remotion, also run `./kineto check --deep`: it bundles and loads every video, so it catches
+an old video your change broke. It downloads every asset, so run `./kineto storage clean` afterwards.
+
 If you rendered, report the path in `out/<id>/` (and the `url`, when the storage backend has a public URL) and the `renders.jsonl`
 record, not just "rendered successfully".
 

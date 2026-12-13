@@ -173,7 +173,7 @@ kernel        视频目录 · 素材库 · 渲染 · 同步 · 检查
 ## 🛠️ 开发
 
 ```bash
-npm run verify    # 类型检查、lint、测试与 ./kineto check --deep（即 CI 门禁）
+npm run verify    # 类型检查、lint、测试与 ./kineto check（即 CI 门禁）
 npm run ship      # CI 通过后把当前分支合进 main
 ```
 

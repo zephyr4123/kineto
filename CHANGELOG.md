@@ -20,6 +20,7 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 - `asset add`, `asset link`, `asset unlink` and `tool` with `--to <video>` fetch the assets of that video only, and `new` and `setup` fetch none. They used to download every video's assets, which also undid `storage clean` right away. `sync` and `studio` without an id still stage the whole library.
 - `./kineto new` cleans up after the previous video: it deletes the local copies the storage backend can give back, as `storage clean` does, and reports the freed space as `cleaned`. It skips this while a render, a Studio or another tool is running, or when the backend cannot be reached, and never touches `out/`.
 - `storage clean` also deletes Studio's bundle cache (about 100 MB per video opened) and everything in `.kineto/tmp` that no running command owns, so scratch files put there go away with it.
+- `npm run verify` runs `./kineto check` instead of `check --deep`, which downloaded the whole asset library on every run and skipped every video with assets in CI anyway. Run `check --deep` yourself after changing `engine/` or upgrading Remotion.
 - `@remotion/google-fonts` is gone (nothing used it; fonts are registered assets loaded with `@remotion/fonts`), and `mediabunny` is pinned to the version Remotion uses instead of being installed seven times. `node_modules` is 130 MB smaller.
 
 ### Fixed
