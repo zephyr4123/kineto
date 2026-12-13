@@ -17,6 +17,7 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 ### Changed
 
 - `./kineto render` writes the file to `out/<id>/<composition>.<ext>`, replacing the previous version there, and returns that path. Renders are no longer kept in `.kineto/cache`, so drafts do not pile up on this machine; every version stays in the storage backend, and `renders.jsonl` is unchanged. If the upload fails, the rendered file is still in `out/`.
+- `asset add`, `asset link`, `asset unlink` and `tool` with `--to <video>` fetch the assets of that video only, and `new` and `setup` fetch none. They used to download every video's assets, which also undid `storage clean` right away. `sync` and `studio` without an id still stage the whole library.
 
 ### Fixed
 

@@ -136,7 +136,8 @@ export const setupCommand = defineCommand({
       await runSkills(ctx, sub);
       skills = present ? "updated" : "installed";
     }
-    const sync = await syncAll(ctx.paths, await ctx.storage());
+    // 只更新生成文件；素材等真要预览、渲染哪条视频时再取
+    const sync = await syncAll(ctx.paths, await ctx.storage(), { stage: [] });
     return { skills, sync };
   },
   human: (d) => `Remotion skills: ${d.skills}\nGenerated files: ${d.sync.written.length ? d.sync.written.join(", ") : "up to date"}`,

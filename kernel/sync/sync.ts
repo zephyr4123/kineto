@@ -74,7 +74,8 @@ export interface SyncResult {
 export async function syncAll(
   paths: KinetoPaths,
   storage: StorageBackend,
-  options: { check?: boolean } = {},
+  // stage：只暂存这些视频的素材（默认全部）。只动一条视频的命令点名它就行，不必把全库素材都取回本机
+  options: { check?: boolean; stage?: string[] } = {},
 ): Promise<SyncResult> {
   const [videos, manifest] = await Promise.all([listVideos(paths), readManifest(paths)]);
   // 解析不了的素材引用不中断全库 sync：记入 unresolved，由 checkRepo 报 ASSET_NOT_FOUND
@@ -107,12 +108,15 @@ export async function syncAll(
 
   for (const rel of drift) await writeFileAtomic(path.join(paths.root, rel), expected.get(path.join(paths.root, rel))!);
 
-  // 暂存区整体重建：别名改名、素材解绑后不会留下陈旧链接
-  await rm(paths.publicDir, { recursive: true, force: true });
+  // 整个重建（全部，或点名的那几条视频的目录）：别名改名、素材解绑后不会留下陈旧链接
+  const { stage } = options;
+  if (!stage) await rm(paths.publicDir, { recursive: true, force: true });
   await mkdir(paths.publicDir, { recursive: true });
   let staged = 0;
   const missing: MissingAsset[] = [];
   for (const { video, assets } of resolved) {
+    if (stage && !stage.includes(video.id)) continue;
+    await rm(path.join(paths.publicDir, video.id), { recursive: true, force: true });
     const result = await stageAssets(storage, video.id, assets, paths.publicDir);
     staged += result.staged;
     missing.push(...result.missing);

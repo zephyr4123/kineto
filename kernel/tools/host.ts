@@ -149,7 +149,7 @@ export async function runTool(
     if (!video || !alias) return { tool: spec.name, asset, linked: null };
     await withRepoLock(paths, async () => {
       await linkAsset(paths, video.id, alias, asset.id);
-      await syncAll(paths, storage);
+      await syncAll(paths, storage, { stage: [video.id] });
     }).catch((err: unknown) => {
       // 产物已经入库：告诉对方去挂接它，别为了挂接重跑一次（可能付费的）工具
       const hint = `The result is already registered as ${asset.id}; link it with \`./kineto asset link ${asset.id} --to ${video.id} --as ${alias}\` instead of running the tool again.`;

@@ -44,7 +44,7 @@ export const assetAddCommand = defineCommand({
     if (!to || !alias) return { asset, linked: null };
     await withRepoLock(ctx.paths, async () => {
       await linkAsset(ctx.paths, to, alias, asset.id);
-      await syncAll(ctx.paths, storage);
+      await syncAll(ctx.paths, storage, { stage: [to] });
     });
     return { asset, linked: { video: to, alias, staticFile: `${to}/${alias}${asset.ext}` } };
   },
@@ -76,7 +76,7 @@ export const assetLinkCommand = defineCommand({
       });
     }
     await linkAsset(ctx.paths, to, alias, asset.id);
-    await syncAll(ctx.paths, await ctx.storage());
+    await syncAll(ctx.paths, await ctx.storage(), { stage: [to] });
     return { asset, linked: { video: to, alias, staticFile: `${to}/${alias}${asset.ext}` } };
   },
   human: (d) => `Linked ${d.asset.id} to ${d.linked.video} as "${d.linked.alias}": staticFile(assets.${d.linked.alias})`,
@@ -94,7 +94,7 @@ export const assetUnlinkCommand = defineCommand({
     const [alias] = args as [string];
     const from = str(flags, "from")!;
     const { assetId } = await unlinkAsset(ctx.paths, from, alias);
-    await syncAll(ctx.paths, await ctx.storage());
+    await syncAll(ctx.paths, await ctx.storage(), { stage: [from] });
     // 同一个素材可能还挂在别的视频上，或者以别的别名挂在同一条视频上
     const stillLinkedBy = (await listVideos(ctx.paths)).flatMap((v) =>
       Object.entries(v.assets)

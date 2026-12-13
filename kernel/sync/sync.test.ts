@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lstat, readFile, writeFile } from "node:fs/promises";
+import { lstat, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { makeRepo } from "../testing/fixture.ts";
 import { LocalStorage } from "../storage/local.ts";
+import { S3Storage } from "../storage/s3.ts";
+import { FakeTransport } from "../testing/fake-s3.ts";
 import { createVideo, linkAsset } from "../catalog/catalog.ts";
 import { assetStorageKey, ingestAsset } from "../assets/assets.ts";
 import { renderAssetsModule, renderRegistry, syncAll, syncVideo } from "./sync.ts";
@@ -121,6 +123,40 @@ test("远端对象损坏（STORAGE_OBJECT_CORRUPT）当作缺失记下来继续�
     });
     const result = await syncAll(fx.paths, corrupt);
     assert.deepEqual(result.missing, [{ video: "demo", alias: "a", key: assetStorageKey(asset), reason: "corrupt" }]);
+  } finally {
+    await fx.cleanup();
+  }
+});
+
+test("stage 只取点名视频的素材：别的视频不下载、已暂存的也不动；生成文件照样全部更新", async () => {
+  const fx = await makeRepo();
+  try {
+    const transport = new FakeTransport();
+    const settings = { endpoint: "https://cos.example.com", region: "r", bucket: "b", prefix: "", publicUrl: undefined };
+    const store = new S3Storage(settings, fx.paths.cacheDir, transport);
+    for (const id of ["a", "b"]) {
+      await createVideo(fx.paths, { id, title: id });
+      const src = path.join(fx.root, `${id}.wav`);
+      await writeFile(src, id);
+      const rec = await ingestAsset(fx.paths, store, { source: src, license: "CC0-1.0" });
+      await linkAsset(fx.paths, id, "sound", rec.id);
+    }
+    // 刚清理过的机器：素材只在远端
+    await rm(fx.paths.cacheDir, { recursive: true });
+
+    const none = await syncAll(fx.paths, store, { stage: [] });
+    assert.deepEqual(none.written.sort(), ["src/registry.gen.tsx", "videos/a/assets.gen.ts", "videos/b/assets.gen.ts"]);
+    assert.equal(transport.downloads.length, 0);
+
+    assert.equal((await syncAll(fx.paths, store, { stage: ["a"] })).staged, 1);
+    assert.equal(transport.downloads.length, 1);
+    assert.equal((await syncAll(fx.paths, store, { stage: ["b"] })).staged, 1);
+    assert.deepEqual((await readdir(fx.paths.publicDir)).sort(), ["a", "b"]);
+
+    // 点名的视频整个重建：摘掉的别名不留在暂存区
+    await writeFile(path.join(fx.paths.publicDir, "a", "stale.wav"), "x");
+    await syncAll(fx.paths, store, { stage: ["a"] });
+    assert.deepEqual(await readdir(path.join(fx.paths.publicDir, "a")), ["sound.wav"]);
   } finally {
     await fx.cleanup();
   }
