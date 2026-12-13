@@ -107,6 +107,18 @@ test("id 等号两边带空格也会被扫描到；engine/ 里登记 composition
   }
 });
 
+test("镜头库里样片自带的 <Composition> 不算视频登记，不报错", async () => {
+  const { fx, store } = await cleanRepo();
+  try {
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(path.join(fx.root, "shot-library/upstream"), { recursive: true });
+    await writeFile(path.join(fx.root, "shot-library/upstream/Root.tsx"), 'export const X = () => <Composition id="sample" />;\n');
+    assert.deepEqual(codes(await checkRepo(fx.paths, store)), []);
+  } finally {
+    await fx.cleanup();
+  }
+});
+
 test("composition id 落进另一条视频的命名空间（w 注册 w-x-intro，而 w-x 是另一条视频）被报出", async () => {
   const { fx, store } = await cleanRepo();
   try {

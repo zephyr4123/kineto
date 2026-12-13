@@ -213,9 +213,9 @@ async function checkCompositions(
 }
 
 // <Composition>/<Still> 只能写在各视频的 compositions.tsx 里。扫描所有可能被打包进 Remotion 的源码
-// （包括 .js——Remotion 的打包器对 .js 也开了 JSX），只跳过不会进 bundle 的 Node 侧代码与依赖。
+// （包括 .js——Remotion 的打包器对 .js 也开了 JSX），只跳过不会进 bundle 的 Node 侧代码、镜头库资料与依赖。
 // 静态扫描看不见的写法（如 {...props} 展开传 id）由 `check --deep` 按运行时真实注册结果兜底。
-const SKIP_DIRS = new Set(["node_modules", ".git", ".kineto", ".agents", ".claude", "kernel", "cli", "templates"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".kineto", ".agents", ".claude", "kernel", "cli", "templates", "shot-library"]);
 const SOURCE_RE = /\.(tsx|jsx|ts|js|mjs|cjs|mts|cts)$/;
 
 async function strayRegistrations(paths: KinetoPaths, videoIds: string[]): Promise<Problem[]> {

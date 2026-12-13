@@ -20,6 +20,11 @@ out/
 .claude/skills/remotion-*
 skills-lock.json
 
+# 镜头库里体积大、能重新得到的部分：作者原仓、看板产物（含版权归各自作者的社区成片，不得入库）、生成时的中间文件
+shot-library/upstream/
+shot-library/gallery/dist/
+shot-library/gallery/build/work/
+
 # 系统与编辑器
 .DS_Store
 .idea/
