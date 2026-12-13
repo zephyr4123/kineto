@@ -6,6 +6,8 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
 ### Added
 
 - `shot-library/`: 150 shots to choose from when planning a video, each with what it shows, when it fits and when it does not, plus craft rules and a record of which shots past videos used and what came of it. Agents reach it through the `shot-library` skill, only when you ask. The shots come from video-shotcraft (Apache-2.0). `./kineto check` ignores the directory, since none of it is bundled into a video.
@@ -14,6 +16,7 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 - `engine/snug/desk`: the three-screen demo stage (the MacBook and iPhone with their footage, shot keyframes and layouts, the finger, window flights, the cut list builder `createEdl` and the facts measured from the footage), moved out of `snug-demo` now that a second Snug video uses it. A video plugs in with a `DeskRig`: its cut list, footage sources and flight icons, and optionally where the remote picture sits on the phone, the app chrome around it and how long the finger holds before a drag.
 - `engine/snug/phone`: `Phone` takes `ink` (`"dark"` or `"light"`) for the status bar, so a remote app that shows the picture on black gets white status text; a `DeskRig` sets it with `statusBar`.
 - `engine/snug/desk`: a `Display` can take `w`, the width the phone footage is laid out at. When a remote app's picture is taller and narrower than the footage, the footage fills the height and is cropped at both sides, and finger positions follow it. `statusBar: "none"` hides the time and status icons for remote apps that run full screen.
+- The videos `snug-sunlogin`, `snug-asklink` and `snug-todesk`: launch promos for Snug with the remote desktop apps Sunlogin, AskLink and ToDesk.
 
 ### Changed
 
@@ -97,7 +100,8 @@ First stable release.
 - Sample video `corner-hit` and the promo `kineto-promo`, both made with kineto.
 - CI on Node 22.18 and 24, release workflow on `v*` tags, Dependabot for actions and npm.
 
-[Unreleased]: https://github.com/zephyr4123/kineto/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/zephyr4123/kineto/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/zephyr4123/kineto/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/zephyr4123/kineto/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/zephyr4123/kineto/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/zephyr4123/kineto/releases/tag/v1.0.0
