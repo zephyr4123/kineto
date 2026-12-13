@@ -78,6 +78,7 @@ so running several at once is safe.
    The file lands in `out/<id>/<composition>.<ext>` and replaces the previous version there; every version stays in storage.
 5. **Remotion packages share one exact version** (see `package.json`). Add new ones with
    `npm install --save-exact @remotion/<pkg>@<that version>`; `./kineto doctor` checks this.
+   Keep `mediabunny` at the version `@remotion/media` depends on; any other version installs six more copies of it.
 6. **Promote to `engine/` on second use.** A component starts in `videos/<id>/components/`; move it to `engine/`
    only when a second video needs it.
 
