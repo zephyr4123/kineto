@@ -8,6 +8,7 @@ import { createVideo } from "../catalog/catalog.ts";
 import { appendRender } from "../render/records.ts";
 import { LocalStorage } from "../storage/local.ts";
 import { FIXED_NOW, makeRepo } from "../testing/fixture.ts";
+import { listFiles } from "../files.ts";
 import { pushObjects } from "./push.ts";
 
 test("push 把素材库与渲染记录引用的对象补传到目标后端：缺的上传、已有的跳过、两边都没有的报 missing", async () => {
@@ -127,6 +128,41 @@ test("远端已有完好副本时，本机副本坏了（大小也变了）仍�
     await writeFile(copy, "ONE, but longer");
     assert.deepEqual((await pushObjects(fx.paths, local, s3)).objects.map((o) => o.status), ["present"]);
     assert.equal(fake.uploads.length, 1);
+  } finally {
+    await fx.cleanup();
+  }
+});
+
+test("补传渲染产物时不往本机缓存里再放一份", async () => {
+  const fx = await makeRepo();
+  try {
+    const { S3Storage } = await import("../storage/s3.ts");
+    const { FakeTransport } = await import("../testing/fake-s3.ts");
+    const local = new LocalStorage(path.join(fx.root, ".kineto/store"));
+    const cache = path.join(fx.root, "cache");
+    const s3 = new S3Storage({ endpoint: "https://s3.example.com", region: "r", bucket: "b", prefix: "", publicUrl: undefined }, cache, new FakeTransport());
+    await createVideo(fx.paths, { id: "demo", title: "Demo", now: FIXED_NOW });
+    const file = path.join(fx.root, "r.mp4");
+    await writeFile(file, "video");
+    const key = "renders/demo/demo-aaaaaaaaaaaa.mp4";
+    await local.put(file, key);
+    await appendRender(fx.paths, "demo", {
+      renderedAt: FIXED_NOW.toISOString(),
+      composition: "demo",
+      codec: "h264",
+      width: 1920,
+      height: 1080,
+      fps: 30,
+      durationInFrames: 60,
+      bytes: 5,
+      sha256: createHash("sha256").update("video").digest("hex"),
+      storage: { backend: "local", key, url: null },
+      git: { sha: null, dirty: false },
+      remotion: "4.0.532",
+      elapsedMs: 1,
+    });
+    assert.deepEqual((await pushObjects(fx.paths, local, s3)).objects.map((o) => o.status), ["uploaded"]);
+    assert.deepEqual(await listFiles(cache), []);
   } finally {
     await fx.cleanup();
   }
