@@ -16,4 +16,4 @@ Snug × ToDesk 片已发布，不再修改；以下差距在下一支宣传片�
 - **交付前检查**：逐帧查看文字与图形是否重叠；实录画面中是否出现其他合作方名称，或与片中数字矛盾的内容。
 
 **Why:** 制作时已参考准则，上述问题仍未在交付前发现；多数可以测量，不应依赖观感判断。
-**How to apply:** 写方案时核对时长与条目数，渲染后按本清单实测，并在汇报中给出结果。相关：[[video-transitions-motion]]、[[see-without-reading]]、[[promo-play-to-strengths]]。
+**How to apply:** 写方案时核对时长与条目数，渲染后按 `shot-library/rules/delivery.md` 的清单实测，并在汇报中给出结果。各项量测数据见 `shot-library/usage/snug-todesk/final.md`。相关：[[video-transitions-motion]]、[[see-without-reading]]、[[promo-play-to-strengths]]。

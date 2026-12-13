@@ -186,3 +186,4 @@ npm run ship      # CI 通过后把当前分支合进 main
 - kineto 自身的代码以 [MIT 许可证](LICENSE) 发布。
 - kineto 基于 [Remotion](https://www.remotion.dev) 构建。Remotion 有独立的许可证：个人及 3 人以内的公司免费，其他情况需购买公司许可，详见 [remotion.pro/license](https://remotion.pro/license)。使用 kineto 时同样适用这些条款。
 - 每个素材的许可证均记录在 `assets/manifest.jsonl` 中。
+- `shot-library/` 中的镜头详情卡来自 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)，采用 [Apache License 2.0](shot-library/LICENSE)；哪些是原样复制、哪些是改写，见 [shot-library/README.md](shot-library/README.md)。

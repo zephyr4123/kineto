@@ -8,6 +8,7 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 
 ### Added
 
+- `shot-library/`: 150 shots to choose from when planning a video, each with what it shows, when it fits and when it does not, plus craft rules and a record of which shots past videos used and what came of it. Agents reach it through the `shot-library` skill, only when you ask. The shots come from video-shotcraft (Apache-2.0). `./kineto check` ignores the directory, since none of it is bundled into a video.
 - `engine/snug/monitor` (the external display and the device pose: `Pose`, `poseTransform`, `FloorShadow`) and `engine/snug/touch` (the finger, its contact mark and the tap ripple, now with a colour option), moved out of `snug-demo` now that a second Snug video uses them.
 - `engine/snug/repo`: `RepoCard` takes a `repo` (owner, name, description, language) so a video can show a repository other than Snug's own.
 - `engine/snug/desk`: the three-screen demo stage (the MacBook and iPhone with their footage, shot keyframes and layouts, the finger, window flights, the cut list builder `createEdl` and the facts measured from the footage), moved out of `snug-demo` now that a second Snug video uses it. A video plugs in with a `DeskRig`: its cut list, footage sources and flight icons, and optionally where the remote picture sits on the phone, the app chrome around it and how long the finger holds before a drag.

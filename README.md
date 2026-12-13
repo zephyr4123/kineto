@@ -186,3 +186,4 @@ npm run ship      # land the current branch on main once CI is green
 - kineto's own code is released under the [MIT License](LICENSE).
 - kineto is built with [Remotion](https://www.remotion.dev), which has its own license: free for individuals and companies of up to three people, a company license otherwise. See [remotion.pro/license](https://remotion.pro/license). These terms apply to anyone using kineto.
 - Each asset's license is recorded in `assets/manifest.jsonl`.
+- The shot cards in `shot-library/` come from [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) under the [Apache License 2.0](shot-library/LICENSE); see [shot-library/README.md](shot-library/README.md) for what was copied and what was rewritten.

@@ -13,7 +13,7 @@ Snug 2.16.0（2026-12-09）起支持 ToDesk，据此制作联合推广片。方�
 **制作方式**
 - 以开源 Remotion 镜头卡库 video-shotcraft（Apache-2.0）为参考库，内容大纲与主题色由用户确定后，第一版自主连续完成，不逐阶段确认（[[brief-defines-content-only]]）
 - kineto 的仓库规则（`./kineto asset add`、`./kineto render`、Remotion 版本统一）优先于参考库的工程做法
-- 参考库的数据图卡效果不足，Star 增长一镜改为自行设计；其余镜头仍以其为参考
+- 参考库的数据图卡效果不足，Star 增长一镜改为自行设计；其余镜头仍以其为参考。各版所用镜头与结论见 `shot-library/usage/snug-todesk/`
 - 不派终检 agent（[[no-subagents-for-build]]）
 
 **内容与结构**
