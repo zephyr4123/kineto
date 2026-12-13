@@ -110,8 +110,21 @@ export const studioCommand = defineCommand({
       const code = await new Promise<number>((resolve, reject) => {
         // Studio 的日志走 stderr：JSON 模式下 stdout 只留最终那一行结果
         const child = spawn(bin, studioArgs, { cwd: paths.root, stdio: ["inherit", 2, 2] });
+        // 停 Studio 靠的就是这些信号。默认处理会让本进程先死：工作目录没人删，只停了本进程时 Studio 还留在后台。
+        // 改成转给 Studio，等它退了再收尾（Ctrl-C 时它自己也会收到一次，多一次无妨）
+        let stopping = false;
+        const stop = (signal: NodeJS.Signals) => {
+          stopping = true;
+          child.kill(signal);
+        };
+        const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+        for (const s of signals) process.on(s, stop);
         child.on("error", reject);
-        child.on("exit", (c) => resolve(c ?? 1));
+        child.on("exit", (c) => {
+          for (const s of signals) process.off(s, stop);
+          // 被叫停是 Studio 的正常结束方式
+          resolve(stopping ? 0 : (c ?? 1));
+        });
       });
       return { exitCode: code };
     });

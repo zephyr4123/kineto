@@ -121,6 +121,39 @@ test("sync 只更新生成文件，不取素材", async () => {
   }
 });
 
+// Ctrl-C 发给整个前台进程组；后台任务被停止时只有 kineto 自己收到 SIGTERM
+for (const [how, signal, group] of [["Ctrl-C", "SIGINT", true], ["kill", "SIGTERM", false]] as const) {
+  test(`studio 用 ${how} 停下：Remotion 一起退出，不留工作目录`, { timeout: 20_000 }, async () => {
+    const fx = await makeRepo();
+    try {
+      const { chmod, mkdir, readdir, readFile } = await import("node:fs/promises");
+      const { processGone } = await import("../kernel/process.ts");
+      // 顶替 remotion：一直跑着，收到信号才退
+      const bin = path.join(fx.root, "node_modules/.bin/remotion");
+      await mkdir(path.dirname(bin), { recursive: true });
+      await writeFile(bin, `#!/bin/sh\ntrap 'exit 0' INT TERM\necho $$ > "${fx.root}/child.pid"\nwhile :; do sleep 0.1; done\n`);
+      await chmod(bin, 0o755);
+      const studio = spawn(process.execPath, [BIN, "studio"], { cwd: fx.root, detached: true, stdio: "ignore" });
+      const exited = new Promise<number | null>((resolve) => studio.on("exit", resolve));
+      let child = 0;
+      while (!child) {
+        child = Number(await readFile(path.join(fx.root, "child.pid"), "utf8").catch(() => "0"));
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      assert.equal((await readdir(fx.paths.tmpDir)).length, 1);
+      process.kill(group ? -studio.pid! : studio.pid!, signal);
+      const code = await exited;
+      const gone = processGone(child);
+      if (!gone) process.kill(child, "SIGKILL");
+      assert.equal(gone, true);
+      assert.equal(code, 0);
+      assert.deepEqual(await readdir(fx.paths.tmpDir), []);
+    } finally {
+      await fx.cleanup();
+    }
+  });
+}
+
 test("用法错误退出码 2、业务错误退出码 1，错误以 JSON 写到 stderr", async () => {
   const fx = await makeRepo();
   try {
