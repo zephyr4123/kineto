@@ -93,7 +93,7 @@ test("单条视频的命令只暂存这一条视频的素材；new 不取素材�
 
     // 另一个终端里有命令开着：不抽走它的素材（pid 1 永远活着）
     await mkdir(path.join(fx.paths.tmpDir, "studio-1-x"), { recursive: true });
-    assert.match(kineto(fx.root, "new", "four", "--title", "four").out.data.cleaned.skipped, /still in use/);
+    assert.match(kineto(fx.root, "new", "four", "--title", "four").out.data.cleaned.skipped, /still running: studio-1-x/);
     assert.deepEqual(await staged(), ["two"]);
   } finally {
     await fx.cleanup();

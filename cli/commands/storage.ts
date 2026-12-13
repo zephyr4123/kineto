@@ -73,7 +73,7 @@ export const storageCleanCommand = defineCommand({
     [
       `${d.dryRun ? "Would free" : "Freed"} about ${formatBytes(d.freedBytes)}:`,
       `  cache: ${d.cache.removed.length} file(s) the ${String(d.storage.backend)} backend holds intact (${formatBytes(d.cache.removed.reduce((s, o) => s + o.bytes, 0))})`,
-      `  Studio staging: ${d.staging.files} file(s)${d.dryRun || d.staging.files === 0 ? "" : " (restart a running Studio, or run ./kineto sync)"}`,
+      `  Studio staging: ${d.staging.files} file(s)`,
       `  Studio bundle cache: ${formatBytes(d.bundleCache.bytes)}`,
       `  left in .kineto/tmp: ${d.workDirs.removed.length === 0 ? "nothing" : `${d.workDirs.removed.join(", ")} (${formatBytes(d.workDirs.bytes)})`}`,
       d.cache.kept.length > 0 && `Kept ${d.cache.kept.length} cached file(s) the backend does not hold intact; they stay on this machine:`,

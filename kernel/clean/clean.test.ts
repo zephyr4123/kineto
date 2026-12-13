@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { link, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { KinetoError } from "../errors.ts";
 import { S3Storage } from "../storage/s3.ts";
@@ -95,16 +95,25 @@ test("clean 连 Studio 的打包缓存一起清；.kineto/tmp 里没有主人的
     await mkdir(path.join(fx.paths.tmpDir, "preview"), { recursive: true });
     await writeFile(path.join(fx.paths.tmpDir, "preview", "f.png"), "123");
     await writeFile(path.join(fx.paths.tmpDir, "notes.txt"), "12");
+    // 草稿里链到仓库外的目录：只删链接，外面的文件不计大小、更不能删
+    const outside = path.join(fx.root, "outside");
+    await mkdir(outside);
+    await writeFile(path.join(outside, "big.bin"), "x".repeat(100));
+    await symlink(outside, path.join(fx.paths.tmpDir, "link"));
+    // 本进程自己正在用的目录
+    const own = `tool-${process.pid}-x`;
+    await mkdir(path.join(fx.paths.tmpDir, own));
 
     const first = await cleanLocalCopies(fx.paths, storage);
     assert.deepEqual(first.bundleCache, { files: 1, bytes: 7 });
     assert.equal(first.freedBytes, 7);
     await assert.rejects(stat(fx.paths.bundleCacheDir), { code: "ENOENT" });
-    assert.deepEqual((await readdir(fx.paths.tmpDir)).sort(), ["notes.txt", "preview"]);
+    assert.deepEqual((await readdir(fx.paths.tmpDir)).sort(), ["link", "notes.txt", "preview", own]);
 
     const second = await cleanLocalCopies(fx.paths, storage, { scratch: true });
-    assert.deepEqual(second.workDirs, { removed: ["notes.txt", "preview"], bytes: 5 });
-    assert.deepEqual(await readdir(fx.paths.tmpDir), []);
+    assert.deepEqual(second.workDirs, { removed: ["link", "notes.txt", "preview"], bytes: 5 });
+    assert.deepEqual(await readdir(fx.paths.tmpDir), [own]);
+    assert.deepEqual(await readdir(outside), ["big.bin"]);
   } finally {
     await fx.cleanup();
   }
@@ -121,12 +130,19 @@ test("cleanWhenIdle：别的命令正开着就不清，后端连不上也不抛�
 
     // pid 1 永远活着：当作另一个终端里开着的 Studio
     await mkdir(path.join(fx.paths.tmpDir, "studio-1-x"), { recursive: true });
-    assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 0, skipped: "still in use: studio-1-x" });
+    const busy = "Other kineto commands are still running: studio-1-x";
+    assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 0, skipped: busy });
+    await assert.rejects(cleanLocalCopies(fx.paths, storage, { scratch: true }), { code: "CLEAN_BUSY", message: busy });
+    // 只看不删不受影响
+    assert.equal((await cleanLocalCopies(fx.paths, storage, { dryRun: true })).freedBytes, 10);
     assert.equal((await storage.cleanCache({ dryRun: true })).removed.length, 1);
     await rm(path.join(fx.paths.tmpDir, "studio-1-x"), { recursive: true });
 
     transport.probe = () => Promise.reject(new KinetoError("STORAGE_UNAVAILABLE", "offline"));
     assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 0, skipped: "offline" });
+    // 片子已经建好，收尾清理出什么错都不该让 new 失败
+    transport.probe = () => Promise.reject(Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" }));
+    assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 0, skipped: "EACCES: permission denied" });
     transport.probe = async () => {};
     assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 10 });
   } finally {

@@ -60,7 +60,7 @@ export const newCommand = defineCommand({
     [
       `Created ${d.video.id} ("${d.video.title}")`,
       ...d.files.map((f) => `  ${f}`),
-      d.cleaned.freedBytes > 0 && `Freed ${formatBytes(d.cleaned.freedBytes)}: local copies of earlier videos' assets.`,
+      d.cleaned.freedBytes > 0 && `Freed ${formatBytes(d.cleaned.freedBytes)} of local copies and caches from earlier videos.`,
       d.cleaned.skipped !== undefined && `Local copies were not cleaned up (${d.cleaned.skipped}).`,
       "\nNext:",
       ...d.next.map((n) => `  - ${n}`),

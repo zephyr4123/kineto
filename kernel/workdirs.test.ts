@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { makeRepo } from "./testing/fixture.ts";
@@ -42,6 +42,32 @@ test("withWorkDir：期间系统临时目录指向工作目录，结束（含抛
     assert.equal(process.env.TMPDIR, before);
     assert.deepEqual(await readdir(fx.paths.tmpDir), []);
   } finally {
+    await fx.cleanup();
+  }
+});
+
+test("工作目录删不掉时不影响命令的结果：留着等下一条命令再清", async () => {
+  const fx = await makeRepo();
+  const locked: string[] = [];
+  // 目录不可写，里面的文件就删不掉
+  const lock = async (dir: string) => {
+    await mkdir(path.join(dir, "locked"), { recursive: true });
+    await writeFile(path.join(dir, "locked", "f"), "x");
+    await chmod(path.join(dir, "locked"), 0o500);
+    locked.push(path.join(dir, "locked"));
+  };
+  try {
+    await lock(path.join(fx.paths.tmpDir, `render-${2 ** 22 + 4321}-1`));
+    assert.equal(await withWorkDir(fx.paths, "render", async (dir) => (await lock(dir), "rendered")), "rendered");
+    await assert.rejects(
+      withWorkDir(fx.paths, "render", async (dir) => {
+        await lock(dir);
+        throw new Error("render failed");
+      }),
+      /render failed/,
+    );
+  } finally {
+    for (const dir of locked) await chmod(dir, 0o700);
     await fx.cleanup();
   }
 });
