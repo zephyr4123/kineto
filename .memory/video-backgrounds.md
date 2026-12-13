@@ -14,4 +14,4 @@ metadata:
 
 **Why:** 配色与背景决定整片气质，返工成本高。纯色底单调、深色底压抑、各场景雷同，在 [[snug-demo-direction]]、[[video-feature-structure]] 与 [[snug-todesk-direction]] 中均被要求修改。
 
-**How to apply:** 方案阶段以本地 HTML 出一张带动效的配色对比图，放入 `out/<id>/palette/`：各方案按用色策略区分（一色满版 / 多色分工 / 色块接力），列出色板、背景运动方式、优点与风险、参照作品及各步骤背景小样。定稿后删除（[[cleanup-after-delivery]]）。相关：[[video-transitions-motion]]、[[align-before-build]]
+**How to apply:** 方案阶段以本地 HTML 出一张带动效的配色对比图，放入 `.kineto/tmp/palette/`：各方案按用色策略区分（一色满版 / 多色分工 / 色块接力），列出色板、背景运动方式、优点与风险、参照作品及各步骤背景小样。定稿后删除（[[cleanup-after-delivery]]）。相关：[[video-transitions-motion]]、[[align-before-build]]
