@@ -6,7 +6,7 @@ import path from "node:path";
 import { listFiles } from "../files.ts";
 import type { KinetoPaths } from "../paths.ts";
 import type { CacheCleanup, StorageBackend } from "../storage/types.ts";
-import { orphanedWorkDirs } from "../workdirs.ts";
+import { isOrphaned, listTmp, removeWorkDir } from "../workdirs.ts";
 
 export interface CleanReport {
   cache: CacheCleanup;
@@ -26,12 +26,12 @@ export async function cleanLocalCopies(
   // 先删暂存区和工作目录、最后删缓存：暂存文件多是缓存的硬链接，这样缓存文件删掉时是最后一个链接，大小只算一次
   const staging = await measure(paths.publicDir);
   if (!dryRun) await rm(paths.publicDir, { recursive: true, force: true });
-  const removed = await orphanedWorkDirs(paths);
+  const removed = (await listTmp(paths)).filter(isOrphaned);
   let workBytes = 0;
   for (const name of removed) {
     const dir = path.join(paths.tmpDir, name);
     workBytes += (await measure(dir)).bytes;
-    if (!dryRun) await rm(dir, { recursive: true, force: true });
+    if (!dryRun) await removeWorkDir(dir);
   }
   const cache = await storage.cleanCache({ dryRun, onProgress });
   const cacheBytes = cache.removed.reduce((sum, o) => sum + o.bytes, 0);

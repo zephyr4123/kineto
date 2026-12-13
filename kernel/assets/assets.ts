@@ -200,6 +200,11 @@ async function download(paths: KinetoPaths, url: string, ext: string): Promise<s
   }
   await mkdir(paths.tmpDir, { recursive: true });
   const file = path.join(paths.tmpDir, `download-${process.pid}-${Date.now()}${ext}`);
-  await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(file));
+  try {
+    await pipeline(Readable.fromWeb(res.body as import("node:stream/web").ReadableStream), createWriteStream(file));
+  } catch (err) {
+    await rm(file, { force: true });
+    throw new KinetoError("DOWNLOAD_FAILED", `Download of ${url} was interrupted: ${(err as Error).message}`, { cause: err });
+  }
   return file;
 }

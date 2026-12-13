@@ -2,7 +2,7 @@
 // 走 Node API 而不是 `npx remotion render`：拿得到结构化结果，才能入库和留痕。
 // 只打包目标视频是硬要求：别的视频模块顶层就加载素材（官方字体示例即如此），
 // 一条视频缺素材或写坏了，不能拖累整个仓库都渲染不了。
-import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
@@ -15,7 +15,7 @@ import type { KinetoPaths } from "../paths.ts";
 import { sha256File } from "../hash.ts";
 import type { StorageBackend } from "../storage/types.ts";
 import { withRepoLock } from "../lock.ts";
-import { removeOrphanedWorkDirs } from "../workdirs.ts";
+import { withWorkDir } from "../workdirs.ts";
 import { syncVideo, type MissingAsset } from "../sync/sync.ts";
 import { gitState } from "./git.ts";
 import { appendRender, type RenderRecord } from "./records.ts";
@@ -103,22 +103,12 @@ export async function renderVideo(
 
   // 本次渲染专用的工作目录：public dir 只含这条视频的素材、入口文件也是私有的，
   // 打包期间不怕别的命令同时重建共享暂存区或改写共享入口；无论成败最后整个删掉
-  await removeOrphanedWorkDirs(paths);
-  const workDir = path.join(paths.tmpDir, `render-${process.pid}-${Date.now()}`);
-  const publicDir = path.join(workDir, "public");
-  const started = Date.now();
-  const report = options.onProgress ?? (() => {});
-  let serveUrl: string | undefined;
-  try {
-    const { missing } = await withRepoLock(paths, () => syncVideo(paths, storage, video, publicDir));
+  return withWorkDir(paths, "render", async (workDir) => {
+    const started = Date.now();
+    const report = options.onProgress ?? (() => {});
+    const { missing } = await withRepoLock(paths, () => syncVideo(paths, storage, video, path.join(workDir, "public")));
     if (missing.length > 0) throw assetsUnavailable(video.id, missing);
-    const entryPoint = await writeVideoEntry(paths, video.id, path.join(workDir, "entry.tsx"));
-    serveUrl = await bundle({
-      entryPoint,
-      publicDir,
-      rspack: remotionSettings.rspack,
-      onProgress: (p) => report({ stage: "bundle", progress: p / 100 }),
-    });
+    const serveUrl = await bundleVideo(paths, video.id, workDir, (p) => report({ stage: "bundle", progress: p / 100 }));
     const composition = await selectComposition({ serveUrl, id: compositionId, inputProps: {}, logLevel: "error" }).catch(
       (err: unknown) => {
         throw new KinetoError("COMPOSITION_NOT_FOUND", `Cannot load composition "${compositionId}": ${(err as Error).message}`, {
@@ -175,35 +165,45 @@ export async function renderVideo(
       });
     }
 
-    try {
-      const [hex, { size }] = await Promise.all([sha256File(tmp), stat(tmp)]);
-      const key = `renders/${video.id}/${compositionId}-${hex.slice(0, 12)}.${ext}`;
-      const stored = await storage.put(tmp, key, { sha256: hex });
-      const record: RenderRecord = {
-        renderedAt: new Date().toISOString(),
-        composition: compositionId,
-        codec,
-        width: composition.width,
-        height: composition.height,
-        fps: composition.fps,
-        durationInFrames: composition.durationInFrames,
-        ...(nth !== undefined && nth > 1 ? { everyNthFrame: nth } : {}),
-        bytes: size,
-        sha256: hex,
-        storage: { backend: stored.backend, key: stored.key, url: stored.url },
-        git: await gitState(paths.root),
-        remotion: VERSION,
-        elapsedMs: Date.now() - started,
-      };
-      await withRepoLock(paths, () => appendRender(paths, video.id, record));
-      return { record, file: await storage.fetch(key) };
-    } finally {
-      await rm(tmp, { force: true });
-    }
-  } finally {
-    if (serveUrl) await rm(serveUrl, { recursive: true, force: true });
-    await rm(workDir, { recursive: true, force: true });
-  }
+    const [hex, { size }] = await Promise.all([sha256File(tmp), stat(tmp)]);
+    const key = `renders/${video.id}/${compositionId}-${hex.slice(0, 12)}.${ext}`;
+    const stored = await storage.put(tmp, key, { sha256: hex });
+    const record: RenderRecord = {
+      renderedAt: new Date().toISOString(),
+      composition: compositionId,
+      codec,
+      width: composition.width,
+      height: composition.height,
+      fps: composition.fps,
+      durationInFrames: composition.durationInFrames,
+      ...(nth !== undefined && nth > 1 ? { everyNthFrame: nth } : {}),
+      bytes: size,
+      sha256: hex,
+      storage: { backend: stored.backend, key: stored.key, url: stored.url },
+      git: await gitState(paths.root),
+      remotion: VERSION,
+      elapsedMs: Date.now() - started,
+    };
+    await withRepoLock(paths, () => appendRender(paths, video.id, record));
+    return { record, file: await storage.fetch(key) };
+  });
+}
+
+/**
+ * 只打包这一条视频，返回 serveUrl。入口、素材（先暂存进 <dir>/public）和产物都在 dir 里，用完整个删掉即可。
+ * - enableCaching: false：入口路径每次都不同，缓存永远命中不了，开着只会每次往 node_modules/.cache 多写约 80MB
+ * - symlinkPublicDir：不把素材整份拷进产物（有的视频素材近 600MB）。Remotion 的静态服务不认指向文件的 symlink，指向目录的可以
+ */
+export async function bundleVideo(paths: KinetoPaths, id: string, dir: string, onProgress?: (percent: number) => void): Promise<string> {
+  return bundle({
+    entryPoint: await writeVideoEntry(paths, id, path.join(dir, "entry.tsx")),
+    publicDir: path.join(dir, "public"),
+    outDir: path.join(dir, "bundle"),
+    rspack: remotionSettings.rspack,
+    enableCaching: false,
+    symlinkPublicDir: true,
+    onProgress,
+  });
 }
 
 export const videoEntryFile = (paths: KinetoPaths, id: string) => path.join(paths.stateDir, "entries", `${id}.tsx`);

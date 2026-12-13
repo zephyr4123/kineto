@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { appendFile, readdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
@@ -220,6 +220,25 @@ test("asset add 的 reupload：远端内容坏了、元数据却对得上时，�
     await ingestAsset(fx.paths, s3, { source: src, license: "CC0-1.0", reupload: true });
     assert.equal(await readFile(await other.fetch(key), "utf8"), "hello");
   } finally {
+    await fx.cleanup();
+  }
+});
+
+test("下载中断：报 DOWNLOAD_FAILED，不留下半截文件", async () => {
+  const fx = await makeRepo();
+  const server = createServer((_req, res) => {
+    res.writeHead(200, { "content-length": "1000" });
+    res.write("partial");
+    setTimeout(() => res.destroy(), 20);
+  });
+  try {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    const store = new LocalStorage(path.join(fx.root, ".kineto/store"));
+    await assert.rejects(ingestAsset(fx.paths, store, { source: `http://127.0.0.1:${port}/a.mp4`, license: "MIT" }), { code: "DOWNLOAD_FAILED" });
+    assert.deepEqual(await readdir(fx.paths.tmpDir), []);
+  } finally {
+    server.close();
     await fx.cleanup();
   }
 });

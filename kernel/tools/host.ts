@@ -1,7 +1,7 @@
 // 工具插件宿主：发现 tools/<name>/index.ts，按配置启用，运行，把产物带着许可证与来历收进素材库。
 // 热插拔：插件目录放进来就能被发现，kineto.config.yaml 里写了 tools.<name> 才会运行；
 // 核心命令从不导入插件，一个插件坏了只影响它自己。
-import { copyFile, mkdir, readdir, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
@@ -14,7 +14,7 @@ import { withFileLock, withRepoLock } from "../lock.ts";
 import type { KinetoPaths } from "../paths.ts";
 import type { StorageBackend } from "../storage/types.ts";
 import { syncAll } from "../sync/sync.ts";
-import { removeOrphanedWorkDirs } from "../workdirs.ts";
+import { withWorkDir } from "../workdirs.ts";
 import type { ToolInput, ToolSpec } from "./define.ts";
 
 const TOOL_NAME_RE = /^[a-z][a-z0-9-]*$/;
@@ -112,11 +112,9 @@ export async function runTool(
   // 产物最后要进存储：存储不可用就别先花钱生成
   await storage.probe({ write: true });
 
-  await removeOrphanedWorkDirs(paths);
-  const workDir = path.join(paths.tmpDir, `tool-${process.pid}-${Date.now()}`);
   const dataDir = path.join(paths.stateDir, "tools", spec.name);
-  await Promise.all([mkdir(workDir, { recursive: true }), mkdir(dataDir, { recursive: true })]);
-  try {
+  await mkdir(dataDir, { recursive: true });
+  return withWorkDir(paths, "tool", async (workDir) => {
     const output = await spec.run({
       config: parsed.data,
       args: input.args,
@@ -161,9 +159,7 @@ export async function runTool(
       throw new KinetoError("TOOL_RESULT_UNLINKED", `${(err as Error).message} (result registered as ${asset.id})`, { hint, cause: err });
     });
     return { tool: spec.name, asset, linked: { video: video.id, alias, staticFile: `${video.id}/${alias}${asset.ext}` } };
-  } finally {
-    await rm(workDir, { recursive: true, force: true });
-  }
+  });
 }
 
 async function keepResult(err: unknown, file: string, dataDir: string): Promise<unknown> {

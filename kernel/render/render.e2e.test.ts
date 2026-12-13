@@ -2,11 +2,14 @@
 import { test } from "node:test";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { lstatSync, readdirSync } from "node:fs";
+import { mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import { makeRepo } from "../testing/fixture.ts";
+import { ingestAsset } from "../assets/assets.ts";
 import { createVideo, linkAsset } from "../catalog/catalog.ts";
 import { loadConfig } from "../config.ts";
 import { LocalStorage } from "../storage/local.ts";
@@ -154,3 +157,74 @@ test("render 能渲染 WebGL 特效（@remotion/effects），且特效真的生�
     await fx.cleanup();
   }
 });
+
+// 1×1 的纯蓝 PNG
+const BLUE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==";
+const PICTURE = `import { Composition, Img, staticFile, Still } from "remotion";
+import { assets } from "./assets.gen";
+
+const Picture: React.FC = () => <Img src={staticFile(assets.pic)} style={{ width: "100%", height: "100%" }} />;
+
+export const Compositions: React.FC = () => (
+  <>
+    <Composition id="pic" component={Picture} durationInFrames={5} fps={30} width={64} height={64} />
+    <Still id="pic-cover" component={Picture} width={64} height={64} />
+  </>
+);
+`;
+
+test("渲染不在别处留垃圾：不写打包缓存、临时文件都在自己的工作目录里，素材也不整份拷进打包产物", async () => {
+  const fx = await makeRepo();
+  const systemTmp = await mkdtemp(path.join(tmpdir(), "kineto-systmp-"));
+  const previous = process.env.TMPDIR;
+  // Remotion 的生产打包缓存，按仓库的 node_modules 定位，和夹具仓库无关
+  const cacheRoot = path.join(REPO, "node_modules/.cache/webpack");
+  const caches = () => list(cacheRoot).filter((d) => d.startsWith("remotion-production")).flatMap((d) => list(path.join(cacheRoot, d))).sort();
+  try {
+    await symlink(path.join(REPO, "node_modules"), path.join(fx.root, "node_modules"));
+    const store = new LocalStorage(path.join(fx.root, ".kineto/store"));
+    await createVideo(fx.paths, { id: "pic", title: "Picture" });
+    await writeFile(path.join(fx.root, "videos/pic/compositions.tsx"), PICTURE);
+    await writeFile(path.join(fx.root, "blue.png"), Buffer.from(BLUE, "base64"));
+    const asset = await ingestAsset(fx.paths, store, { source: path.join(fx.root, "blue.png"), license: "CC0-1.0" });
+    await linkAsset(fx.paths, "pic", "pic", asset.id);
+    const { config } = await loadConfig(fx.paths, {});
+
+    process.env.TMPDIR = systemTmp;
+    const cachesBefore = caches();
+    const strays = new Set<string>();
+    let publicIsLink = false;
+    await renderVideo(fx.paths, store, config, {
+      id: "pic",
+      onProgress: () => {
+        for (const name of list(systemTmp)) if (/remotion|react-motion|puppeteer/.test(name)) strays.add(name);
+        for (const work of list(fx.paths.tmpDir)) {
+          const linked = lstatSync(path.join(fx.paths.tmpDir, work, "bundle", "public"), { throwIfNoEntry: false });
+          publicIsLink ||= linked?.isSymbolicLink() === true;
+        }
+      },
+    });
+
+    // 经符号链接目录提供的素材真的画出来了
+    const cover = await renderVideo(fx.paths, store, config, { id: "pic", composition: "pic-cover" });
+    assert.deepEqual(await firstPixel(cover.file), [0, 0, 255]);
+    assert.deepEqual([...strays], []);
+    assert.deepEqual(caches(), cachesBefore);
+    assert.equal(publicIsLink, true);
+    assert.equal(process.env.TMPDIR, systemTmp);
+    assert.deepEqual(list(fx.paths.tmpDir), []);
+  } finally {
+    if (previous === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = previous;
+    await rm(systemTmp, { recursive: true, force: true });
+    await fx.cleanup();
+  }
+});
+
+function list(dir: string): string[] {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+}

@@ -1,20 +1,18 @@
 // check --deep：静态扫描兜不住的，按运行时真实情况再查一遍（会打包每条视频，约数秒一条）：
 // - 每条视频单独打包、getCompositions 取 Remotion 真实注册的 id，校验归属（展开写法、动态 id 都逃不掉）
 // - 本机存储里的素材按 sha256 复核（同尺寸篡改按大小发现不了）
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { bundle } from "@remotion/bundler";
 import { getCompositions } from "@remotion/renderer";
 import { listVideoIds, readVideo } from "../catalog/catalog.ts";
 import { compositionOwner } from "../catalog/compositions.ts";
 import type { KinetoPaths } from "../paths.ts";
 import { assetStorageKey, readManifest } from "../assets/assets.ts";
 import { sha256File } from "../hash.ts";
-import { writeVideoEntry } from "../render/render.ts";
-import { remotionSettings } from "../render/settings.ts";
+import { bundleVideo } from "../render/render.ts";
 import type { StorageBackend } from "../storage/types.ts";
 import { stageVideoAssets } from "../sync/sync.ts";
-import { removeOrphanedWorkDirs } from "../workdirs.ts";
+import { removeWorkDir, withWorkDir } from "../workdirs.ts";
 import { KinetoError } from "../errors.ts";
 import type { Problem } from "./check.ts";
 
@@ -50,11 +48,13 @@ export async function verifyStoredAssets(paths: KinetoPaths, storage: StorageBac
   return problems;
 }
 
-export async function deepCheck(paths: KinetoPaths, storage: StorageBackend): Promise<Problem[]> {
-  const problems: Problem[] = await verifyStoredAssets(paths, storage);
+export const deepCheck = (paths: KinetoPaths, storage: StorageBackend): Promise<Problem[]> =>
+  withWorkDir(paths, "check", async (workDir) => [...(await verifyStoredAssets(paths, storage)), ...(await loadVideos(paths, storage, workDir))]);
+
+async function loadVideos(paths: KinetoPaths, storage: StorageBackend, workDir: string): Promise<Problem[]> {
+  const problems: Problem[] = [];
   const ids = await listVideoIds(paths);
   const manifest = await readManifest(paths);
-  await removeOrphanedWorkDirs(paths);
 
   for (const id of ids) {
     const video = await readVideo(paths, id);
@@ -70,9 +70,8 @@ export async function deepCheck(paths: KinetoPaths, storage: StorageBackend): Pr
       continue;
     }
 
-    const workDir = path.join(paths.tmpDir, `check-${process.pid}-${id}`);
-    const publicDir = path.join(workDir, "public");
-    let serveUrl: string | undefined;
+    const dir = path.join(workDir, id);
+    const publicDir = path.join(dir, "public");
     try {
       await mkdir(publicDir, { recursive: true });
       const { missing } = await stageVideoAssets(paths, storage, video, publicDir);
@@ -94,9 +93,7 @@ export async function deepCheck(paths: KinetoPaths, storage: StorageBackend): Pr
         });
         continue;
       }
-      const entryPoint = await writeVideoEntry(paths, id, path.join(workDir, "entry.tsx"));
-      serveUrl = await bundle({ entryPoint, publicDir, rspack: remotionSettings.rspack });
-      const compositions = await getCompositions(serveUrl, { inputProps: {}, logLevel: "error" });
+      const compositions = await getCompositions(await bundleVideo(paths, id, dir), { inputProps: {}, logLevel: "error" });
       for (const { id: compositionId } of compositions) {
         const owner = compositionOwner(compositionId, ids);
         if (owner !== id) {
@@ -118,8 +115,8 @@ export async function deepCheck(paths: KinetoPaths, storage: StorageBackend): Pr
         hint: `Open it with \`./kineto studio ${id}\` to see the full error.`,
       });
     } finally {
-      if (serveUrl) await rm(serveUrl, { recursive: true, force: true });
-      await rm(workDir, { recursive: true, force: true });
+      // 查完一条删一条，不等全部查完：产物加起来可能有几百 MB
+      await removeWorkDir(dir);
     }
   }
   return problems;

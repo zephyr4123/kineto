@@ -14,6 +14,13 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 - `engine/snug/phone`: `Phone` takes `ink` (`"dark"` or `"light"`) for the status bar, so a remote app that shows the picture on black gets white status text; a `DeskRig` sets it with `statusBar`.
 - `engine/snug/desk`: a `Display` can take `w`, the width the phone footage is laid out at. When a remote app's picture is taller and narrower than the footage, the footage fills the height and is cropped at both sides, and finger positions follow it. `statusBar: "none"` hides the time and status icons for remote apps that run full screen.
 
+### Fixed
+
+- Rendering, `check --deep` and the tests no longer fill the disk. Each bundle left about 80 MB in `node_modules/.cache/webpack` that no later run could reuse; bundles are now made without that cache, and render just as fast. After updating, delete `node_modules/.cache` once.
+- Temporary files Remotion creates while rendering (the bundle, frames, the Chrome profile) now live in the command's own work dir under `.kineto/tmp`. A render killed midway used to leave them in the system temp dir for good; now the next render removes them.
+- A render no longer copies the video's assets into its bundle, so it needs that much less temporary space (about 600 MB for a video with screen recordings).
+- `asset add <url>` deletes the partial file when a download breaks off, and reports `DOWNLOAD_FAILED`.
+
 ## [1.2.0] - 2026-11-16
 
 ### Added
