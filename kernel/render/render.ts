@@ -170,13 +170,12 @@ export async function renderVideo(
     // 本机只留最新一版，同名的直接换掉；历史版本在存储后端里，renders.jsonl 记着各自的 key
     const file = path.join(paths.outDir, video.id, `${compositionId}.${ext}`);
     await mkdir(path.dirname(file), { recursive: true });
-    const stored = await storage.put(tmp, key, { sha256: hex, cache: false }).catch(async (err: unknown) => {
-      // 成片已经渲好，只是没存上：照样留给用户，不逼人重渲一遍才看得到
-      await rename(tmp, file);
+    // 先放好再上传：上传失败时成片已经在 out/ 里，不逼人重渲一遍才看得到
+    await rename(tmp, file);
+    const stored = await storage.put(file, key, { sha256: hex, cache: false }).catch((err: unknown) => {
       if (!(err instanceof KinetoError)) throw err;
       throw new KinetoError(err.code, `${err.message} (the rendered file is at ${file}, but it is not stored or recorded)`, { hint: err.hint, cause: err });
     });
-    await rename(tmp, file);
     const record: RenderRecord = {
       renderedAt: new Date().toISOString(),
       composition: compositionId,
