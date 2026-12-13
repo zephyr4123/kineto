@@ -3,7 +3,7 @@ import { cleanLocalCopies } from "../../kernel/clean/clean.ts";
 import { KinetoError } from "../../kernel/errors.ts";
 import { pushObjects } from "../../kernel/push/push.ts";
 import { LocalStorage } from "../../kernel/storage/local.ts";
-import { defineCommand } from "../command.ts";
+import { defineCommand, formatBytes } from "../command.ts";
 
 export const storagePushCommand = defineCommand({
   name: "storage push",
@@ -55,11 +55,9 @@ export const storagePushCommand = defineCommand({
       .join("\n"),
 });
 
-const size = (bytes: number) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${(bytes / 1e6).toFixed(1)} MB`);
-
 export const storageCleanCommand = defineCommand({
   name: "storage clean",
-  summary: "Free disk space: delete local copies the storage backend can give back (cache, Studio staging, leftover work dirs)",
+  summary: "Free disk space: delete local copies the storage backend can give back (asset cache, Studio staging and bundle cache) and everything left in .kineto/tmp",
   options: {
     "dry-run": { type: "boolean", description: "Only report what would be deleted and how much space it would free" },
   },
@@ -68,17 +66,18 @@ export const storageCleanCommand = defineCommand({
   async run(ctx, { flags }) {
     const storage = await ctx.storage();
     const dryRun = flags["dry-run"] === true;
-    const report = await cleanLocalCopies(ctx.paths, storage, { dryRun, onProgress: (i, n) => ctx.progress(`check ${i + 1}/${n}`) });
+    const report = await cleanLocalCopies(ctx.paths, storage, { dryRun, scratch: true, onProgress: (i, n) => ctx.progress(`check ${i + 1}/${n}`) });
     return { dryRun, storage: storage.describe(), ...report };
   },
   human: (d) =>
     [
-      `${d.dryRun ? "Would free" : "Freed"} about ${size(d.freedBytes)}:`,
-      `  cache: ${d.cache.removed.length} file(s) the ${String(d.storage.backend)} backend holds intact (${size(d.cache.removed.reduce((s, o) => s + o.bytes, 0))})`,
+      `${d.dryRun ? "Would free" : "Freed"} about ${formatBytes(d.freedBytes)}:`,
+      `  cache: ${d.cache.removed.length} file(s) the ${String(d.storage.backend)} backend holds intact (${formatBytes(d.cache.removed.reduce((s, o) => s + o.bytes, 0))})`,
       `  Studio staging: ${d.staging.files} file(s)${d.dryRun || d.staging.files === 0 ? "" : " (restart a running Studio, or run ./kineto sync)"}`,
-      `  work dirs left by exited processes: ${d.workDirs.removed.length}`,
+      `  Studio bundle cache: ${formatBytes(d.bundleCache.bytes)}`,
+      `  left in .kineto/tmp: ${d.workDirs.removed.length === 0 ? "nothing" : `${d.workDirs.removed.join(", ")} (${formatBytes(d.workDirs.bytes)})`}`,
       d.cache.kept.length > 0 && `Kept ${d.cache.kept.length} cached file(s) the backend does not hold intact; they stay on this machine:`,
-      ...d.cache.kept.map((o) => `  ${o.key} (${o.reason === "missing" ? "not in the backend" : "differs from the backend"}, ${size(o.bytes)})`),
+      ...d.cache.kept.map((o) => `  ${o.key} (${o.reason === "missing" ? "not in the backend" : "differs from the backend"}, ${formatBytes(o.bytes)})`),
     ]
       .filter(Boolean)
       .join("\n"),

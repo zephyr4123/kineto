@@ -121,7 +121,7 @@ Assets and renders stay out of git. They go to the backend set in `kineto.config
 - With `publicUrl` set to a CDN domain, render records carry a shareable link. The promo above is served this way.
 - Secrets appear only as `${ENV}` references. `envFile` can point to a `chmod 600` file outside the repository.
 - After switching to a shared backend, `./kineto storage push` uploads what this machine already has.
-- `./kineto storage clean` frees disk space: it deletes cached copies the shared backend holds intact (checked by sha256, downloaded again when needed), the Studio staging area and work dirs left by killed processes. `--dry-run` only reports.
+- `./kineto storage clean` frees disk space: it deletes cached copies the shared backend holds intact (checked by sha256, downloaded again when needed), Studio's staging area and bundle cache, and everything left in `.kineto/tmp`. `--dry-run` only reports. `./kineto new` clears the previous video's copies automatically.
 
 ## 🧰 Tools
 

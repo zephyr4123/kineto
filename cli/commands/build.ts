@@ -5,6 +5,7 @@ import { checkRepo } from "../../kernel/check/check.ts";
 import { withRepoLock } from "../../kernel/lock.ts";
 import { renderVideo, writeVideoEntry } from "../../kernel/render/render.ts";
 import { syncAll, syncVideo } from "../../kernel/sync/sync.ts";
+import { withWorkDir } from "../../kernel/workdirs.ts";
 import { defineCommand, str } from "../command.ts";
 
 export const syncCommand = defineCommand({
@@ -97,24 +98,27 @@ export const studioCommand = defineCommand({
     const { paths } = ctx;
     const storage = await ctx.storage();
     const id = args[0];
-    const entry = await withRepoLock(paths, async () => {
-      if (!id) {
-        await syncAll(paths, storage);
-        return paths.entryPoint;
-      }
-      await syncVideo(paths, storage, await readVideo(paths, id), paths.publicDir);
-      return writeVideoEntry(paths, id);
+    // 工作目录表明 Studio 开着：别的终端里 `new` 看到它就不清素材
+    return withWorkDir(paths, "studio", async () => {
+      const entry = await withRepoLock(paths, async () => {
+        if (!id) {
+          await syncAll(paths, storage);
+          return paths.entryPoint;
+        }
+        await syncVideo(paths, storage, await readVideo(paths, id), paths.publicDir);
+        return writeVideoEntry(paths, id);
+      });
+      const bin = path.join(paths.root, "node_modules", ".bin", "remotion");
+      const port = str(flags, "port");
+      const studioArgs = ["studio", entry, "--public-dir", paths.publicDir, ...(port ? ["--port", port] : [])];
+      const code = await new Promise<number>((resolve, reject) => {
+        // Studio 的日志走 stderr：JSON 模式下 stdout 只留最终那一行结果
+        const child = spawn(bin, studioArgs, { cwd: paths.root, stdio: ["inherit", 2, 2] });
+        child.on("error", reject);
+        child.on("exit", (c) => resolve(c ?? 1));
+      });
+      return { exitCode: code };
     });
-    const bin = path.join(paths.root, "node_modules", ".bin", "remotion");
-    const port = str(flags, "port");
-    const studioArgs = ["studio", entry, "--public-dir", paths.publicDir, ...(port ? ["--port", port] : [])];
-    const code = await new Promise<number>((resolve, reject) => {
-      // Studio 的日志走 stderr：JSON 模式下 stdout 只留最终那一行结果
-      const child = spawn(bin, studioArgs, { cwd: paths.root, stdio: ["inherit", 2, 2] });
-      child.on("error", reject);
-      child.on("exit", (c) => resolve(c ?? 1));
-    });
-    return { exitCode: code };
   },
   exitCode: (d) => d.exitCode,
   human: () => "Studio stopped.",

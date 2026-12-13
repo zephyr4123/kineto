@@ -43,6 +43,8 @@ export class UsageError extends Error {
   }
 }
 
+export const formatBytes = (bytes: number): string => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${(bytes / 1e6).toFixed(1)} MB`);
+
 export const str = (flags: Flags, name: string): string | undefined => {
   const v = flags[name];
   return typeof v === "string" ? v : undefined;

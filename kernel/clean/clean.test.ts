@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { link, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { link, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { KinetoError } from "../errors.ts";
 import { S3Storage } from "../storage/s3.ts";
 import { LocalStorage } from "../storage/local.ts";
 import { FakeTransport } from "../testing/fake-s3.ts";
 import { makeRepo } from "../testing/fixture.ts";
-import { cleanLocalCopies } from "./clean.ts";
+import { cleanLocalCopies, cleanWhenIdle } from "./clean.ts";
 
 const SETTINGS = { endpoint: "https://cos.example.com", region: "ap-shanghai", bucket: "demo-1250000000", prefix: "", publicUrl: undefined };
 
@@ -79,6 +80,55 @@ test("本地后端：暂存区是存储的硬链接，清掉它不碰存储、�
     assert.deepEqual(report.staging, { files: 1, bytes: 0 });
     assert.equal(report.freedBytes, 0);
     assert.equal(await readFile(await storage.fetch("assets/aa/a.mp4"), "utf8"), "0123456789");
+  } finally {
+    await fx.cleanup();
+  }
+});
+
+test("clean 连 Studio 的打包缓存一起清；.kineto/tmp 里没有主人的草稿只在 scratch 时删", async () => {
+  const fx = await makeRepo();
+  try {
+    const storage = new LocalStorage(path.join(fx.root, ".kineto", "store"));
+    const cacheFile = path.join(fx.paths.bundleCacheDir, "remotion-development-4.0.0", "abc", "pack");
+    await mkdir(path.dirname(cacheFile), { recursive: true });
+    await writeFile(cacheFile, "1234567");
+    await mkdir(path.join(fx.paths.tmpDir, "preview"), { recursive: true });
+    await writeFile(path.join(fx.paths.tmpDir, "preview", "f.png"), "123");
+    await writeFile(path.join(fx.paths.tmpDir, "notes.txt"), "12");
+
+    const first = await cleanLocalCopies(fx.paths, storage);
+    assert.deepEqual(first.bundleCache, { files: 1, bytes: 7 });
+    assert.equal(first.freedBytes, 7);
+    await assert.rejects(stat(fx.paths.bundleCacheDir), { code: "ENOENT" });
+    assert.deepEqual((await readdir(fx.paths.tmpDir)).sort(), ["notes.txt", "preview"]);
+
+    const second = await cleanLocalCopies(fx.paths, storage, { scratch: true });
+    assert.deepEqual(second.workDirs, { removed: ["notes.txt", "preview"], bytes: 5 });
+    assert.deepEqual(await readdir(fx.paths.tmpDir), []);
+  } finally {
+    await fx.cleanup();
+  }
+});
+
+test("cleanWhenIdle：别的命令正开着就不清，后端连不上也不抛错；都说明原因", async () => {
+  const fx = await makeRepo();
+  try {
+    const transport = new FakeTransport();
+    const storage = new S3Storage(SETTINGS, fx.paths.cacheDir, transport);
+    const src = path.join(fx.root, "a.mp4");
+    await writeFile(src, "0123456789");
+    await storage.put(src, "assets/aa/a.mp4");
+
+    // pid 1 永远活着：当作另一个终端里开着的 Studio
+    await mkdir(path.join(fx.paths.tmpDir, "studio-1-x"), { recursive: true });
+    assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 0, skipped: "still in use: studio-1-x" });
+    assert.equal((await storage.cleanCache({ dryRun: true })).removed.length, 1);
+    await rm(path.join(fx.paths.tmpDir, "studio-1-x"), { recursive: true });
+
+    transport.probe = () => Promise.reject(new KinetoError("STORAGE_UNAVAILABLE", "offline"));
+    assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 0, skipped: "offline" });
+    transport.probe = async () => {};
+    assert.deepEqual(await cleanWhenIdle(fx.paths, storage), { freedBytes: 10 });
   } finally {
     await fx.cleanup();
   }

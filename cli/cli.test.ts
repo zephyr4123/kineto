@@ -72,6 +72,34 @@ test("asset add 登记并挂到视频上，show 能看到别名", async () => {
   }
 });
 
+test("单条视频的命令只暂存这一条视频的素材；new 不取素材，并清掉上一条片子的暂存", async () => {
+  const fx = await makeRepo();
+  try {
+    const { mkdir, readdir } = await import("node:fs/promises");
+    const staged = () => readdir(fx.paths.publicDir).catch(() => []);
+    const add = (id: string) => kineto(fx.root, "asset", "add", file, "--license", "CC0-1.0", "--to", id, "--as", "boop");
+    const file = path.join(fx.root, "boop.wav");
+    await writeFile(file, "hello");
+    for (const id of ["one", "two"]) kineto(fx.root, "new", id, "--title", id);
+    assert.equal(add("one").status, 0);
+    assert.deepEqual(await staged(), ["one"]);
+
+    const created = kineto(fx.root, "new", "three", "--title", "three");
+    assert.equal(created.status, 0, JSON.stringify(created.err));
+    assert.deepEqual(created.out.data.cleaned, { freedBytes: 0 });
+    assert.deepEqual(await staged(), []);
+    assert.equal(add("two").status, 0);
+    assert.deepEqual(await staged(), ["two"]);
+
+    // 另一个终端里有命令开着：不抽走它的素材（pid 1 永远活着）
+    await mkdir(path.join(fx.paths.tmpDir, "studio-1-x"), { recursive: true });
+    assert.match(kineto(fx.root, "new", "four", "--title", "four").out.data.cleaned.skipped, /still in use/);
+    assert.deepEqual(await staged(), ["two"]);
+  } finally {
+    await fx.cleanup();
+  }
+});
+
 test("用法错误退出码 2、业务错误退出码 1，错误以 JSON 写到 stderr", async () => {
   const fx = await makeRepo();
   try {

@@ -4,11 +4,12 @@ import { createVideo, listVideos, readVideo, updateVideo } from "../../kernel/ca
 import { readCompositionIds } from "../../kernel/catalog/compositions.ts";
 import { VideoStatus } from "../../kernel/catalog/schema.ts";
 import { readManifest } from "../../kernel/assets/assets.ts";
+import { cleanWhenIdle } from "../../kernel/clean/clean.ts";
 import { KinetoError } from "../../kernel/errors.ts";
 import { videoDir } from "../../kernel/paths.ts";
 import { readRenders } from "../../kernel/render/records.ts";
 import { syncAll } from "../../kernel/sync/sync.ts";
-import { defineCommand, str } from "../command.ts";
+import { defineCommand, formatBytes, str } from "../command.ts";
 
 export const newCommand = defineCommand({
   name: "new",
@@ -32,12 +33,14 @@ export const newCommand = defineCommand({
     });
     const dir = videoDir(ctx.paths, video.id);
     try {
-      await syncAll(ctx.paths, storage);
+      await syncAll(ctx.paths, storage, { stage: [] });
     } catch (err) {
       await rm(dir, { recursive: true, force: true });
-      await syncAll(ctx.paths, storage).catch(() => {});
+      await syncAll(ctx.paths, storage, { stage: [] }).catch(() => {});
       throw err;
     }
+    // 上一条片子的素材副本不留在本机：不然每做一条就多占一份，没人会记得清
+    const cleaned = await cleanWhenIdle(ctx.paths, storage, { onProgress: (i, n) => ctx.progress(`clean ${i + 1}/${n}`) });
     const files = (await readdir(dir, { recursive: true, withFileTypes: true }))
       .filter((f) => f.isFile())
       .map((f) => path.relative(ctx.paths.root, path.join(f.parentPath, f.name)))
@@ -45,6 +48,7 @@ export const newCommand = defineCommand({
     return {
       video,
       files,
+      cleaned,
       next: [
         `Write the video in videos/${video.id}/ (Video.tsx timeline, scenes/, compositions.tsx registrations)`,
         `Preview with \`./kineto studio ${video.id}\``,
@@ -52,7 +56,17 @@ export const newCommand = defineCommand({
       ],
     };
   },
-  human: (d) => `Created ${d.video.id} ("${d.video.title}")\n${d.files.map((f) => `  ${f}`).join("\n")}\n\nNext:\n${d.next.map((n) => `  - ${n}`).join("\n")}`,
+  human: (d) =>
+    [
+      `Created ${d.video.id} ("${d.video.title}")`,
+      ...d.files.map((f) => `  ${f}`),
+      d.cleaned.freedBytes > 0 && `Freed ${formatBytes(d.cleaned.freedBytes)}: local copies of earlier videos' assets.`,
+      d.cleaned.skipped !== undefined && `Local copies were not cleaned up (${d.cleaned.skipped}).`,
+      "\nNext:",
+      ...d.next.map((n) => `  - ${n}`),
+    ]
+      .filter(Boolean)
+      .join("\n"),
 });
 
 export const listCommand = defineCommand({
