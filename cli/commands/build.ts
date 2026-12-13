@@ -10,14 +10,16 @@ import { defineCommand, str } from "../command.ts";
 
 export const syncCommand = defineCommand({
   name: "sync",
-  summary: "Regenerate registry / assets.gen.ts and stage assets for Remotion",
+  summary: "Regenerate the files derived from records: registry.gen.tsx and every assets.gen.ts",
   options: {
     check: { type: "boolean", description: "Only report generated files that are out of date (exit 1 if any)" },
   },
   mutates: true,
   async run(ctx, { flags }) {
     const check = flags.check === true;
-    return { check, ...(await syncAll(ctx.paths, await ctx.storage(), { check })) };
+    // 不取素材：check 一报生成文件过期就会让人跑 sync，不该因此把全库素材下载回来。studio / render 自己会取要用的
+    const { drift, written, unresolved } = await syncAll(ctx.paths, await ctx.storage(), { check, stage: [] });
+    return { check, drift, written, unresolved };
   },
   exitCode: (d) => (d.check && d.drift.length > 0 ? 1 : 0),
   human: (d) =>
@@ -27,12 +29,6 @@ export const syncCommand = defineCommand({
         : `Out of date: ${d.drift.join(", ")}\nRun \`./kineto sync\`.`
       : [
           d.written.length ? `Wrote ${d.written.join(", ")}` : "Generated files already up to date.",
-          `Staged ${d.staged} asset(s).`,
-          ...d.missing.map((m) =>
-            m.reason === "corrupt"
-              ? `warning: ${m.video}/${m.alias} is damaged in storage (${m.key}); re-upload it with \`./kineto asset add <original file> --license <license> --reupload\``
-              : `warning: ${m.video}/${m.alias} is not in storage (${m.key})`,
-          ),
           ...d.unresolved.map((u) => `warning: ${u.video}/${u.alias} references unknown asset ${u.asset} (run \`./kineto check\`)`),
         ].join("\n"),
 });

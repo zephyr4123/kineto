@@ -100,6 +100,27 @@ test("单条视频的命令只暂存这一条视频的素材；new 不取素材�
   }
 });
 
+test("sync 只更新生成文件，不取素材", async () => {
+  const fx = await makeRepo();
+  try {
+    const { readdir, readFile, rm } = await import("node:fs/promises");
+    const file = path.join(fx.root, "boop.wav");
+    await writeFile(file, "hello");
+    kineto(fx.root, "new", "v", "--title", "V");
+    kineto(fx.root, "asset", "add", file, "--license", "CC0-1.0", "--to", "v", "--as", "boop");
+    const generated = path.join(fx.root, "videos/v/assets.gen.ts");
+    const before = await readFile(generated, "utf8");
+    await rm(generated);
+    await rm(fx.paths.publicDir, { recursive: true });
+    const r = kineto(fx.root, "sync");
+    assert.deepEqual(r.out.data.written, ["videos/v/assets.gen.ts"]);
+    assert.equal(await readFile(generated, "utf8"), before);
+    assert.deepEqual(await readdir(fx.paths.publicDir).catch(() => []), []);
+  } finally {
+    await fx.cleanup();
+  }
+});
+
 test("用法错误退出码 2、业务错误退出码 1，错误以 JSON 写到 stderr", async () => {
   const fx = await makeRepo();
   try {
