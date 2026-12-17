@@ -8,6 +8,7 @@
 - [GitHub 账号锁定](gh-account-lock.md) — 专用 gh 配置与 ship 自锁，不受其他会话切号影响；推送 403 先查此处
 - [代码绘制界面的宣传片](video-ui-fidelity.md) — 真实交互、终端排满整行、现代 iPhone、底色随品牌；真实页面按应用内页面高仿；实录内容完整优先
 - [配乐剪辑遵循歌曲段落](video-music-edit.md) — 每段放足再换段，接点在小节头且前后小节频谱相近
+- [内容导向，不讲技术](content-not-tech.md) — 提交、代码行数、接口、架构与实测过程不进片，改用观众能感受到的说法
 - [宣传片画面文字](video-caption-copy.md) — 功能名式短语，不用口语句子与诗化短句；能以图形交互表达的不写字；不解说画面；中文为主且字号大；对比度 ≥ 4.5:1
 - [多功能片采用总分结构](video-feature-structure.md) — 每章以独立章节卡点题，卡片互不雷同；卖点按角度分模块并配交互；段落之间有因果
 - [Snug 宣传片定位](snug-promo-positioning.md) — UU远程 的 iPhone 插件，通篇只讲 iPhone 原生手感；四章结构；手势先演原版再演 Snug；不贬低同类产品
