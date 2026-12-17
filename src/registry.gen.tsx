@@ -3,6 +3,7 @@ import { Folder } from "remotion";
 import { Compositions as V_coffee_life } from "../videos/coffee-life/compositions";
 import { Compositions as V_corner_hit } from "../videos/corner-hit/compositions";
 import { Compositions as V_kineto_promo } from "../videos/kineto-promo/compositions";
+import { Compositions as V_snug_2k } from "../videos/snug-2k/compositions";
 import { Compositions as V_snug_asklink } from "../videos/snug-asklink/compositions";
 import { Compositions as V_snug_demo } from "../videos/snug-demo/compositions";
 import { Compositions as V_snug_promo } from "../videos/snug-promo/compositions";
@@ -24,6 +25,9 @@ export const Registry: React.FC = () => {
       </Folder>
       <Folder name="kineto-promo">
         <V_kineto_promo />
+      </Folder>
+      <Folder name="snug-2k">
+        <V_snug_2k />
       </Folder>
       <Folder name="snug-asklink">
         <V_snug_asklink />
