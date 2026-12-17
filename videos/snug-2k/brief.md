@@ -124,7 +124,7 @@ GitHub 上看得见的参与，按方式分。人数不含作者本人；同一�
 | E6 | 向日葵官方适配版（skyvense/snug-sunlogin） | 9 | 11-18 | 远控厂商官方基于 Snug 开发（T12） |
 | E7 | 其他基于 Snug 的项目 | 0–3 | 11-19 起 | snug-intel-mac（Intel Mac 与 macOS 13 的长期维护版）、PocketDesk（加上 CrossDesk 适配）、UUFlow（「基于 Snug 扩展」）、DisplayExt（沿用 Snug 的做法，附 Snug 的许可声明）、KenFutRemote（列为参考项目） |
 
-- **E8 复刻里自己往前做的**：名单查得到的 148 个复刻中，34 个在复刻后还有自己的更新或得到了 Star。
+- **E8 复刻之后还有动静的**：名单查得到的 148 个复刻中，34 个在复刻后有过推送或得到了 Star；不代表都做了实质改动。
 - **E9 上游的上游**：Snug 自己承接于前身 UUyc-companion（T1–T4）。前身至今 371 Star。
 
 ## F. 被收录、被看见
@@ -300,3 +300,11 @@ gh api "$R/traffic/popular/referrers"; gh api "$R/traffic/views"
 # 安装包下载量（在 snug 仓库里运行，需要腾讯云密钥）
 ./snug ops stats
 ```
+
+### Z3 下游与致谢的原文出处
+
+- CrossDesk：README（中、英）macOS 一条；关于页组件清单 `apps/desktop/xmake/rules/about_resources.lua`；采用的提交 https://github.com/kunkundi/crossdesk/commit/4b84322692a683d1b6716455ac225cbbfce175e4 （11-27）
+- OpenUU：README「Mobile: Snug-Style Touch Workspace」与「Acknowledgments」两节；加致谢的提交 https://github.com/onekb/OpenUU/commit/d52808fd442861d7d6a5a40caa3d8c3bf05892c7 （12-07）
+- persona：`THIRD_PARTY_NOTICES.md`「Snug and FreeDisplay」一节；11-16 加入「Phone Screen」的提交说明写明 Snug（MIT）的声明
+- PinnaceHost：README「Acknowledgements」第一条；作者在 Snug 的 #7（11-15）
+- snug-intel-mac、PocketDesk、UUFlow、DisplayExt：各自 README 中注明来源的段落；KenFutRemote 仅在 `scripts/clone-references.sh` 中把 Snug 列为参考仓库
