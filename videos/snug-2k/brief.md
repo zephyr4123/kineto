@@ -145,7 +145,7 @@
   | 支持 RustDesk（#35、#71） | mingtian886、wenghaoping | 11-19、12-01 | 12-03 | 提问者自己做了 |
   | CrossDesk 仍有黑边（#69） | willimxp | 11-30 | 12-05 · 适配远控 | 5 天 |
 
-- **线4 Snug 成了别人的上游**（按首次可查的日子）：persona 11-16 → Snug for Windows、snug-win 11-17 → 向日葵适配版、snug-win-rust 11-18 → snug-intel-mac 11-19 → UUFlow 11-22 → PocketDesk 11-25 → CrossDesk 11-27 → rustdesk-snug、PinnaceHost 12-01 → iwRemote 12-05 → OpenUU 12-07。另有 DisplayExt（建仓 11-15，何时引用 Snug 未查）、KenFutRemote（只把 Snug 列为参考仓库，不算致谢）。各项目原文出处见 Z3。
+- **线4 Snug 成了别人的上游**（按首次可查的日子）：persona 11-16 → Snug for Windows、snug-win 11-17 → 向日葵适配版、snug-win-rust 11-18 → snug-intel-mac 11-19 → UUFlow 11-22 → PocketDesk 11-25 → CrossDesk 11-27 → rustdesk-snug、PinnaceHost 12-01 → iwRemote 12-05 → OpenUU 12-07。另有 DisplayExt（建仓 11-14，何时引用 Snug 未查）、KenFutRemote（12-01 建仓，把 Snug 列为参考仓库）。分类见总9。各项目原文出处见 Z3。
 - **线5 被收录、被看见**：
   - X 上的推荐（浏览数取于 12-18）：作者本人 11-14（208）→ 铁锤人 11-17 19:26（11022）→ nexmoe 11-17 21:10（102821）→ 小弟调调 11-17 22:16（4998）→ Ren 11-19（465）、魏咕咕响 11-19（137）→ Apple哥、如比特 11-20（30、616）。
   - 榜单：Trendshift Swift 日榜 11-14 第 12 → 11-15、11-16 第 4 → 11-17 至 11-19 连续三天第 1（11-18 全站日榜第 21）→ 11-21 第 5、11-22 第 10、11-30 第 8、12-02 第 17；Swift 周榜第 1。HotRepo 新项目榜（11-16）→ GitHub Trending、AI 资讯日报、GitDiscover 每日精选（11-19）→ github1K 日报第 8、Awesome-Daily-OpenSource 连续四天（11-20 → 11-23）→ gh-trends（11-22、11-24）→ Homebrew 官方、RepoFOMO 周榜第 1（12-13）。另有 awesome-swift、awesome-projects 两个精选列表，xuanli199 周刊第 129 期，CrackerCat/feed（11-18、11-20、12-03）、w00tzenheimer/feed（11-18）等每日资讯源，encoreshao/github-trending 的 Trending 存档（11-19、11-20），homebrew-new-log（12-14）。
@@ -192,7 +192,11 @@
 - **总6 新版本**：42 个，一个月内（11-13 发布 2.0，12-12 发布 2.16.3）。
 - **总7 下载**：约 7860 次，指安装包完整下载：GitHub 4803 + 国内源 3057，已扣除自测；不等于用户数。
 - **总8 远控**：6 家。UU远程 是起点；社区贡献 2 家（CrossDesk、RustDesk）；官方邀请 3 家（向日葵由官方自己做适配版，连连控、ToDesk 由 Snug 适配）。
-- **总9 成了别人的上游**：14 个项目基于、采用或致谢 Snug。按对方的 Star：CrossDesk 14200、OpenUU 3046、persona 733、snug-win 193、PinnaceHost 87、snug-win-rust 22、Snug for Windows 17、向日葵适配版 9、rustdesk-snug 3、PocketDesk 1、DisplayExt 1、snug-intel-mac 0、UUFlow 0、iwRemote 2。
+- **总9 成了别人的上游**：15 个项目，分两种（2026-12-18 主人定；Star 取于 12-18）。
+  - **下游**：用了 Snug 的代码，11 个。
+    - 在自己的产品里采用 Snug 的实现：CrossDesk 14331（「改编自 Snug 2.8.0」）、persona 738（第三方声明列出 Snug）、DisplayExt 1（机型列表等取自 Snug）。
+    - 以 Snug 为基础另做的版本：snug-win 193、snug-win-rust 22、Snug for Windows 17（Windows）；向日葵适配版 9；rustdesk-snug 3；PocketDesk 1（加上 CrossDesk）；snug-intel-mac 0（Intel Mac）；UUFlow 0。
+  - **参考**：借鉴 Snug 的设计或思路，或与 Snug 配合，4 个：OpenUU 3137（「Snug-Style Touch Workspace」，致谢写明交互借鉴 Snug）、PinnaceHost 89（致谢第一条）、KenFutRemote 3（把 Snug 列为参考仓库）、iwRemote 2（Mac 上与 Snug 配合，Windows 内置同款适配）。
 - **总10 收录与推荐**：X 上作者之外至少 7 位推荐（铁锤人、小弟调调、nexmoe、Ren、魏咕咕响、Apple哥、如比特），浏览最多的是 nexmoe（102821）和铁锤人（11022）；Trendshift 三枚徽章（Swift 日榜第 1，连续三天；Swift 周榜第 1；全站日榜第 21）；GitHub Trending；另有 7 个榜单与日报（HotRepo、AI 资讯日报、GitDiscover、github1K、Awesome-Daily-OpenSource、gh-trends、RepoFOMO 周榜第 1）；中文文章与论坛帖至少 7 篇（CSDN、什么值得买 2 篇、网罗灯下黑一篇发在新浪财经和什么值得买、格律诗的软件世界、大佬说及 LINUX DO、知乎），英文资讯 1 篇（LavX News）；Homebrew 官方，另有 homebrew-cn 等两个第三方源（Homebrew 统计近 30 天安装 22 次）；下载镜像与软件商店 3 个。
 - **总11 说明文档**：简体中文、English、日本語三种语言（日文由社区贡献）。
 - **总12 宣传片**：5 支，均用 kineto 制作（线6）。

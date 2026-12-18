@@ -43,3 +43,4 @@
 - [宣传片节奏与交付检查](video-pacing-lessons.md) — 停留不少于 1 秒、加条目须加时长、音效实测、结尾能量最高、逐帧查重叠与穿帮；下一支片落实
 - [镜头库](shot-library.md) — 由用户触发；读概述给候选、用户看看板定、再读源码；范式照搬、外观调整；每版一份使用记录；原仓固定版本
 - [开源项目片的素材收集](github-materials-collection.md) — GraphQL 取全参与者头像昵称、无头 Chrome 截 GitHub、X 走 fxtwitter 与嵌入卡片；哪些站截不到
+- [全量呈现，分轻重](complete-with-weight.md) — 不抽样；主角、配角、全量三层；分类先总后分，每件事只归一处
