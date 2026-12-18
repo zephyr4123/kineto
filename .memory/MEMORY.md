@@ -22,7 +22,7 @@
 - [转场与动效重点打磨](video-transitions-motion.md) — 设备走位衔接、动作落在底鼓并实测对位、明暗交替、手法多样；前后对比明确标注
 - [宣传片扬长避短](promo-play-to-strengths.md) — 限制、收费与细微差异不上画面，留给 README；不得演示相反的内容
 - [Snug × 连连控推广片](snug-asklink-direction.md) — 主题为「已适配连连控」；复用三屏实录，仅补录差异；「远控第一」与「商务免费榜 Top 5」并列
-- [方向未定不开工](align-before-build.md) — 先收集内容、再谈讲法与形式；新片先写 videos/<id>/brief.md，据此修订，用户确认后制作
+- [方向未定不开工](align-before-build.md) — brief.md 收集内容，story.md 定主旨、驱动、分段、调子与纲领，都确认后才挑镜头
 - [例子不构成范围](examples-are-not-scope.md) — 先查清全集并分类，再给出方案
 - [配色与背景](video-backgrounds.md) — 亮色为主、暗色作过渡；背景随场景变化且有动效；先出对比图由用户选定；避免网格、发光、毛玻璃；颜色取自产品
 - [配乐来源](music-from-netease.md) — 用户从本机网易云音乐目录指定，.ncm 先还原为 mp3；不再提示版权
