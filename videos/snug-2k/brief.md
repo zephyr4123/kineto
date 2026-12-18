@@ -2,7 +2,7 @@
 
 > 状态：**收集内容中**（第五稿，2026-12-17）。全部内容按三层重排成一份清单：随时间走的（时间点）、阶段性的（时期与线索）、总的（全程累计）。讲法、结构、画面、配乐等内容齐了再谈（U4）。
 > 用法：对着编号提修改或补充（如「点27 补上……」「线1 加一列」「总2 换个口径」）；主人补充的内容先记入 U，再归到清单里。
-> 数据取于 2026-12-17 14:35，时间一律北京时间（H1），发片当天重取。
+> 数据取于 2026-12-17 14:35，站外页面（X、榜单、文章）取于 2026-12-18；时间一律北京时间（H1），发片当天重取。
 
 ## A. 定位
 
@@ -28,46 +28,56 @@
 | 点4 | 11-13 11:26 | 开源 | 接手：Snug 仓库建立、第一个提交、到前身仓库留言告知，同在这一刻（告知至今无回复） | GitHub；git log |
 | 点5 | 11-13 19:27 | 版本 | Snug 2.0 发布，围绕手机屏重新设计；保留原作者署名与全部提交 | 版本发布；README |
 | 点6 | 11-13 20:08 | Star | 第 1 颗 Star，作者自己点的 | Star 名单 |
-| 点7 | 11-14 14:47 | 片子 | 宣传片 snug-promo 渲出定稿版，11-15 发布 | renders.jsonl；记忆 |
+| 点7 | 11-14 14:47 | 片子 | 宣传片 snug-promo 渲出定稿版，15:22 在 B 站发布 | renders.jsonl；B 站 |
+| 点7a | 11-14 15:30 | 推荐 | 作者本人在 X 发帖：「Snug：让 UU远程 在 iPhone 上更好用的开源插件。专属竖屏、单指滚动、长按拷贝、轻点切窗口，手机远程 Mac 接近原生体验。免费，非网易官方。」（208 浏览）；3 分钟后来了第一颗社区的 Star（点8） | X（Z4） |
 | 点8 | 11-14 15:33 | Star | 第一颗来自社区的 Star（qinmenghua） | Star 名单 |
 | 点9 | 11-14 18:51 | 社区 | 第一条反馈（#1），两分钟后第一份贡献（#2），同为 gaofeng21cn | GitHub |
+| 点9a | 11-14（UTC 日） | 收录 | Trendshift Swift 日榜第 12，已查到的第一次上榜；11-15、11-16 升到第 4 | Trendshift |
 | 点10 | 11-15 20:39 | 原话 | hiouttime 在 #7：「非常感谢作者天才般的想法和实现！😭 第一次用的时候用哭了」（他 12-01 自己做了远控产品，见点53） | #7 |
 | 点11 | 11-15 20:42 | Star | 第 100 颗（第 3 天，detailyang） | Star 名单 |
 | 点12 | 11-16 10:56 | 原话 | shevekwang 在 #9：「再次感谢作者, 立马就上线适配比例了 … 真的很好用!」 | #9 |
 | 点13 | 11-16 11:25 | 社区 | mentalfl0w 提出 #10「是否考虑增加电脑虚拟屏支持？」，全站留言最多（11 条） | #10 |
+| 点13a | 11-16 19:15 | 收录 | HotRepo 新项目榜收录（当时 232 Star、16 复刻） | HotRepo |
 | 点14 | 11-16 20:28 | 片子 | 三屏实录片 snug-demo 渲出（发布日期未核实） | renders.jsonl |
 | 点15 | 11-16 23:33 | 下游 | persona（733 Star）加入「手机屏」，改自 Snug，第三方声明列出 Snug；Snug 开源第 4 天 | persona |
 | 点16 | 11-17 10:47 | 社区 | nexmoe 提出 #16 手机横屏 | #16 |
 | 点17 | 11-17 13:31 | 社区 | 第一份被采纳的社区贡献：手机上截图（#15，BruceY-rgb） | GitHub |
 | 点18 | 11-17 15:36 | 下游 | Windows 移植 Snug for Windows 建仓（rizetngan） | GitHub |
 | 点19 | 11-17 18:42 | 原话 | mingtian886 在 #10：「感觉我的macmini更好用了 谢谢大佬」 | #10 |
-| 点19a | 11-17 19:26 | 推荐 | 铁锤人（@lxfater）在 X 推荐 Snug：「上次说的 UU 远程伴侣，@zephyrxiang12 又接着做了个叫 Snug项目 几个关键痛点全给解决了 … 还开源免费，民间开发者是真勤快」 | X（Z4） |
+| 点19a | 11-17 19:26 | 推荐 | 铁锤人（@lxfater）在 X 推荐 Snug：「上次说的 UU 远程伴侣，@zephyrxiang12 又接着做了个叫 Snug项目 几个关键痛点全给解决了 … 还开源免费，民间开发者是真勤快」（11022 浏览、109 赞、127 收藏，已知浏览最多的一条） | X（Z4） |
 | 点20 | 11-17 20:57 | 下游 | Windows 移植 snug-win 建仓（nicocart，今 193 Star）；21:22 在 #18 宣布「发布了windows版本 欢迎大家测试维护」「感谢作者大佬开源」 | GitHub；#18 |
 | 点21 | 11-17 21:17 | 原话 | mentalfl0w 在 #10：「感谢，作者动作真快👍」 | #10 |
-| 点21a | 11-17 22:16 | 推荐 | 小弟调调（@jaywcjlove）在 X 推荐：「Snug - 专门为网易 UU 远程设计的 macOS 辅助工具 … 它不是另一个远程桌面软件，而是对现有远程桌面体验进行了一层原生化改造。」 | X（Z4） |
+| 点21a | 11-17 22:16 | 推荐 | 小弟调调（@jaywcjlove）在 X 推荐：「Snug - 专门为网易 UU 远程设计的 macOS 辅助工具 … 它不是另一个远程桌面软件，而是对现有远程桌面体验进行了一层原生化改造。」（4998 浏览） | X（Z4） |
 | 点22 | 11-17 22:46 | 原话 | intelKANG 在 #20：「之前一直在用 UU 远程伴侣，作者不怎么更新 … 特来试用，发现无敌好用！」 | #20 |
 | 点22a | 11-18（时刻待补） | 推荐 | nexmoe 在 X 发帖推荐 Snug，10 万+ 浏览，这一天 Snug 爆火（主人口述；帖子链接与浏览数待主人补，见 G1） | 主人 |
+| 点22b | 11-17 → 11-19（UTC 日） | 收录 | Trendshift Swift 日榜连续三天第 1；其中 11-18 全站日榜第 21 | Trendshift |
 | 点23 | 11-18 10:43 | Star | 第 500 颗（第 6 天，vfffz）；这一天共 527 颗，全程最多，国内源下载 527 次也是最多（原因见 G1） | Star 名单；下载统计 |
 | 点24 | 11-18 13:32 | 远控 | 向日葵官方的适配版仓库建立。此前向日葵官方已找来邀请适配；当时 Snug 只能接 UU，接入要做较大改造，没有立刻答应，双方沟通后由向日葵官方自己做了适配版。这一天即向日葵的适配日 | GitHub；主人 |
 | 点25 | 11-18 14:12 | 原话 | HansonChan 在 #24：「这个产品思路非常棒，解决我实际问题。」 | #24 |
 | 点26 | 11-18 22:39 | 版本 | 2.6 发布：支持平板、电脑和手机横屏，回应 #10、#16 | 版本发布 |
 | 点27 | 11-18 23:12 | 下游 | Windows 移植 snug-win-rust 建仓（mirakyux） | GitHub |
-| 点27a | 11-19 10:03 | 推荐 | Ren（@Ryrenz）在 X 推荐：「躺着用手机写代码的外挂来了 … Snug 上了 Trendshift 日榜，仓库 11 月 13 号才建」 | X（Z4） |
+| 点27a | 11-19 10:03 | 推荐 | Ren（@Ryrenz）在 X 推荐：「躺着用手机写代码的外挂来了 … Snug 上了 Trendshift 日榜，仓库 11 月 13 号才建」（465 浏览） | X（Z4） |
+| 点27c | 11-19 10:15 | 推荐 | 魏咕咕响（@weiwei2018831）在 X 介绍：「Snug 是一款开源的 Mac 远程显示与触控增强工具，专为网易 UU远程 打造」 | X（Z4） |
 | 点27b | 11-19 11:48 起 | 背景 | X 上多人转述 UU远程 将于 12-01 推出 VIP，免费版不再支持副屏、虚拟屏（用法见 G3） | X（Z4） |
 | 点28 | 11-19 12:06 | 社区 | mingtian886 提出 #35「UU远程正式收费，是否考虑支持rustdesk」（标题照录，用法见 G3） | #35 |
 | 点29 | 11-19 13:14 | 社区 | 写明「立场」：独立社区项目，不必为 Snug 专门开通 UU远程 的 VIP；该提交的说明写着「致谢 UU远程 三年免费、赞成商业化」 | git log |
 | 点30 | 11-19 13:44 | Star | 第 1000 颗（第 7 天，linghua-ai） | Star 名单 |
 | 点31 | 11-19 13:50 | 下游 | snug-intel-mac 建仓（boycott96，Intel Mac 与 macOS 13 的长期维护版） | GitHub |
-| 点32 | 11-19 | 收录 | 登上 GitHub Trending（当时 940 Star）；「AI 资讯日报」新上榜（中文） | 两份存档 |
+| 点32 | 11-19 | 收录 | 登上 GitHub Trending（当时 940 Star）；「AI 资讯日报」新上榜（中文）；GitDiscover 每日精选 | 存档；GitDiscover |
 | 点33 | 11-19 20:14 | 社区 | 社区贡献的日文说明被采纳（#40，eltociear） | GitHub |
 | 点34 | 11-19 20:52 | 远控 | Snug 的项目记忆还写着「专注 UU、暂不接其他远控」 | git log |
 | 点34a | 11-19 21:01 → 23:30 | 远控 | 回复 #33、#35 时承诺，并在当晚把对接 UU 的部分拆开，欢迎社区接入其他远控 | git log |
 | 点35 | 11-19 21:29 | 社区 | Qin-1202 提出 #42「iPad 接妙控键盘后无法操作」 | #42 |
 | 点36 | 11-20 | 收录 | github1K 日报：新晋千星仓库第 8 名；Awesome-Daily-OpenSource 开始收录（至 11-23 连续四天） | 两份存档 |
+| 点36a | 11-20 15:14、15:20 | 推荐 | Apple哥（@a89eef9371）与如比特（@JustLikeBit，616 浏览）在 X 推荐。如比特：「远程控制 Mac 上的 Claude Code、Cursor，窗口能直接铺满手机屏幕，字号自动放大，连触控手势都重新做了！」 | X（Z4） |
+| 点36b | 11-20 15:32 | 收录 | 英文资讯站 LavX News 发文：「Snug is a macOS companion for UU Remote that adds a dedicated display for each device used to control a Mac.」，列为 Momentum 第 1（页面时刻未标时区，按 UTC 推算；配图注明 AI 生成） | LavX News |
+| 点36c | 11-21 13:44 | 收录 | CSDN 教程「如何 5 分钟装好 Snug：UU远程 手机远程 Mac 的虚拟屏入门教程」（207 阅读；页面注明 AI 辅助生成，下载指向 AtomGit 镜像） | CSDN |
 | 点37 | 11-22 15:58 | 社区 | mingtian886 在讨论区 #51 建议接入 CrossDesk | 讨论区 |
 | 点38 | 11-22 16:13 | 下游 | UUFlow 建仓（YuukiAS，「基于 Snug 扩展」） | GitHub |
 | 点39 | 11-22 18:32 | 原话 | mirakyux 在 #52 宣布 snug-win-rust：「感谢大佬们的思路」 | #52 |
+| 点39a | 11-22 | 收录 | gh-trends「过去 7 天 Star 增长 3 倍以上」名单（11-22、11-24 两期） | gh-trends |
 | 点40 | 11-23 12:19 | 原话 | evilpwn 在 #54：「这个项目很实用，感谢持续开发和维护，也期待项目越来越完善！」 | #54 |
+| 点40a | 11-23 | 社区 | V2EX 上另一个开源远控 Airhand 的帖子里，yinho 留言希望它支持 Snug：「希望可以支持 Snug, 现在似乎支持适配了」（27 楼） | V2EX |
 | 点41 | 11-23 22:22 | 远控 | CrossDesk 适配：nexmoe 的贡献（#58，全程最大的社区贡献），前一天有人在讨论区建议；11-24 15:11 随 2.8 发布 | git log；版本发布 |
 | 点41a | 11-24 11:14 | 远控 | 因为 nexmoe 的 CrossDesk 贡献，下决心把 Snug 整体改造成能接入任意一家远控的结构（主人口述）；提交记录中整体改造从这一刻开始，之后接入连连控、RustDesk、ToDesk | 主人；git log |
 | 点42 | 11-25 14:51 | 下游 | PocketDesk 建仓（基于 Snug，加上 CrossDesk 适配） | GitHub |
@@ -75,6 +85,8 @@
 | 点44 | 11-26 22:14 | 片子 | 联合发布片 snug-sunlogin 一天做出（主人口述），次日 00:17 渲出最后一版 | renders.jsonl |
 | 点45 | 11-27 07:28 | Star | 第 1500 颗（第 15 天，cage1016） | Star 名单 |
 | 点46 | 11-27 16:08 | 下游 | CrossDesk（14200 Star）采用 Snug 2.8.0 的成果，让没接显示器的 Mac 也能远程；README 与关于页注明出处 | CrossDesk |
+| 点46a | 11-29 12:42 | 收录 | 什么值得买「刚劝你卸载向日葵，UU远程就收费了：免费还剩什么，平替怎么选」把 Snug 列入开源名单：「11月13日蹿红的新星Snug（1583星）」 | 什么值得买 |
+| 点46b | 11-30 08:00 | 收录 | 新浪财经（自媒体频道）刊出网罗灯下黑「UU远程明天收费，我给你找来了开源平替和增强插件」。作者写自己 11-17 在 X 上看到博主推荐 Snug，当天就装上；建议出门时以 UU远程 加 Snug 为主力，并请读者给 Snug、SnugWin 点 Star。12-01 22:10 同文发在什么值得买 | 新浪财经；什么值得买 |
 | 点47 | 11-30 17:09 | 社区 | willimxp 在 #69 反馈 CrossDesk 仍有黑边 | #69 |
 | 点48 | 11-30 18:12 | 远控 | 连连控适配（应官方邀请），20:41 随 2.11 发布 | git log；版本发布 |
 | 点49 | 12-01 10:58 | 下游 | rustdesk-snug 建仓（TangSY） | GitHub |
@@ -82,6 +94,7 @@
 | 点51 | 12-01 13:13 | 片子 | 推广片 snug-asklink 渲出 | renders.jsonl |
 | 点52 | 12-01 20:06 | 原话 | willimxp 在 #69：「再次感谢你的无私付出」 | #69 |
 | 点53 | 12-01 21:29 | 下游 | PinnaceHost 建仓（hiouttime，Pinnace 远控的 Mac 端）；致谢第一条写 Snug：「Its author redefined what remote access means to me.」（致谢写入的时间未查） | GitHub |
+| 点53a | 12-02 07:41 | 收录 | 软件站「格律诗的软件世界」发文「Snug — 远程 Mac 显示与触控增强，手机平板电脑原生级体验」 | 格律诗的软件世界 |
 | 点54 | 12-02 20:28 | 版本 | 触摸、桌面两种模式（2.12）：手指操作用触摸，接上键盘鼠标用桌面；回应 #42 | 版本发布 |
 | 点55 | 12-03 11:04 | 远控 | RustDesk 适配：wenghaoping 提问两天后自己做了出来（#80）；12-04 14:41 随 2.14 发布 | git log；版本发布 |
 | 点56 | 12-04 15:20 | 原话 | wenghaoping 在 #80：「自建服务器用这个蛮流畅的,希望可以继续优化,越来越好用.」 | #80 |
@@ -89,10 +102,12 @@
 | 点58 | 12-06 23:47 | 原话 | ShadowCabnient 在 #88：「非常感谢深夜回复！」 | #88 |
 | 点59 | 12-07 14:33 | 下游 | OpenUU（3046 Star）推出「Snug-Style Touch Workspace」；17:23 在致谢中点名 Snug | OpenUU |
 | 点60 | 12-10 11:09 | 远控 | ToDesk 适配（应官方邀请），15:23 随 2.16 发布 | git log；版本发布 |
+| 点60a | 12-10 12:36 | 收录 | 什么值得买 数码搬砖员「Snug非独立软件，专为UU远程增强触控！」，逐项介绍手机屏、App 资源库、手势与还原 | 什么值得买 |
+| 点60b | 12-11 12:04 | 收录 | 论坛「大佬说」Dev_Leo 发帖「SNUG——不同设备远程的终极方案，支持 uu 远程/向日葵/rustdesk/Todesk/CrossDesk」：「snug 是所有不同分辨率、不同屏幕尺寸设备之间互联的终极解决方案」；LINUX DO 上有同题帖子（读不到，G13） | 大佬说 |
 | 点61 | 12-11 15:47 | 片子 | 联合推广片 snug-todesk 渲出 | renders.jsonl |
-| 点62 | 12-13 20:10 | 收录 | Homebrew 官方收录（Mac 上常用的软件安装渠道） | Homebrew |
+| 点62 | 12-13 20:10 | 收录 | Homebrew 官方收录（Mac 上常用的软件安装渠道）；同日刷新的 RepoFOMO 周榜（按 7/30/60 天 Star 增速）列为第 1 | Homebrew；RepoFOMO |
 | 点63 | 12-15 12:03 | Star | 第 2000 颗（第 33 天，akmha0） | Star 名单 |
-| 点64 | 未查到 | 收录 | Trendshift：Swift 日榜第 1、Swift 周榜第 1、全站日榜第 21（见 G2） | README 徽章 |
+| 点64 | 日期未写 | 收录 | Trendshift Swift 周榜第 1（页面没写是哪一周） | Trendshift |
 
 ## 二、阶段性的：时期与线索
 
@@ -134,9 +149,14 @@
   | CrossDesk 仍有黑边（#69） | willimxp | 11-30 | 12-05 · 适配远控 | 5 天 |
 
 - **线4 Snug 成了别人的上游**（按首次可查的日子）：persona 11-16 → Snug for Windows、snug-win 11-17 → 向日葵适配版、snug-win-rust 11-18 → snug-intel-mac 11-19 → UUFlow 11-22 → PocketDesk 11-25 → CrossDesk 11-27 → rustdesk-snug、PinnaceHost 12-01 → OpenUU 12-07。另有 DisplayExt（建仓 11-15，何时引用 Snug 未查）、KenFutRemote（只把 Snug 列为参考仓库，不算致谢）。各项目原文出处见 Z3。
-- **线5 被收录、被看见**：X 上的推荐：铁锤人、小弟调调（11-17）→ nexmoe（11-18，10 万+ 浏览，当天爆火）→ Ren（11-19，帖中写「上了 Trendshift 日榜」）。收录：GitHub Trending 与「AI 资讯日报」（11-19）→ github1K 日报第 8 名（11-20）→ Awesome-Daily-OpenSource 连续四天（11-20 → 11-23）→ Homebrew 官方（12-13）；Trendshift 日期未查。最近 14 天（约 12-03 → 12-17）浏览 5966 次、2568 人，来源依次为 GitHub、Google、Bing、X（t.co）、linux.do、开源榜、微博、知乎、V2EX；GitHub 只保留 14 天，11-18 前后的来源查不到。
-- **线6 宣传片**（kineto 制作）：snug-promo（11-14 渲出，11-15 发布）→ snug-demo（11-16）→ snug-sunlogin（11-26，一天做出）→ snug-asklink（12-01）→ snug-todesk（12-11）。
-- **线7 每天的 Star**：最高是 11-18（527），其次 11-19（234）、11-16（124）、11-22（114）；11-30 连连控上线那天 75；进入 12 月后每天十几到三十几。逐日数据见 Z1。
+- **线5 被收录、被看见**：
+  - X 上的推荐（浏览数取于 12-18）：作者本人 11-14（208）→ 铁锤人 11-17 19:26（11022）→ 小弟调调 11-17 22:16（4998）→ nexmoe 11-18（10 万+，主人口述）→ Ren 11-19（465）、魏咕咕响 11-19（137）→ Apple哥、如比特 11-20（30、616）。
+  - 榜单：Trendshift Swift 日榜 11-14 第 12 → 11-15、11-16 第 4 → 11-17 至 11-19 连续三天第 1（11-18 全站日榜第 21）→ 11-21 第 5、11-22 第 10、11-30 第 8、12-02 第 17（Trendshift 按 UTC 日）；Swift 周榜第 1。HotRepo 新项目榜（11-16）→ GitHub Trending、AI 资讯日报、GitDiscover 每日精选（11-19）→ github1K 日报第 8、Awesome-Daily-OpenSource 连续四天（11-20 → 11-23）→ gh-trends（11-22、11-24）→ Homebrew 官方、RepoFOMO 周榜第 1（12-13）。
+  - 文章与帖子：LavX News（英文，11-20）→ CSDN 教程（11-21）→ 什么值得买（11-29）→ 新浪财经（11-30）与什么值得买（12-01）同一篇 → 格律诗的软件世界（12-02）→ 什么值得买（12-10）→ 大佬说、LINUX DO（12-11）；另有知乎「替代 UU 远程的四个开源项目：RustDesk、CrossDesk、AirHand 与 Snug」（读不到，日期未知）。别的开源远控的帖子里有人请它支持 Snug（V2EX，11-23）。
+  - 下载镜像与软件商店：GitHub Store（git.hiwiki.org，显示 638 次下载）、GitHubPlay、AtomGit 镜像。
+  - 最近 14 天（约 12-03 → 12-17）浏览 5966 次、2568 人，来源依次为 GitHub、Google、Bing、X（t.co）、linux.do、开源榜、微博、知乎、V2EX；GitHub 只保留 14 天，11-18 前后的来源查不到。
+- **线6 宣传片**（kineto 制作）：snug-promo（11-14 渲出，当天 15:22 在 B 站发布）→ snug-demo（11-16）→ snug-sunlogin（11-26，一天做出）→ snug-asklink（12-01）→ snug-todesk（12-11）。
+- **线7 每天的 Star**：最高是 11-18（527），其次 11-19（234）、11-16（124）、11-22（114）；11-30 连连控上线那天 75；进入 12 月后每天十几到三十几。逐日数据见 Z1。爆火是从前一晚开始的：11-17 19:26 铁锤人发帖后，每小时新增从 0–1 颗升到 6–7 颗，凌晨 1 点 21 颗；11-18 上午 8 点到下午 5 点，每小时 20–40 颗。
 
 ## 三、总的：全程累计
 
@@ -176,7 +196,7 @@
 - **总7 下载**：约 7860 次，指安装包完整下载：GitHub 4803 + 国内源 3057，已扣除自测；不等于用户数。
 - **总8 远控**：6 家。UU远程 是起点；社区贡献 2 家（CrossDesk、RustDesk）；官方邀请 3 家（向日葵由官方自己做适配版，连连控、ToDesk 由 Snug 适配）。
 - **总9 成了别人的上游**：13 个项目基于、采用或致谢 Snug。按对方的 Star：CrossDesk 14200、OpenUU 3046、persona 733、snug-win 193、PinnaceHost 87、snug-win-rust 22、Snug for Windows 17、向日葵适配版 9、rustdesk-snug 3、PocketDesk 1、DisplayExt 1、snug-intel-mac 0、UUFlow 0。上游的上游：Snug 自己承接于前身 UUyc-companion。
-- **总10 收录与推荐**：X 上至少四位推荐（铁锤人、小弟调调、nexmoe、Ren；搜索收录不全，可能更多），nexmoe 那条 10 万+ 浏览（主人口述）；Homebrew 官方，另有 homebrew-cn 等两个第三方源（Homebrew 统计近 30 天安装 22 次）；GitHub Trending；三份开源日报；Trendshift 三个榜单。
+- **总10 收录与推荐**：X 上作者之外至少 7 位推荐（铁锤人、小弟调调、nexmoe、Ren、魏咕咕响、Apple哥、如比特），浏览最多的是 nexmoe（10 万+，主人口述）和铁锤人（11022）；Trendshift 三枚徽章（Swift 日榜第 1，连续三天；Swift 周榜第 1；全站日榜第 21）；GitHub Trending；另有 7 个榜单与日报（HotRepo、AI 资讯日报、GitDiscover、github1K、Awesome-Daily-OpenSource、gh-trends、RepoFOMO 周榜第 1）；中文文章与论坛帖至少 7 篇（CSDN、什么值得买 2 篇、网罗灯下黑一篇发在新浪财经和什么值得买、格律诗的软件世界、大佬说及 LINUX DO、知乎），英文资讯 1 篇（LavX News）；Homebrew 官方，另有 homebrew-cn 等两个第三方源（Homebrew 统计近 30 天安装 22 次）；下载镜像与软件商店 3 个。
 - **总11 说明文档**：简体中文、English、日本語三种语言（日文由社区贡献）。
 - **总12 宣传片**：5 支，均用 kineto 制作（线6）。
 - **总13 有故事的人**：前作者 AoyamaShou；nexmoe（11-18 在 X 推荐、带来爆火；CrossDesk 的贡献让 Snug 下决心整体改造；采纳 4 份，另提 4 条反馈）；wenghaoping（先问后做）；hiouttime（「第一次用的时候用哭了」，后来自己做了远控产品并致谢 Snug）；mingtian886（反馈最多，8 条，CrossDesk 的建议也是他提的）；里程碑上的点星人：社区第一颗 qinmenghua、第 100 颗 detailyang、第 500 颗 vfffz、第 1000 颗 linghua-ai、第 1500 颗 cage1016、第 2000 颗 akmha0。
@@ -222,12 +242,13 @@
 
 ## G. 待查证、待主人定的
 
-- **G1** 11-18 的爆火：已知是 nexmoe 在 X 的推荐（点22a）。还差帖子链接、发帖时刻、浏览数的截图或原数（X 不登录看不到，搜索也没收录到这条）。
-- **G2** Trendshift 各榜单是哪天上的？已知 11-19 10:03 之前已上日榜（点27a）。
+- **G1** 11-18 的爆火：已知是 nexmoe 在 X 的推荐（点22a）。还差帖子链接、发帖时刻、浏览数的截图或原数（X 不登录看不到，搜索也没收录到这条）。逐小时的 Star 从 11-17 晚上一路走高，没有单独的尖峰（线7），推不出它的发帖时刻。
+- **G2 已查到**（2026-12-18）：Trendshift 页面列出逐日名次（点9a、点22b、线5）；只有周榜第 1 是哪一周没写。
 - **G3** UU远程 调整 VIP 一事（点27b、点28、点29）：建议不提收费，只讲「一家 → 六家」；Snug 自己的说法是「致谢 UU远程 三年免费、赞成商业化」，主人对 UU 由衷敬佩（O2）。若片中要出现「UU远程 免费三年」，须先核实 UU远程 上线的时间：X 上有人写的是「免费了两年半」。
 - **G4** 前身与接手是否纳入：建议纳入，并致谢原作者。
 - **G9** 这支片要验证的新技巧、协作方法和工具。
-- **G10 只有主人知道的内容**（GitHub 上查不到）：社交平台上的反响（各宣传片的播放、点赞与评论，被转发的帖子，与 G1 相关）；赞助（请喝咖啡的人数）；用户群、私信、邮件里的反馈；接下来要做什么。
+- **G10 只有主人知道的内容**（GitHub 上查不到）：社交平台上的反响（各宣传片的播放、点赞与评论，被转发的帖子，与 G1 相关）；赞助（请喝咖啡的人数）；用户群、私信、邮件里的反馈；接下来要做什么。B 站第一支片页面显示 5602 等数字，没标是哪一项，以主人后台为准。
+- **G13 读不到的页面**（对方拒绝访问）：知乎两篇（含「替代 UU 远程的四个开源项目」）、LINUX DO 四帖（含 Snug 同题帖与「支持自部署的 UU 远程的开源替代」第 16 页）、nodeseek 一帖。LINUX DO 是近 14 天的访问来源之一；主人方便时可打开看日期与内容。
 
 ## H. 口径
 
@@ -235,6 +256,7 @@
 - **H2 第 N 天**：以 11-13 开源当天为第 1 天，与 snug-todesk 片中「3 天破百」「7 天破千」一致。
 - **H3 Star 的时刻**：按当前的 Star 名单推算；之后取消 Star 的人不在名单里，「第 N 颗」的时刻会略有前后。
 - **H4 数字**：主数字是里程碑「2000」；其余数字发片当天重取。
+- **H5 每天的 Star**：本方案按北京时间的自然日、按当前名单计，11-18 是 527。Trendshift 按 UTC 日计（11-18 是 501）；主人网站 12-05 前后写的是 536。差别来自时区和取数时间，引用时注明出处。
 
 ## J. 讲法、形式与制作（暂缓）
 
@@ -255,12 +277,14 @@
 - **U11**（2026-12-17）nexmoe 在 X 发帖推荐 Snug，10 万+ 浏览，那天爆火；他的 CrossDesk 贡献让主人下定决心整体改造；X 上还有不少人推荐过 Snug。→ 点22a、点41a、线5、总10、O10。
 - **U12**（2026-12-17）向日葵更早就找来，当时嫌改造麻烦没有立刻答应，让他们自己做了。→ 点24、线1、O11。
 - **U13**（2026-12-17）对 UU远程 由衷敬佩和感激，做 Snug 是自己来承担这份责任。→ O2、O3、G3。
+- **U14**（2026-12-18）Google 搜 zephyr4123/snug 有十多页结果，站外的推荐与收录要查全。→ 站外补查：点7a、点9a、点13a、点22b、点27c、点36a–点36c、点39a、点40a、点46a、点46b、点53a、点60a、点60b，线5、线7，总10，Z4、Z5；顺带更正点7（B 站发布在 11-14，不是 11-15）。
 
 ## N. 进度
 
 - [x] 新建项目与分支 `feat/snug-2k`（2026-12-17）
 - [x] 取数：Star、反馈、贡献、版本、下载、社区参与者、下游、收录（2026-12-17）
 - [x] 主人补充 U1–U10；第五稿按三层重排
+- [x] 站外补查：X 帖子的浏览数、Trendshift 逐日名次、文章与榜单（2026-12-18）
 - [ ] 主人继续补充（U）
 - [ ] 内容收齐，G 有结论
 - [ ] 之后再谈讲法、形式与制作（J）
@@ -322,10 +346,28 @@ gh api "$R/traffic/popular/referrers"; gh api "$R/traffic/views"
 - PinnaceHost：README「Acknowledgements」第一条；作者在 Snug 的 #7（11-15）
 - snug-intel-mac、PocketDesk、UUFlow、DisplayExt：各自 README 中注明来源的段落；KenFutRemote 仅在 `scripts/clone-references.sh` 中把 Snug 列为参考仓库
 
-### Z4 X 上推荐 Snug 的帖子（时间由帖子编号推算，北京时间）
+### Z4 X 上推荐 Snug 的帖子（时间由帖子编号推算，北京时间；数字取于 2026-12-18）
 
-- 11-17 19:26 铁锤人 https://x.com/lxfater/status/2122652625661227464
-- 11-17 22:16 小弟调调 https://x.com/jaywcjlove/status/2122695434707911040
-- 11-18 nexmoe：链接待主人补（G1）
-- 11-19 10:03 Ren https://x.com/Ryrenz/status/2123235753262031185
+| 时间 | 谁 | 浏览 | 赞 | 收藏 | 链接 |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| 11-14 15:30 | 作者本人 @zephyrxiang12 | 208 | 3 | 2 | https://x.com/zephyrxiang12/status/2121506035034902658 |
+| 11-17 19:26 | 铁锤人 @lxfater | 11022 | 109 | 127 | https://x.com/lxfater/status/2122652625661227464 |
+| 11-17 22:16 | 小弟调调 @jaywcjlove | 4998 | 30 | 38 | https://x.com/jaywcjlove/status/2122695434707911040 |
+| 11-18 | nexmoe | 10 万+（主人口述） | | | 待主人补（G1） |
+| 11-19 10:03 | Ren @Ryrenz | 465 | 4 | 6 | https://x.com/Ryrenz/status/2123235753262031185 |
+| 11-19 10:15 | 魏咕咕响 @weiwei2018831 | 137 | 0 | 1 | https://x.com/weiwei2018831/status/2123238830493123058 |
+| 11-20 15:14 | Apple哥 @a89eef9371 | 30 | 0 | 0 | https://x.com/a89eef9371/status/2123676214749499725 |
+| 11-20 15:20 | 如比特 @JustLikeBit | 616 | 3 | 2 | https://x.com/JustLikeBit/status/2123677761621426213 |
+
+- Trendshift 还把 11-24 15:38 王楚南男（@iswangchu，1055 浏览）的帖子列为提及，但正文讲的是用 UU远程 远程用 Codex，没写 Snug，不计入。
 - 背景（UU远程 推出 VIP 的转述）：11-19 11:48 https://x.com/realNyarime/status/2123262098423910433 ；11-19 12:37 https://x.com/appinn/status/2123274450812432545 ；11-19 15:00 https://x.com/alin_zone/status/2123310448426815491
+- 取数方式：公开接口 `https://api.fxtwitter.com/<账号>/status/<编号>`，不需要登录。
+
+### Z5 站外页面（2026-12-18 逐页打开核对）
+
+- 榜单：Trendshift https://trendshift.io/repositories/355549 ；HotRepo https://hotrepo.ai/zh/zephyr4123/snug ；GitDiscover https://gitdiscover.org/repositories/zephyr4123/snug ；gh-trends https://github.com/raiscui/gh-trends/releases/tag/daily-2026-11-22 ；RepoFOMO https://repofomo.com/leaderboard/
+- 资讯与文章：LavX News https://news.lavx.hu/article/zephyr4123-snug-shapes-mac-remote-desktops-for-each-device-2026-11-20 ；CSDN https://blog.csdn.net/gitblog_00303/article/details/171153065 ；什么值得买 https://post.smzdm.com/p/avgve5dm/ 、https://post.smzdm.com/p/anv5k097/ 、https://post.smzdm.com/p/axk6z6v2/ ；新浪财经 https://finance.sina.com.cn/wm/2026-11-30/doc-inkannmr3227750.shtml ；格律诗的软件世界 https://www.jamecling.com/archives/9795 ；大佬说 https://www.locdd.com/t/topic/119161 ；V2EX https://www.v2ex.com/t/1258609 （27 楼）
+- 读不到的（G13）：知乎 https://zhuanlan.zhihu.com/p/2111381773091345450 、https://zhuanlan.zhihu.com/p/2107823171172947550 ；LINUX DO https://linux.do/t/topic/3341539 、https://linux.do/t/topic/3202244?page=16 、https://linux.do/t/topic/3286017 、https://linux.do/t/topic/3318955
+- 下载镜像与软件商店：https://git.hiwiki.org/zh-CN/repo/zephyr4123/snug 、https://githubplay.com/app/zephyr4123/snug 、https://gitcode.com/gh_mirrors/snug1/snug
+- 作者自己的：B 站 https://www.bilibili.com/video/BV1hRsG6nE3p/ ；个人网站 https://www.zephyrxiang.com/projects/snug/
+- 搜到但与 Snug 无关、已排除：ai-bot.cn 的 UU 平替文章、80aj 的 Airhand 报道、B 站「UU远程现已开始收费」（12.8 万，未提 Snug）。另外，搜索结果里大量是 GitHub 上的复刻仓库页（如 MichaelC001/snug、0xJingwei/snug），已计入总5。
