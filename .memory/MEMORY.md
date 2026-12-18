@@ -24,7 +24,7 @@
 - [Snug × 连连控推广片](snug-asklink-direction.md) — 主题为「已适配连连控」；复用三屏实录，仅补录差异；「远控第一」与「商务免费榜 Top 5」并列
 - [方向未定不开工](align-before-build.md) — brief.md 收集内容，story.md 定主旨、驱动、分段、调子与纲领，都确认后才挑镜头
 - [例子不构成范围](examples-are-not-scope.md) — 先查清全集并分类，再给出方案
-- [配色与背景](video-backgrounds.md) — 亮色为主、暗色作过渡；背景随场景变化且有动效；先出对比图由用户选定；避免网格、发光、毛玻璃；颜色取自产品
+- [配色与背景](video-backgrounds.md) — 亮色为主、暗色作过渡；背景随场景变化且有动效；不用纯色平涂，叠加渐变、投影与质感；先出对比图由用户选定；避免网格、发光、毛玻璃；颜色取自产品
 - [配乐来源](music-from-netease.md) — 用户从本机网易云音乐目录指定，.ncm 先还原为 mp3；不再提示版权
 - [主体工作不派子 agent](no-subagents-for-build.md) — 片子与代码独立完成，不派终检，渲染后交用户查看
 - [合作方图标保持正常形态](partner-icon-always-normal.md) — 不置灰、不压暗；状态由开关、连线、位置与边框表达
