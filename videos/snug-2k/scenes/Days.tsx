@@ -70,7 +70,7 @@ const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milest
   const settle = prog(f, stopF - 4, stopF + 18);
   const shown = Math.round(interpolate(t, [0, 1], [from <= 0 ? 0 : totalBefore(from), count]));
 
-  const dayNow = Math.round(pos);
+  const dayNow = Math.max(0, Math.round(pos)); // 第一段从开源前一点出发，日期从 11-13 起显示
   const ramp = RAMP.yellow;
 
   return (

@@ -344,3 +344,16 @@ export const Odometer: React.FC<{ value: number; size: number; color?: string; c
   }
   return <div style={{ ...numStyle(size, color), fontVariantNumeric: "normal", display: "flex", height: lh, ...style }}>{cols}</div>;
 };
+
+// ───────────────────────── 从总起墙的一格进入 ─────────────────────────
+
+export type Rect = { x: number; y: number; w: number; h: number; r: number };
+
+/** 窗口从总起墙上的某一格放大到全屏（mask-wipe）：p 从 0 到 1 */
+export const cellWipe = (p: number, c: Rect) => {
+  const t = c.y * (1 - p);
+  const l = c.x * (1 - p);
+  const r = (1920 - c.x - c.w) * (1 - p);
+  const b = (1080 - c.y - c.h) * (1 - p);
+  return `inset(${t}px ${r}px ${b}px ${l}px round ${c.r * (1 - p)}px)`;
+};

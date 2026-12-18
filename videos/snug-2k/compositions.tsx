@@ -23,7 +23,19 @@ export const Compositions: React.FC = () => (
     <Composition id="snug-2k-night" component={scene("night").C} durationInFrames={scene("night").len} fps={FPS} width={W} height={H} />
     <Composition id="snug-2k-surge" component={scene("surge").C} durationInFrames={scene("surge").len} fps={FPS} width={W} height={H} />
     <Composition id="snug-2k-ranks" component={scene("ranks").C} durationInFrames={scene("ranks").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-wall" component={scene("wall").C} durationInFrames={scene("wall").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-k1000" component={scene("k1000").C} durationInFrames={scene("k1000").len} fps={FPS} width={W} height={H} />
     <Composition id="snug-2k-day3" component={scene("day3").C} durationInFrames={scene("day3").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-bento" component={scene("bento").C} durationInFrames={scene("bento").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-remotes" component={scene("remotes").C} durationInFrames={scene("remotes").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-feedback" component={scene("feedback").C} durationInFrames={scene("feedback").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-cast" component={scene("cast").C} durationInFrames={scene("cast").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-tree" component={scene("tree").C} durationInFrames={scene("tree").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-proof" component={scene("proof").C} durationInFrames={scene("proof").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-press" component={scene("press").C} durationInFrames={scene("press").len} fps={FPS} width={W} height={H} />
     <Composition id="snug-2k-day4" component={scene("day4").C} durationInFrames={scene("day4").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-brew" component={scene("brew").C} durationInFrames={scene("brew").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-k2000" component={scene("k2000").C} durationInFrames={scene("k2000").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-outro" component={scene("outro").C} durationInFrames={scene("outro").len} fps={FPS} width={W} height={H} />
   </>
 );
