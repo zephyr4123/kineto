@@ -192,11 +192,9 @@
 - **总6 新版本**：42 个，一个月内（11-13 发布 2.0，12-12 发布 2.16.3）。
 - **总7 下载**：约 7860 次，指安装包完整下载：GitHub 4803 + 国内源 3057，已扣除自测；不等于用户数。
 - **总8 远控**：6 家。UU远程 是起点；社区贡献 2 家（CrossDesk、RustDesk）；官方邀请 3 家（向日葵由官方自己做适配版，连连控、ToDesk 由 Snug 适配）。
-- **总9 成了别人的上游**：15 个项目，分两种（2026-12-18 主人定；Star 取于 12-18）。
-  - **下游**：用了 Snug 的代码，11 个。
-    - 在自己的产品里采用 Snug 的实现：CrossDesk 14331（「改编自 Snug 2.8.0」）、persona 738（第三方声明列出 Snug）、DisplayExt 1（机型列表等取自 Snug）。
-    - 以 Snug 为基础另做的版本：snug-win 193、snug-win-rust 22、Snug for Windows 17（Windows）；向日葵适配版 9；rustdesk-snug 3；PocketDesk 1（加上 CrossDesk）；snug-intel-mac 0（Intel Mac）；UUFlow 0。
-  - **参考**：借鉴 Snug 的设计或思路，或与 Snug 配合，4 个：OpenUU 3137（「Snug-Style Touch Workspace」，致谢写明交互借鉴 Snug）、PinnaceHost 89（致谢第一条）、KenFutRemote 3（把 Snug 列为参考仓库）、iwRemote 2（Mac 上与 Snug 配合，Windows 内置同款适配）。
+- **总9 成了别人的上游**：15 个项目，分两种（2026-12-18 与主人对齐；Star 取于 12-18）。
+  - **下游**（窄）：项目本身就是 Snug 的另一个版本，8 个：snug-win 193、snug-win-rust 22、Snug for Windows 17（Windows）；向日葵适配版 9；rustdesk-snug 3（RustDesk）；PocketDesk 1（加上 CrossDesk）；snug-intel-mac 0（Intel Mac）；UUFlow 0。
+  - **参考**（宽）：别人自己的产品借鉴了 Snug 的一部分，7 个。移植具体实现：CrossDesk 14331（「内置虚拟屏的实现改编自 Snug 2.8.0」）、persona 738（第三方声明：手机屏改自 Snug）、DisplayExt 1（机型列表等取自 Snug）。借鉴设计或思路：OpenUU 3137（「Snug-Style Touch Workspace」，致谢写明交互借鉴 Snug）、PinnaceHost 89（致谢第一条）、KenFutRemote 3（把 Snug 列为参考仓库）、iwRemote 2（Mac 上与 Snug 配合，Windows 内置同款适配）。
 - **总10 收录与推荐**：X 上作者之外至少 7 位推荐（铁锤人、小弟调调、nexmoe、Ren、魏咕咕响、Apple哥、如比特），浏览最多的是 nexmoe（102821）和铁锤人（11022）；Trendshift 三枚徽章（Swift 日榜第 1，连续三天；Swift 周榜第 1；全站日榜第 21）；GitHub Trending；另有 7 个榜单与日报（HotRepo、AI 资讯日报、GitDiscover、github1K、Awesome-Daily-OpenSource、gh-trends、RepoFOMO 周榜第 1）；中文文章与论坛帖至少 7 篇（CSDN、什么值得买 2 篇、网罗灯下黑一篇发在新浪财经和什么值得买、格律诗的软件世界、大佬说及 LINUX DO、知乎），英文资讯 1 篇（LavX News）；Homebrew 官方，另有 homebrew-cn 等两个第三方源（Homebrew 统计近 30 天安装 22 次）；下载镜像与软件商店 3 个。
 - **总11 说明文档**：简体中文、English、日本語三种语言（日文由社区贡献）。
 - **总12 宣传片**：5 支，均用 kineto 制作（线6）。
@@ -252,8 +250,33 @@
 存于 `.kineto/tmp/snug-2k-materials/`，不进 git。`./kineto storage clean` 会清空这个目录；定稿用到的素材再按规矩 `./kineto asset add`（头像沿用已有写法：`All rights reserved (<login>); public GitHub avatar, ...`）。用浏览器打开其中的 `index.html` 可以一页看全。
 
 - **参与者**（`people.json`、`avatars/`）：2137 人（含作者本人），每人有 GitHub 用户名、昵称（1280 人填了）、256 像素头像，以及每种参与方式和时刻（北京时间）：Star 2041、Fork 146、Issue 作者 45、PR 作者 20（被合并的 10）、在 Issue 与 PR 下留言 27、讨论区 3、代码进入仓库 11；另记第一次出现的时刻。
-- **截图**（`shots/`）：212 个页面，每页一张首屏 2 倍图和一张整页长图，需要定位的再加一张滚到 Snug 那一段的图；X 帖子另截卡片。Snug 仓库 10、Issue 60、PR 26、讨论区 7、Release 42、下游 21、上游 2（片中不用）、X 推荐卡片 8、榜单与收录 26、文章与帖子 10。
+- **截图**（`shots/`）：225 个页面（含 2026-12-18 补的证据图），每页一张首屏 2 倍图和一张整页长图，需要定位的再加一张滚到 Snug 那一段的图；X 帖子另截卡片。Snug 仓库 10、Issue 60、PR 26、讨论区 7、Release 42、下游 21、上游 2（片中不用）、X 推荐卡片 8、榜单与收录 26、文章与帖子 10。
 - **图片与视频**（`media/`）：8 位推荐者的 X 头像，帖子里的视频与图片（nexmoe 附的 snug-demo、作者本人附的 snug-promo、如比特的录屏）；16 个上下游仓库的卡片图与所有者头像；Star 曲线图。
+- **证据配对**（2026-12-18 按主人的素材要求补齐，见 story 总纲三）：
+
+  | 项目或推荐 | 项目本身 | 写着 Snug 的那一处（原文） |
+  | :--- | :--- | :--- |
+  | CrossDesk | `06-downstream/kunkundi__crossdesk` | `crossdesk__proof-readme-zh`：「内置虚拟屏的实现改编自 Snug 2.8.0」；另有采用提交 `crossdesk__commit-adopt-snug` |
+  | OpenUU | `onekb__OpenUU` | `OpenUU__readme-snug-style`、`OpenUU__acknowledgments`、提交 `OpenUU__commit-thanks` |
+  | persona | `nwverse__persona` | `persona__third-party-notices`：「Snug and FreeDisplay」一节 |
+  | PinnaceHost | `hiouttime__PinnaceHost` | `PinnaceHost__acknowledgements`：「Its author redefined what remote access means to me」 |
+  | DisplayExt | `tacshi__DisplayExt` | `DisplayExt__proof`：致谢里「come from Snug (MIT)」 |
+  | KenFutRemote | `KenFutRemote__repo` | `KenFutRemote__proof`：参考仓库清单第 15 行 `zephyr4123/snug` |
+  | iwRemote | `Weiney__iwRemote` | `iwRemote__proof`：「macOS 原生无缝协同 Snug」；另有集成说明 `iwRemote__snug-integration` |
+  | snug-win | `nicocart__snug-win` | `snug-win__proof`：「示意效果图取自上游 Snug，SnugWin 在 Windows 10/11 上 1:1 复刻交互体验」（字小，用时放大） |
+  | snug-win-rust | `mirakyux__snug-win-rust` | `snug-win-rust__proof`：「本项目是 Snug 原项目的 Windows Rust 实现」 |
+  | Snug for Windows | `rizetngan__snug-for-windows`（页头有 forked from zephyr4123/snug） | `snug-for-windows__proof`：「Snug 的独立社区 Windows 移植项目」 |
+  | rustdesk-snug | `TangSY__rustdesk-snug` | `rustdesk-snug__proof`：「基于上游 zephyr4123/snug」 |
+  | PocketDesk | `cccignore__pocketdesk` | `pocketdesk__proof`：「它基于开源项目 Snug 开发」 |
+  | snug-intel-mac | `boycott96__snug-intel-mac` | `snug-intel-mac__proof`：「历史来源为 zephyr4123/snug」 |
+  | UUFlow | `YuukiAS__UUFlow`（页头有 forked from zephyr4123/snug） | `UUFlow__proof`：简介「基于 Snug 扩展显示、触控与输入路由」 |
+  | 向日葵适配版 | `skyvense__snug-sunlogin` | 简介「Snug 的向日葵（AweSun）移植版」，在项目本身那张图里 |
+  | nexmoe 的推荐 | `08-recommendations/x-nexmoe.card` | 正文没写 Snug，内容在附的视频里：卡片里的视频区是视频第一帧（近白），另取一帧 Snug 字标 `media/x/nexmoe.video-snug.png`，两张一起用 |
+  | 其余 6 条推荐 | `08-recommendations/x-*.card` | 正文都写了 Snug，卡片本身即可 |
+  | Trendshift | 网站拦截，没截到 | `09-listings/snug-home__trendshift-badges`：Snug 首页 README 里的三枚徽章（Swift 日榜第 1、Swift 周榜第 1、全站日榜第 21） |
+  | 新浪财经、什么值得买 12-01 | `10-articles/sina-11-30`、`smzdm-12-01` | 两张的定位图滚到了提到 Snug 的段落 |
+
+  - 有几处原文挨着前身的名字或作者（snug-intel-mac 那句的后半、rustdesk-snug 和 PocketDesk 的版权行、UUFlow 的 README），用时只取写着 Snug 的部分，不露前身（A10）。
 - **没截到的**：Trendshift、LavX News、CSDN、AtomGit 镜像、V2EX 五个网站拦截无头浏览器；GitHub 的 Star 列表页不登录看不到（头像已从接口取全）；x.com 帖子页要登录（改截嵌入卡片）。
 - **脚本**（`_scripts/`）：`people.py` 取参与者与头像，`shots.mjs` 截图（清单在 `targets.json`），`gallery.py` 生成浏览页。发片前重跑可刷新数字。
 
