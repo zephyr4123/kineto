@@ -1,28 +1,29 @@
 import { Composition } from "remotion";
+import { SCENES } from "./scenes";
+import { END, FPS, H, W } from "./theme";
 import { Video } from "./Video";
-import { Title } from "./scenes/Title";
 
-// 这条视频的全部 composition 都登记在这里：成片 + 每个场景（场景可在 Studio 里单独预览、编辑）。
-// id 写成字符串字面量，等于视频 id 或以 "<视频 id>-" 开头——`kineto check` 会校验。
-export const Compositions: React.FC = () => {
-  return (
-    <>
-      <Composition
-        id="snug-2k"
-        component={Video}
-        durationInFrames={90}
-        fps={30}
-        width={1920}
-        height={1080}
-      />
-      <Composition
-        id="snug-2k-title"
-        component={Title}
-        durationInFrames={90}
-        fps={30}
-        width={1920}
-        height={1080}
-      />
-    </>
-  );
+const scene = (id: string) => {
+  const s = SCENES.find((x) => x.id === id);
+  if (!s) throw new Error(`没有场景 ${id}`);
+  return s;
 };
+
+// 这条视频的全部 composition：成片、不带配乐的版本，以及每个场景（场景单独预览时从它在成片里的起点算帧）。
+export const Compositions: React.FC = () => (
+  <>
+    <Composition id="snug-2k" component={Video} durationInFrames={END} fps={FPS} width={W} height={H} defaultProps={{ bgm: true }} />
+    <Composition id="snug-2k-nobgm" component={Video} durationInFrames={END} fps={FPS} width={W} height={H} defaultProps={{ bgm: false }} />
+    {/* 每个场景单独一条，id 写成字面量（kineto check 要求） */}
+    <Composition id="snug-2k-open" component={scene("open").C} durationInFrames={scene("open").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-day1" component={scene("day1").C} durationInFrames={scene("day1").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-firsts" component={scene("firsts").C} durationInFrames={scene("firsts").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-day2" component={scene("day2").C} durationInFrames={scene("day2").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-recs" component={scene("recs").C} durationInFrames={scene("recs").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-night" component={scene("night").C} durationInFrames={scene("night").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-surge" component={scene("surge").C} durationInFrames={scene("surge").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-ranks" component={scene("ranks").C} durationInFrames={scene("ranks").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-day3" component={scene("day3").C} durationInFrames={scene("day3").len} fps={FPS} width={W} height={H} />
+    <Composition id="snug-2k-day4" component={scene("day4").C} durationInFrames={scene("day4").len} fps={FPS} width={W} height={H} />
+  </>
+);
