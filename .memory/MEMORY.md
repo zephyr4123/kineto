@@ -10,16 +10,17 @@
 - [配乐剪辑遵循歌曲段落](video-music-edit.md) — 每段放足再换段，接点在小节头且前后小节频谱相近
 - [内容导向，不讲技术](content-not-tech.md) — 提交、代码行数、接口、架构与实测过程不进片，改用观众能感受到的说法
 - [陈述事实，不煽情](facts-not-sentiment.md) — 作者个人感悟与情感不进片，作者自述只作方案背景
-- [宣传片画面文字](video-caption-copy.md) — 功能名式短语，不用口语句子与诗化短句；能以图形交互表达的不写字；不解说画面；中文为主且字号大；对比度 ≥ 4.5:1
+- [方案抓大放小](big-picture-briefs.md) — 基调是结果、成就与历程；时间统一北京时间，不写口径注释；细枝末节不进方案主体
+- [宣传片画面文字](video-caption-copy.md) — 功能名式短语，不用口语句子与诗化短句；GitHub 术语用原词；能以图形交互表达的不写字；不解说画面；中文为主且字号大；对比度 ≥ 4.5:1
 - [多功能片采用总分结构](video-feature-structure.md) — 每章以独立章节卡点题，卡片互不雷同；卖点按角度分模块并配交互；段落之间有因果
-- [Snug 宣传片定位](snug-promo-positioning.md) — UU远程 的 iPhone 插件，通篇只讲 iPhone 原生手感；四章结构；手势先演原版再演 Snug；不贬低同类产品
+- [Snug 宣传片定位](snug-promo-positioning.md) — UU远程 的 iPhone 插件，通篇只讲 iPhone 原生手感；四章结构；手势先演原版再演 Snug；不贬低同类产品；不提前身与上游
 - [投稿文案三要素](publish-copy-titles.md) — 标题与正文首句含项目名、开源、主旨；书面语，「功能名：短语」，不用 emoji
 - [UU远程 界面事实](uu-remote-ui-facts.md) — 竖屏黑边、横屏右侧工具栏、键盘弹出整体上推、电脑键盘排布，附出处
 - [Snug 三屏实录演示](snug-demo-direction.md) — 实录不演绎、先打码；居中字标、标明三块屏、不分章；手指可视化、抹除鼠标指针；配乐不剪辑
 - [交付件位于 out/<id>/](deliverables-in-out.md) — render 直接写入，汇报给出该路径；publish.html 仅此一份，不得删除
 - [Snug × 向日葵联合发布片](snug-sunlogin-direction.md) — 基于原片重做、实录高清化；口径「向日葵官方适配」，落版先展示向日葵版仓库；双系统以 logo 交互
 - [转场与动效重点打磨](video-transitions-motion.md) — 设备走位衔接、动作落在底鼓并实测对位、明暗交替、手法多样；前后对比明确标注
-- [宣传片扬长避短](promo-play-to-strengths.md) — 限制与细微差异不上画面，留给 README；不得演示相反的内容
+- [宣传片扬长避短](promo-play-to-strengths.md) — 限制、收费与细微差异不上画面，留给 README；不得演示相反的内容
 - [Snug × 连连控推广片](snug-asklink-direction.md) — 主题为「已适配连连控」；复用三屏实录，仅补录差异；「远控第一」与「商务免费榜 Top 5」并列
 - [方向未定不开工](align-before-build.md) — 先收集内容、再谈讲法与形式；新片先写 videos/<id>/brief.md，据此修订，用户确认后制作
 - [例子不构成范围](examples-are-not-scope.md) — 先查清全集并分类，再给出方案
