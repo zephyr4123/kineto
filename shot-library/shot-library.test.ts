@@ -52,7 +52,7 @@ test("概述和使用记录里提到的镜头名都真实存在", () => {
     .filter((f) => f.endsWith(".md"))
     .map((f) => ({ name: `usage/${f}`, text: readFileSync(path.join(usage, f), "utf8") }));
   // 连字符小写词里，不是镜头名的在这里列明，拼错的镜头名才查得出来
-  const others = new Set(["snug-todesk", "video-shotcraft"]);
+  const others = new Set(["snug-todesk", "snug-2k", "video-shotcraft"]);
   for (const { name, text } of [...indexes.map((i) => ({ name: `shots/${i.use}/index.md`, text: i.text })), ...records]) {
     const prose = text.replace(/\]\([^)]*\)/g, "]").replace(/`[^`]*`/g, "");
     for (const [word] of prose.matchAll(/(?<![\w/.-])[a-z]+(?:-[a-z0-9]+)+(?![\w/.-])/g)) {
