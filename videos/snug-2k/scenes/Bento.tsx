@@ -48,11 +48,12 @@ const Cell: React.FC<{ c: Rect; role: Role; at: number; f: number; title: string
         overflow: "hidden",
         transform: `translateY(${(1 - s) * 60}px) scale(${interpolate(s, [0, 1], [0.94, 1])})`,
         opacity: Math.min(1, s * 2),
-        background: `radial-gradient(70% 80% at ${30 + 10 * Math.sin(t * 0.4 + at)}% 0%, ${alpha("#FFFFFF", 0.55)}, transparent 70%), linear-gradient(165deg, ${r[1]}, ${r[2]} 55%, ${r[3]})`,
+        // 调子取该色第 0–2 级，比第二版浅一档；顶上一团白光缓慢游走
+        background: `radial-gradient(70% 80% at ${30 + 10 * Math.sin(t * 0.4 + at)}% 0%, ${alpha("#FFFFFF", 0.7)}, transparent 70%), linear-gradient(165deg, ${r[0]}, ${r[1]} 50%, ${r[2]})`,
         boxShadow: shadow(role, 1.2),
       }}
     >
-      <div style={{ position: "absolute", left: 48, top: 40, ...headStyle(c.w > 700 ? 84 : 60, INK, 700), whiteSpace: "nowrap" }}>{title}</div>
+      <div style={{ position: "absolute", left: 48, top: 40, ...headStyle(c.w > 700 ? 84 : 60, INK), whiteSpace: "nowrap" }}>{title}</div>
       {children}
     </div>
   );

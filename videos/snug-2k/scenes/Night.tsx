@@ -8,7 +8,7 @@ import { HERO, XShot } from "./Recs";
 // 镜5 + 镜6 那一晚（全片唯一的暗场）。范式：aurora-bloom-bg-flip 转进暗场，主角卡定格在鼓点上。
 // 起势一来，蓝色从底部升起，整个底压成 GitHub 深色；nexmoe 那条推荐挪到左边，视频框里亮出 Snug 字标。
 // 右边是时钟：从 11-17 21:10 走到 11-18 08:00，这段时间点 Star 的 124 个人按真实先后一个个出现在夜色里，Star 数跟着涨。
-// 鼓点进来的那一拍，卡片四周描出一圈线，「102,821 浏览」定住。
+// 鼓点进来的那一拍，卡片轻轻一顶，「102,821 浏览」砸出来定住；卡片外不再描框（记忆 video-type-and-framing：不套框）。
 
 export const NIGHT_FROM = beat(B.night);
 export const NIGHT_LEN = beat(B.surge + 1.2) - NIGHT_FROM;
@@ -71,8 +71,6 @@ export const Night: React.FC = () => {
   const minute = Math.round(T0 + (T1 - T0) * clockT);
   const count = starsAt(minute);
 
-  // 描线：鼓点那一拍沿卡片四周跑一圈
-  const trace = prog(f, L(DRUMS), L(DRUMS + 0.7), Easing.bezier(0.3, 0, 0.2, 1));
   const views = prog(f, L(DRUMS), L(DRUMS + 0.25), outExpo);
   const viewsN = interpolate(f, [L(DRUMS) - 6, L(DRUMS) + 24], [0, 102821], { ...clamp, easing: outExpo });
 
@@ -115,7 +113,6 @@ export const Night: React.FC = () => {
         {/* 卡片 */}
         <div style={{ position: "absolute", left: cx - w / 2, top: cy - h / 2, width: w, height: h, transform: `scale(${1 + 0.025 * hit * (1 - prog(f, L(DRUMS + 0.3), L(DRUMS + 1)))})` }}>
           <XShot alias="xNexmoe" w={w} h={h} srcH={1398} lift={2} video={video} />
-          <Trace w={w} h={h} t={trace} />
         </div>
 
         {/* 右边：时刻、浏览数、Star 数 */}
@@ -136,7 +133,7 @@ export const Night: React.FC = () => {
           <div style={{ display: "flex", alignItems: "baseline", gap: 20 }}>
             <Odometer value={viewsN} size={136} color={NIGHT.ink} />
           </div>
-          <div style={{ ...headStyle(48, NIGHT.accent, 700), marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ ...headStyle(48, NIGHT.accent), marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
             <Icon name="eye" size={48} color={NIGHT.accent} />
             浏览
           </div>
@@ -144,7 +141,7 @@ export const Night: React.FC = () => {
         <div style={{ position: "absolute", left: 1080, top: 790, display: "flex", alignItems: "center", gap: 20, opacity: textIn }}>
           <Icon name="star-fill" size={64} color={NIGHT.star} />
           <Odometer value={count} size={88} color={NIGHT.ink} />
-          <div style={{ ...headStyle(40, NIGHT.muted, 700), marginLeft: 6 }}>Star</div>
+          <div style={{ ...headStyle(40, NIGHT.muted), marginLeft: 6 }}>Star</div>
         </div>
       </AbsoluteFill>
       </AbsoluteFill>
@@ -183,20 +180,5 @@ const NightField: React.FC<{ f: number }> = ({ f }) => {
       />
       <Grain frame={f} opacity={0.12} />
     </AbsoluteFill>
-  );
-};
-
-/** 沿卡片四周描一圈线（实线，不发光） */
-const Trace: React.FC<{ w: number; h: number; t: number }> = ({ w, h, t }) => {
-  if (t <= 0) return null;
-  const pad = 14;
-  const rx = w * 0.045 + pad;
-  const W = w + pad * 2;
-  const H = h + pad * 2;
-  const per = 2 * (W + H) - 8 * rx + 2 * Math.PI * rx;
-  return (
-    <svg width={W} height={H} style={{ position: "absolute", left: -pad, top: -pad, overflow: "visible" }}>
-      <rect x={1.5} y={1.5} width={W - 3} height={H - 3} rx={rx} fill="none" stroke={NIGHT.star} strokeWidth={3} strokeDasharray={per} strokeDashoffset={per * (1 - t)} />
-    </svg>
   );
 };

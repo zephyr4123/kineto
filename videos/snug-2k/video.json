@@ -5,12 +5,10 @@
   "status": "draft",
   "tags": [],
   "createdAt": "2026-12-17T06:40:17.785Z",
-  "updatedAt": "2026-12-19T04:50:36.057Z",
+  "updatedAt": "2026-12-19T05:14:40.370Z",
   "assets": {
     "music": "sha256:d1b092619f261508d747e90f943d111f55a7045fee7a648fe6602a591a9afd77",
     "fontMona": "sha256:9d96bf1303b964cc9101ea2419de780204cb6ace16375b017b66d1fe98a3a435",
-    "fontMonaMono": "sha256:e1d0ba93b9abf682de1bd67d20b58d312fab5d0cbe8fe012e2b1ab7687b42219",
-    "fontSans": "sha256:a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
     "avatarsAll": "sha256:50293108898a84c00b7577194094508af66fdb08dd3caedadb20669cb3b52dce",
     "avatarsKey": "sha256:ba75d8b80040866d77c035d58dfde0166aae99d5c5962432449ea34e105157c1",
     "mosaic": "sha256:f64e9d0c6d9c25d9305dee772eb5d710e36d4f13e75844d1ed56ac2eee64492e",
@@ -68,6 +66,7 @@
     "firstX": "sha256:6acc474a900781361f9577f8a15348882ded6f523bb87b656494202cb3b022ef",
     "promoFrames": "sha256:7512f6f2dee9d6c970c8089c1f2a5504ca21c372b53924b32fec42c39cdf8cdc",
     "fontFraunces": "sha256:177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
-    "fontWenKai": "sha256:f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a"
+    "fontWenKai": "sha256:f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a",
+    "repoHome": "sha256:2109c38204d8ac2c40dcacbac26bf181a6d80d416019be436b29958c5d41da9b"
   }
 }

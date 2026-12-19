@@ -78,7 +78,8 @@ const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milest
                   position: "absolute",
                   inset: 0,
                   borderRadius: "22px 22px 6px 6px",
-                  background: here > 0 ? "#FFFFFF" : passed ? alpha(INK, 0.9) : alpha("#FFFFFF", 0.42),
+                  // 走过的日子是金色实柱（第二版是近黑，太重）；停下那天亮成白色；还没到的是半透明白
+                  background: here > 0 ? "#FFFFFF" : passed ? `linear-gradient(180deg, ${ramp[3]}, ${ramp[4]})` : alpha("#FFFFFF", 0.42),
                   boxShadow: here > 0 ? shadow("star", 1.2) : undefined,
                   transform: `scaleY(${here > 0 ? 0.92 + here * 0.08 : 1})`,
                   transformOrigin: "50% 100%",
@@ -111,10 +112,10 @@ const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milest
       {/* 日期与当时累计的 Star */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 118, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
         <div style={{ ...numStyle(200, INK), transform: `scale(${0.95 + settle * 0.05})` }}>{dayLabel(dayNow)}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: interpolate(f, [L(0.3), L(0.8)], [0, 1], clamp), padding: "14px 30px 14px 22px", borderRadius: 999, background: INK }}>
-          <Icon name="star-fill" size={50} color={MAIN.star} />
-          <Odometer value={shown} size={60} color="#FFFFFF" />
-          <div style={{ ...headStyle(40, "#FFFFFF", 700) }}>Star</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: interpolate(f, [L(0.3), L(0.8)], [0, 1], clamp) }}>
+          <Icon name="star-fill" size={54} color={MAIN.star} style={{ filter: `drop-shadow(0 4px 8px ${alpha(ramp[7], 0.3)})` }} />
+          <Odometer value={shown} size={68} color={INK} />
+          <div style={{ ...headStyle(44, ramp[8]) }}>Star</div>
         </div>
       </div>
     </AbsoluteFill>
@@ -129,7 +130,7 @@ const Pass1500: React.FC<{ f: number; pos: number }> = ({ pos }) => {
       <Card role="star" style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 26px 12px 12px", borderRadius: 999 }}>
         <KeyAvatar k="gh:cage1016" size={72} />
         <div>
-          <div style={{ ...headStyle(32, INK, 700) }}>第 1500 颗</div>
+          <div style={{ ...headStyle(32, INK) }}>第 1500 颗</div>
           <div style={{ ...metaStyle(24, RAMP.yellow[8]) }}>cage1016</div>
         </div>
       </Card>

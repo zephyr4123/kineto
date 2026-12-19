@@ -248,7 +248,7 @@ export const Cast: React.FC = () => {
       {/* 前半标题 */}
       <div style={{ position: "absolute", left: 110, top: 70, opacity: head1, display: "flex", alignItems: "center", gap: 24 }}>
         <Icon name="git-merge" size={58} color={INK} />
-        <div style={{ ...headStyle(62, INK, 700) }}>已合并 PR</div>
+        <div style={{ ...headStyle(62, INK) }}>已合并 PR</div>
         <div style={{ ...numStyle(62, RAMP.green[8]), marginLeft: 10 }}>12</div>
         <div style={{ ...metaStyle(32, INK, 600), marginLeft: 6 }}>9 人</div>
       </div>
@@ -282,7 +282,7 @@ export const Cast: React.FC = () => {
           <div key={label} style={{ display: "flex", alignItems: "center", gap: 18 }}>
             <Icon name={icon} size={44} color={RAMP.green[3]} />
             <Odometer value={n * dealt} size={80} color="#FFFFFF" />
-            <div style={{ ...headStyle(38, RAMP.green[2], 700) }}>{label}</div>
+            <div style={{ ...headStyle(38, RAMP.green[2]) }}>{label}</div>
           </div>
         ))}
       </div>

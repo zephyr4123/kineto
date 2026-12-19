@@ -1,133 +1,197 @@
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { clamp, Field, headStyle, Icon, inQuart, Logo, outExpo, prog, Under } from "../components/kit";
-import { B, beat, FPS, INK, MAIN, SANS } from "../theme";
+import { alpha, clamp, Field, Icon, inQuart, metaStyle, numeralBox, Numeral, outExpo, prog, shadow } from "../components/kit";
+import { NUMERALS } from "../data/numerals";
+import { B, beat, FPS, INK, MAIN, RAMP, UI } from "../theme";
 
-// 镜1 亮题（序，第 0–12 拍，只有低音铺底）。范式：text-as-mask。
-// 先停稳：居中的 Snug 标志和名字、一个计数器式滚出来的「2000」和「Star」，数字是实心墨色（上一支的教训：停着时字里只放纯色）。
-// 只讲 2000，不附「开源 N 天」（记忆 one-theme-number）。底下垫着同一批人的头像墙，虚化成质感。
-// 第 8 拍起镜头往「2000」的第三个 0 的笔画里推，字里渐渐透出前 2000 位点 Star 的人；笔画铺满一屏时，满屏都是人。
+// 镜1 亮题（序，第 0–13 拍，只有低音铺底）。
+// 先交代「2000 是什么」：真实的 zephyr4123/snug 仓库页（截图）浮上来，镜头推到右上角的 Star 按钮；
+// 点一下，按钮变成 Starred，计数从 0 滚到 2k；2,000 从计数里飞出来落成满屏的大数字，页面退到后面虚成景深，下面写明「GitHub Star」。
+// 只讲 2000，不附「开源 N 天」（记忆 one-theme-number）。第 8 拍起镜头往中间那个 0 的笔画里推，字里透出前 2000 位点 Star 的人；
+// 笔画铺满一屏时满屏都是人，交给镜2。
 
 export const OPEN_FROM = beat(B.open);
 export const OPEN_LEN = beat(B.day1 + 2) - OPEN_FROM;
 const L = (b: number) => beat(b) - OPEN_FROM;
 
-// 大数字的排法：Mona Sans 125% 宽、900 重，字号 380；数字宽度量自字体（「2」0.659 em，「0」0.817 em），字高 0.729 em
-const F = 380;
-const ADV = { "2": 0.659, "0": 0.817 } as const;
-const DIGITS = ["2", "0", "0", "0"] as const;
-const STAR_W = 300; // 「Star」一列的宽，量自 116 号宽体字
-const X0 = Math.round((1920 - (3.11 * F + 44 + STAR_W)) / 2);
-const BASE = 830;
-const xs = DIGITS.map((_, i) => X0 + DIGITS.slice(0, i).reduce((a, d) => a + ADV[d] * F, 0));
-const NUM_W = DIGITS.reduce((a, d) => a + ADV[d] * F, 0);
-const NUM_FONT: React.CSSProperties = {
-  fontFamily: SANS,
-  fontSize: F,
-  fontWeight: 900,
-  fontStretch: "125%",
-  fontVariationSettings: '"wdth" 125, "wght" 900, "opsz" 72',
-};
+// ── 仓库页：截图是 1440 CSS 像素宽的 2 倍图，裁到 630 高；下面的坐标都是 CSS 像素（页面坐标）。
+// 顶上 70 像素是 GitHub 未登录时的黑色导航条，推近后太抢、虚掉后成一条灰带，裁掉不用
+const PAGE_W = 1440;
+const CUT = 70;
+const PAGE_H = 630 - CUT;
+const PS = 1.15; // 页面在画面里放大 1.15 倍；推近 2.25 倍时约为原图像素的 1.3 倍（记忆 screenshot-focus 的上限）
+const PX0 = (1920 - PAGE_W * PS) / 2;
+const PY0 = 220;
+/** 页面坐标 → 画面坐标（镜头推近之前） */
+const onScreen = (x: number, y: number) => ({ x: PX0 + x * PS, y: PY0 + (y - CUT) * PS });
 
-// 推镜的落点：第三个 0 左边那一笔的正中
-const PX = xs[2] + 0.12 * F;
-const PY = BASE - 0.365 * F;
+// 标题行右边的四个按钮（量自截图）：右沿 1328，上沿 188，高 28，间距 8；Star 按钮中心 (1281, 202)
+const BTN_RIGHT = 1328;
+const BTN_TOP = 188;
+const BTN_H = 28;
+const STAR_C = onScreen(1281, 202);
+const ZOOM = 2.25;
+// 推近后 Star 按钮落在画面的这个位置
+const FOCUS = { x: 1180, y: 520 };
+
+// ── 大数字：Fraunces 400，字号 400，基线 740，水平居中
+const TEXT = "2,000";
+const S = 400;
+const NB = numeralBox(TEXT, S);
+const NX = (1920 - NB.width) / 2;
+const BASE = 740;
+const NY = BASE - NB.baseline;
+const NCY = NY + NB.capTop + (NB.baseline - NB.capTop) / 2;
+const K = S / NUMERALS.upm;
+const ADV = [...TEXT].map((ch) => NUMERALS.glyphs[ch as keyof typeof NUMERALS.glyphs].adv * K);
+const XS = ADV.map((_, i) => NX + ADV.slice(0, i).reduce((a, b) => a + b, 0));
+// 推镜落点：中间那个 0（第 4 个字）左边那一笔的正中
+const ZO = NUMERALS.zeroOuter.box;
+const ZI = NUMERALS.zeroInner.box;
+const PUSH_X = XS[3] + ((ZO[0] + ZI[0]) / 2) * K;
+const PUSH_Y = BASE - ((ZO[1] + ZO[3]) / 2) * K;
+
+/** GitHub 计数的写法：999 以内照写，以上写成 1k、1.2k */
+const ghCount = (v: number) => (v < 1000 ? String(Math.floor(v)) : `${(Math.floor(v / 100) / 10).toString()}k`);
 
 export const Open: React.FC = () => {
   const f = useCurrentFrame();
 
-  // 推镜：第 8 拍起，越推越快，第 10.75 拍笔画铺满
+  // 页面浮上来
+  const enter = spring({ frame: f - L(0.2), fps: FPS, config: { damping: 20, stiffness: 90 } });
+  // 推近到 Star 按钮：第 0.9 拍到第 1.9 拍
+  const zin = prog(f, L(0.9), L(1.9), Easing.bezier(0.6, 0, 0.15, 1));
+  // 点 Star：第 2 拍落下
+  const TAP = L(2);
+  const press = interpolate(f, [TAP - 6, TAP, TAP + 10], [0, 1, 0], clamp);
+  const starred = f >= TAP;
+  const burst = prog(f, TAP, TAP + 40, outExpo);
+  const count = interpolate(f, [TAP + 4, L(4.4)], [0, 2000], { ...clamp, easing: Easing.bezier(0.35, 0, 0.1, 1) });
+  // 飞出：第 4.4 拍到第 5.8 拍；页面同时拉远、退到后面虚掉
+  const fly = prog(f, L(4.4), L(5.8), Easing.bezier(0.7, 0, 0.2, 1));
+  const back = prog(f, L(4.4), L(6), Easing.bezier(0.5, 0, 0.2, 1));
+  const label = prog(f, L(5.9), L(6.8));
+
+  // 镜头（只作用于页面）：从整页推近到按钮，再拉远、后退
+  const z = interpolate(zin, [0, 1], [1, ZOOM]) * interpolate(back, [0, 1], [1, 1 / ZOOM]) * interpolate(back, [0, 1], [1, 0.9]);
+  const fx = interpolate(zin, [0, 1], [960, STAR_C.x]);
+  const fy = interpolate(zin, [0, 1], [PY0 + (PAGE_H * PS) / 2, STAR_C.y]);
+  const tx = interpolate(zin, [0, 1], [960, FOCUS.x]);
+  const ty = interpolate(zin, [0, 1], [PY0 + (PAGE_H * PS) / 2, FOCUS.y]);
+  const camX = interpolate(back, [0, 1], [tx, 960]);
+  const camY = interpolate(back, [0, 1], [ty, 600]);
+  const camFx = interpolate(back, [0, 1], [fx, 960]);
+  const camFy = interpolate(back, [0, 1], [fy, PY0 + (PAGE_H * PS) / 2]);
+  const pageCam = `translate(${camX}px, ${camY}px) scale(${z}) translate(${-camFx}px, ${-camFy}px)`;
+
+  // 计数胶囊在画面上的位置（飞出的起点）：推近状态下 Star 按钮的计数在按钮右侧
+  const countFrom = { x: FOCUS.x + (1310 - 1281) * PS * ZOOM, y: FOCUS.y };
+  const numS = interpolate(fly, [0, 1], [(12 * PS * ZOOM) / (NB.baseline - NB.capTop) / 1.0, 1]);
+  const numX = interpolate(fly, [0, 1], [countFrom.x, 960]);
+  const numY = interpolate(fly, [0, 1], [countFrom.y, NCY]);
+
+  // 推镜进 0：第 8 拍起越推越快，第 10.75 拍笔画铺满
   const push = interpolate(f, [L(8), L(10.75)], [0, 1], { ...clamp, easing: inQuart });
   const s = interpolate(push, [0, 1], [1, 34]);
-  const cam = `translate(${PX}px, ${PY}px) scale(${s}) translate(${-PX}px, ${-PY}px)`;
-  const camSvg = `translate(${PX} ${PY}) scale(${s}) translate(${-PX} ${-PY})`;
-  // 字里透出人：推到一半时数字由墨色换成头像
+  const cam = `translate(${PUSH_X}px, ${PUSH_Y}px) scale(${s}) translate(${-PUSH_X}px, ${-PUSH_Y}px)`;
+  const camSvg = `translate(${PUSH_X} ${PUSH_Y}) scale(${s}) translate(${-PUSH_X} ${-PUSH_Y})`;
   const reveal = prog(f, L(8.4), L(9.6));
-
-  // 停稳前的几样东西
-  const icon = spring({ frame: f - L(0.25), fps: FPS, config: { damping: 18, stiffness: 120 } });
-  const star = spring({ frame: f - L(6.5), fps: FPS, config: { damping: 14, stiffness: 140 } });
-  const starWord = prog(f, L(6.8), L(7.6));
-
-  // 满屏的人之后，往左上角（第一批点 Star 的人）慢慢推，交给镜2
   const after = prog(f, L(10.75), L(13), outExpo);
 
   return (
     <AbsoluteFill style={{ background: "#FFFFFF" }}>
-      <Field role="star" frame={f} seed={2}>
-        <Under>
-          <Img src={staticFile(assets.mosaic)} style={{ width: 1920, height: 1088, transform: `scale(1.35) translateY(${-f * 0.06}px)` }} />
-        </Under>
-      </Field>
+      <Field role="star" frame={f} seed={2} />
 
       <AbsoluteFill style={{ transform: cam, transformOrigin: "0 0" }}>
-        {/* Snug 标志与名字，居中 */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 168, display: "flex", justifyContent: "center" }}>
-          <div style={{ opacity: Math.min(1, icon * 1.4), transform: `translateY(${(1 - icon) * 30}px) scale(${interpolate(icon, [0, 1], [0.86, 1])})` }}>
-            <Logo name="snugIcon" size={150} label="Snug" shade="star" gap={22} />
+        {/* 仓库页 */}
+        <AbsoluteFill style={{ transform: pageCam, transformOrigin: "0 0", filter: back > 0.01 ? `blur(${back * 7}px)` : undefined, opacity: interpolate(back, [0, 1], [1, 0.42]) }}>
+          <div
+            style={{
+              position: "absolute",
+              left: PX0,
+              top: PY0,
+              width: PAGE_W * PS,
+              height: PAGE_H * PS,
+              borderRadius: 26,
+              overflow: "hidden",
+              background: "#FFFFFF",
+              boxShadow: shadow("star", 1.4),
+              opacity: Math.min(1, enter * 1.3),
+              transform: `translateY(${(1 - enter) * 60}px) scale(${interpolate(enter, [0, 1], [0.94, 1])})`,
+            }}
+          >
+            <div style={{ position: "absolute", left: 0, top: -CUT * PS, width: PAGE_W, height: PAGE_H + CUT, transform: `scale(${PS})`, transformOrigin: "0 0" }}>
+              <Img src={staticFile(assets.repoHome)} style={{ position: "absolute", left: 0, top: 0, width: PAGE_W, height: 630, maxWidth: "none" }} />
+              {/* 标题行右边的按钮重画一遍：Star 变宽时其余按钮往左让，和 GitHub 上一样 */}
+              <div style={{ position: "absolute", left: 896, top: BTN_TOP - 5, width: 440, height: BTN_H + 10, background: "#FFFFFF" }} />
+              <div style={{ position: "absolute", right: PAGE_W - BTN_RIGHT, top: BTN_TOP, height: BTN_H, display: "flex", gap: 8 }}>
+                <GhButton icon="heart-16" iconColor="#BF3989" label="Sponsor" />
+                <GhButton icon="bell-16" label="Notifications" />
+                <GhButton icon="repo-forked-16" label="Fork" count="147" />
+                <GhButton
+                  icon={starred ? "star-fill-16" : "star-16"}
+                  iconColor={starred ? "#E3B341" : undefined}
+                  label={starred ? "Starred" : "Star"}
+                  count={ghCount(count)}
+                  press={press}
+                  burst={starred ? burst : 0}
+                  tap={f >= TAP - 8 && f < TAP + 30 ? prog(f, TAP, TAP + 30) : null}
+                  tapIn={interpolate(f, [TAP - 8, TAP], [1.4, 1], clamp)}
+                />
+              </div>
+            </div>
           </div>
-        </div>
-        {/* Star 与图标，接在数字后面 */}
-        <div style={{ position: "absolute", left: X0 + NUM_W + 44, top: BASE - 0.729 * F, height: 0.729 * F, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-          <div style={{ transform: `scale(${star}) rotate(${(1 - star) * -40}deg)`, transformOrigin: "50% 50%" }}>
-            <Icon name="star-fill" size={128} color={MAIN.star} />
-          </div>
-          <div style={{ ...headStyle(116, INK, 900), fontStretch: "125%", lineHeight: 0.78, opacity: starWord, transform: `translateY(${(1 - starWord) * 24}px)` }}>Star</div>
+        </AbsoluteFill>
+
+        {/* 大数字下面写明是什么 */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 860, display: "flex", justifyContent: "center", alignItems: "center", gap: 20, opacity: label, transform: `translateY(${(1 - label) * 26}px)` }}>
+          <Icon name="mark-github" size={56} color={INK} />
+          <span style={{ ...metaStyle(66, INK) }}>GitHub</span>
+          <Icon name="star-fill" size={54} color={MAIN.star} style={{ marginLeft: 6 }} />
+          <span style={{ ...metaStyle(66, RAMP.yellow[7]) }}>Star</span>
         </div>
       </AbsoluteFill>
 
-      {/* 大数字：滚轮式滚出，停稳后是墨色实心；推镜时同一组字当遮罩，透出满屏的人 */}
-      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+      {/* 大数字：从计数里飞出来 */}
+      {fly > 0 ? (
+        <AbsoluteFill style={{ transform: cam, transformOrigin: "0 0", opacity: 1 - reveal }}>
+          <div
+            style={{
+              position: "absolute",
+              left: NX,
+              top: NY,
+              transformOrigin: `${NB.width / 2}px ${NCY - NY}px`,
+              transform: `translate(${numX - 960}px, ${numY - NCY}px) scale(${numS})`,
+              opacity: Math.min(1, fly * 4),
+            }}
+          >
+            <Numeral
+              text={TEXT}
+              size={S}
+              glyph={(i) => {
+                const land = prog(f, L(5.5) + i * 3, L(6.1) + i * 3);
+                return { transform: `translateY(${Math.sin(land * Math.PI) * 10}px)` };
+              }}
+            />
+          </div>
+        </AbsoluteFill>
+      ) : null}
+
+      {/* 推进 0 里：同一组字当遮罩，透出满屏的人 */}
+      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: reveal }}>
         <defs>
-          {DIGITS.map((_, i) => (
-            <clipPath id={`open-win-${i}`} key={i} clipPathUnits="userSpaceOnUse">
-              <rect x={xs[i] - 20} y={BASE - 0.729 * F - 30} width={ADV[DIGITS[i]] * F + 40} height={0.729 * F + 60} />
-            </clipPath>
-          ))}
           <mask id="open-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={1920} height={1080}>
             <rect width={1920} height={1080} fill="#000" />
-            {/* 推到底后整屏都放开，保证满屏是人 */}
             <rect width={1920} height={1080} fill="#FFF" opacity={prog(f, L(10.4), L(10.9))} />
             <g transform={camSvg}>
-              {DIGITS.map((d, i) => (
-                <text key={i} x={xs[i]} y={BASE} style={NUM_FONT} fill="#FFF">
-                  {d}
-                </text>
+              {[...TEXT].map((ch, i) => (
+                <path key={i} d={NUMERALS.glyphs[ch as keyof typeof NUMERALS.glyphs].d} fill="#FFF" transform={`translate(${XS[i]} ${BASE}) scale(${K} ${-K})`} />
               ))}
             </g>
           </mask>
         </defs>
-        <g transform={camSvg} opacity={1 - reveal}>
-          {DIGITS.map((d, i) => {
-            // 第 3.2 拍起一位一位滚：先转一整圈，再停到自己的数（「2」多转两格）
-            const turns = d === "2" ? 12 : 10;
-            const v = interpolate(f, [L(3.2 + i * 0.35), L(5.4 + i * 0.35)], [0, turns], { ...clamp, easing: outExpo });
-            return (
-              <g key={i} clipPath={`url(#open-win-${i})`}>
-                {[-1, 0, 1].map((k) => {
-                  const n = Math.floor(v) + k;
-                  const y = BASE + (n - v) * F * 1.05;
-                  return (
-                    <text key={k} x={xs[i]} y={y} style={NUM_FONT} fill={INK} opacity={interpolate(f, [L(3 + i * 0.35), L(3.4 + i * 0.35)], [0, 1], clamp)}>
-                      {((n % 10) + 10) % 10}
-                    </text>
-                  );
-                })}
-              </g>
-            );
-          })}
-        </g>
-      </svg>
-      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: reveal }}>
         <g mask="url(#open-mask)">
-          <image
-            href={staticFile(assets.mosaic)}
-            width={1920}
-            height={1088}
-            preserveAspectRatio="none"
-            transform={`scale(${1 + after * 0.6})`}
-            style={{ filter: `saturate(${0.85 + push * 0.15})` }}
-          />
+          <image href={staticFile(assets.mosaic)} width={1920} height={1088} preserveAspectRatio="none" transform={`scale(${1 + after * 0.6})`} />
         </g>
       </svg>
       {/* SVG 里的图 Remotion 不会等；放一个看不见的 Img 让渲染等它加载完 */}
@@ -135,3 +199,71 @@ export const Open: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 仿 GitHub 的小按钮（页面坐标，1 倍 CSS 像素）：12 号字、28 高、6 圆角、浅灰底细边；可带计数胶囊 */
+const GhButton: React.FC<{
+  icon: "heart-16" | "bell-16" | "repo-forked-16" | "star-16" | "star-fill-16";
+  iconColor?: string;
+  label: string;
+  count?: string;
+  press?: number;
+  burst?: number;
+  /** 落点：0–1 扩散进度，null 不画 */
+  tap?: number | null;
+  tapIn?: number;
+}> = ({ icon, iconColor = "#59636E", label, count, press = 0, burst = 0, tap = null, tapIn = 1 }) => (
+  <div
+    style={{
+      position: "relative",
+      height: BTN_H,
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      padding: "0 8px",
+      borderRadius: 6,
+      background: press > 0 ? "#EFF2F5" : "#F6F8FA",
+      boxShadow: "inset 0 0 0 1px #D1D9E0",
+      fontFamily: UI,
+      fontSize: 12,
+      fontWeight: 500,
+      color: "#25292E",
+      whiteSpace: "nowrap",
+      transform: `scale(${1 - press * 0.06})`,
+    }}
+  >
+    <div style={{ position: "relative", width: 16, height: 16 }}>
+      <Icon name={icon} size={16} color={iconColor} style={{ transform: `scale(${1 + burst * (1 - burst) * 1.6})` }} />
+      {burst > 0
+        ? Array.from({ length: 7 }, (_, i) => {
+            const a = (i / 7) * Math.PI * 2 + 0.4;
+            const d = 6 + burst * 22;
+            return (
+              <div key={i} style={{ position: "absolute", left: 8 + Math.cos(a) * d - 3, top: 8 + Math.sin(a) * d - 3, opacity: 1 - burst }}>
+                <Icon name="star-fill-16" size={6} color={i % 2 ? "#D4A72C" : "#E3B341"} />
+              </div>
+            );
+          })
+        : null}
+    </div>
+    <span>{label}</span>
+    {count !== undefined ? (
+      <span style={{ minWidth: 20, height: 18, padding: "0 6px", borderRadius: 18, background: alpha("#818B98", 0.12), fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>{count}</span>
+    ) : null}
+    {/* 落点：按下的圆点，松开后扩散 */}
+    {tap !== null ? (
+      <div
+        style={{
+          position: "absolute",
+          left: 16 - 14,
+          top: 14 - 14,
+          width: 28,
+          height: 28,
+          borderRadius: "50%",
+          background: alpha("#BF8700", 0.3 * (1 - tap)),
+          boxShadow: `0 0 0 ${1 + tap * 12}px ${alpha("#BF8700", 0.2 * (1 - tap))}`,
+          transform: `scale(${tapIn})`,
+        }}
+      />
+    ) : null}
+  </div>
+);

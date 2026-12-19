@@ -63,7 +63,7 @@ export const Brew: React.FC = () => {
     >
       <Field role="outreach" frame={f} seed={67} tilt={-4} />
       <div style={{ position: "absolute", left: 150, top: 78, display: "flex", alignItems: "baseline", gap: 24, opacity: head }}>
-        <div style={{ ...headStyle(60, INK, 700) }}>Homebrew 官方收录</div>
+        <div style={{ ...headStyle(60, INK) }}>Homebrew 官方收录</div>
         <div style={{ ...metaStyle(32, RAMP.blue[9], 700) }}>12-13</div>
       </div>
 

@@ -1,6 +1,6 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
 import type { Rect } from "../components/kit";
-import { alpha, cellWipe, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, rnd, shadow, Under } from "../components/kit";
+import { alpha, cellWipe, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, shadow } from "../components/kit";
 import { B, beat, FPS, INK, RAMP } from "../theme";
 import { CELLS } from "./Bento";
 
@@ -71,7 +71,7 @@ const LeafCard: React.FC<{ leaf: Leaf; p: number }> = ({ leaf, p }) => {
           <Icon name="repo" size={28} color={RAMP.purple[8]} />
         </div>
       )}
-      <div style={{ ...headStyle(lead ? 36 : 32, INK, 700), whiteSpace: "nowrap" }}>{leaf.name}</div>
+      <div style={{ ...headStyle(lead ? 36 : 32, INK), whiteSpace: "nowrap" }}>{leaf.name}</div>
       <div style={{ ...metaStyle(26, RAMP.purple[8], 600), whiteSpace: "nowrap", flex: 1 }}>{leaf.note}</div>
       {leaf.star > 0 ? (
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -112,17 +112,7 @@ export const Tree: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.derived) }}>
-      <Field role="derived" frame={f} seed={53} tilt={7}>
-        <Under blur={34} opacity={0.2}>
-          {[...REF, ...DOWN].map((l, k) =>
-            l.owner ? (
-              <div key={l.name} style={{ position: "absolute", left: rnd(`tr-x${k}`) * 1900 - 100, top: rnd(`tr-y${k}`) * 1100 - 100 + Math.sin(f / 90 + k) * 20 }}>
-                <KeyAvatar k={`gh:${l.owner}`} size={160 + rnd(`tr-s${k}`) * 160} square />
-              </div>
-            ) : null,
-          )}
-        </Under>
-      </Field>
+      <Field role="derived" frame={f} seed={53} tilt={7} />
       <AbsoluteFill style={{ transform: `translateY(${(540 - camY) * cam}px) scale(${cam})`, transformOrigin: "50% 50%", opacity: 1 - exit * 0.4 }}>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {paths.map((p, i) => (
@@ -141,7 +131,7 @@ export const Tree: React.FC = () => {
               <div style={{ width: 60, height: 60, borderRadius: 30, background: INK, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: shadow("derived", 0.8) }}>
                 <Icon name={col === 0 ? "link" : "repo-forked"} size={30} color={RAMP.purple[2]} />
               </div>
-              <div style={{ ...headStyle(46, INK, 700) }}>{label}</div>
+              <div style={{ ...headStyle(46, INK) }}>{label}</div>
               <div style={{ ...numStyle(40, RAMP.purple[8]) }}>7</div>
             </div>
           );
@@ -161,7 +151,7 @@ export const Tree: React.FC = () => {
       </AbsoluteFill>
       {/* 标题：拉远之后在右上角 */}
       <div style={{ position: "absolute", right: 110, top: 96, textAlign: "right", opacity: head * (1 - exit), transform: `translateY(${(1 - head) * 16}px)` }}>
-        <div style={{ ...headStyle(60, INK, 700) }}>14 个项目</div>
+        <div style={{ ...headStyle(60, INK) }}>14 个项目</div>
       </div>
     </AbsoluteFill>
   );

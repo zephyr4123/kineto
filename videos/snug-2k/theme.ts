@@ -59,11 +59,16 @@ export const W = 1920;
 export const H = 1080;
 export const FPS = 60;
 
-// 字：数字与英文用 GitHub 自家的 Mona Sans（可变宽度，略宽的粗字做大数字），中文用思源黑体。不用等宽字体：这不是技术片
-export const SANS = `"Mona Sans", "Noto Sans SC", sans-serif`;
+// 字（T3 人文，主人从对比页选定）：数字与西文用 Fraunces（软角衬线，打开 SOFT 与 WONK），中文用霞鹜文楷。
+// 两款都只取一个字重：Fraunces 用可变轴，霞鹜文楷只有 Medium，不再要求 700/900，免得浏览器硬加粗。
+export const SERIF = `"Fraunces", "LXGW WenKai", serif`;
+export const KAI = `"LXGW WenKai", serif`;
+/** 仿 GitHub 界面（按钮、计数）的字：GitHub 自家的 Mona Sans，和页面截图里的系统字最接近 */
+export const UI = `"Mona Sans", sans-serif`;
 await Promise.all([
   loadFont({ family: "Mona Sans", url: staticFile(assets.fontMona), weight: "200 900", stretch: "75% 125%" }),
-  loadFont({ family: "Noto Sans SC", url: staticFile(assets.fontSans), weight: "100 900" }),
+  loadFont({ family: "Fraunces", url: staticFile(assets.fontFraunces), weight: "100 900" }),
+  loadFont({ family: "LXGW WenKai", url: staticFile(assets.fontWenKai), weight: "400" }),
 ]);
 
 // 配乐：kokou《Time to Pretend[Slowed]》，73.40 拍/分。歌的第 b 拍在 0.0074 + 0.81744·b 秒（鼓点进来后 147 拍拟合，残差中位 3.6 ms）。

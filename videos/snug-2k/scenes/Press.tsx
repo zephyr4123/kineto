@@ -68,7 +68,7 @@ export const Press: React.FC = () => {
         {BACK.map((n) => (
           <div key={n} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 22px", borderRadius: 999, background: alpha("#FFFFFF", 0.85), boxShadow: shadow("outreach", 0.4) }}>
             <Icon name="book" size={22} color={RAMP.blue[8]} />
-            <div style={{ ...headStyle(26, INK, 700) }}>{n}</div>
+            <div style={{ ...headStyle(26, INK) }}>{n}</div>
           </div>
         ))}
       </div>
@@ -85,7 +85,7 @@ export const Press: React.FC = () => {
         ))}
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 110, top: 78, display: "flex", alignItems: "baseline", gap: 24, opacity: head }}>
-        <div style={{ ...headStyle(60, INK, 700) }}>文章与帖子</div>
+        <div style={{ ...headStyle(60, INK) }}>文章与帖子</div>
         <div style={{ ...metaStyle(30, RAMP.blue[9], 700) }}>约 10 篇 · 11-29 → 12-10</div>
       </div>
     </AbsoluteFill>

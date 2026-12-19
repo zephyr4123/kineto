@@ -132,7 +132,7 @@ export const Remotes: React.FC = () => {
             }}
           >
             <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-              <div style={{ ...headStyle(46, INK, 700), lineHeight: 1 }}>{n.name}</div>
+              <div style={{ ...headStyle(46, INK), lineHeight: 1 }}>{n.name}</div>
               <div style={{ ...metaStyle(28, RAMP.blue[8], 700), marginTop: 12 }}>{n.date}</div>
             </div>
             <AppIcon name={n.icon} size={IC - 20} shade="outreach" />
@@ -152,7 +152,7 @@ export const Remotes: React.FC = () => {
           <div key={n.name} style={{ position: "absolute", left: RX - IC / 2, top: n.y - IC / 2, display: "flex", alignItems: "center", gap: 26, transform: `scale(${k.pop})`, transformOrigin: `${IC / 2}px 50%` }}>
             <AppIcon name={n.icon} size={IC - 16} shade="outreach" />
             <div style={{ whiteSpace: "nowrap" }}>
-              <div style={{ ...headStyle(40, INK, 700), lineHeight: 1 }}>{n.name}</div>
+              <div style={{ ...headStyle(40, INK), lineHeight: 1 }}>{n.name}</div>
               <div style={{ ...metaStyle(26, RAMP.blue[9], 600), marginTop: 10 }}>{n.kind}</div>
             </div>
           </div>

@@ -1,8 +1,6 @@
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { Avatar, cellWipe, Field, headStyle, Icon, metaStyle, numStyle, prog, rnd, shadow, Under } from "../components/kit";
-import { PEOPLE } from "../data/people";
-import { ROLE_BIT } from "../data/stats";
+import { cellWipe, Field, headStyle, Icon, metaStyle, numStyle, prog, shadow } from "../components/kit";
 import type { OcticonName } from "../components/octicons";
 import { B, beat, FPS, INK, RAMP } from "../theme";
 import { CELLS } from "./Bento";
@@ -29,10 +27,6 @@ const MORE: readonly { icon: OcticonName; from: string; to: string }[] = [
   { icon: "git-pull-request", from: "#71 → #80", to: "RustDesk 接入 · 同一人" },
 ];
 
-const CROWD = PEOPLE.map((p, i) => [p, i] as const)
-  .filter(([p]) => p[4] & (ROLE_BIT.issue | ROLE_BIT.pr))
-  .map(([, i]) => i);
-
 export const Feedback: React.FC = () => {
   const f = useCurrentFrame();
   const wipe = prog(f, 0, L(0.9), Easing.bezier(0.7, 0, 0.15, 1));
@@ -42,23 +36,12 @@ export const Feedback: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.community), transform: `translateY(${-push * 1080}px)` }}>
-      <Field role="community" frame={f} seed={43} tilt={9}>
-        <Under blur={26} opacity={0.22}>
-          {CROWD.map((pi, k) => {
-            const size = 90 + rnd(`fb-s${k}`) * 150;
-            return (
-              <div key={pi} style={{ position: "absolute", left: rnd(`fb-x${k}`) * 2000 - 80, top: rnd(`fb-y${k}`) * 1200 - 80 - f * (0.3 + size / 600) }}>
-                <Avatar i={pi} size={size} />
-              </div>
-            );
-          })}
-        </Under>
-      </Field>
+      <Field role="community" frame={f} seed={43} tilt={9} />
       <div style={{ position: "absolute", left: 150, top: 110, display: "flex", alignItems: "center", gap: 22, opacity: head, transform: `translateY(${(1 - head) * 16}px)` }}>
         <Icon name="issue-opened" size={60} color={INK} />
-        <div style={{ ...headStyle(66, INK, 700) }}>Issue</div>
+        <div style={{ ...headStyle(66, INK) }}>Issue</div>
         <Icon name="arrow-right" size={52} color={RAMP.green[8]} />
-        <div style={{ ...headStyle(66, INK, 700) }}>功能</div>
+        <div style={{ ...headStyle(66, INK) }}>功能</div>
       </div>
 
       {PAIRS.map((p, i) => {
@@ -98,10 +81,10 @@ export const Feedback: React.FC = () => {
                   <Icon name="check-circle-fill" size={40} color={RAMP.green[7]} />
                   <div style={{ ...metaStyle(30, RAMP.green[8], 700) }}>{p.ver}</div>
                 </div>
-                <div style={{ ...headStyle(80, INK, 700), lineHeight: 1 }}>{p.title}</div>
+                <div style={{ ...headStyle(80, INK), lineHeight: 1 }}>{p.title}</div>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 18 }}>
                   <div style={{ ...numStyle(76, RAMP.green[8]) }}>{p.days}</div>
-                  <div style={{ ...headStyle(40, RAMP.green[8], 700) }}>天</div>
+                  <div style={{ ...headStyle(40, RAMP.green[8]) }}>天</div>
                   <div style={{ ...metaStyle(28, INK, 600), marginLeft: 14 }}>{p.when}</div>
                 </div>
               </div>
@@ -131,7 +114,7 @@ export const Feedback: React.FC = () => {
                 <Icon name={m.icon} size={28} color={RAMP.green[7]} />
                 <div style={{ ...metaStyle(26, RAMP.green[8], 700) }}>{m.from}</div>
               </div>
-              <div style={{ ...headStyle(32, INK, 700), marginTop: 12, whiteSpace: "nowrap" }}>{m.to}</div>
+              <div style={{ ...headStyle(32, INK), marginTop: 12, whiteSpace: "nowrap" }}>{m.to}</div>
             </div>
           );
         })}

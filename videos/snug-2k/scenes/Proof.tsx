@@ -93,7 +93,7 @@ const PairView: React.FC<{ pair: Pair; f: number }> = ({ pair, f }) => {
       </div>
       {/* 说明 */}
       <div style={{ position: "absolute", left: SIDE.x, top: SIDE.y + 84, display: "flex", alignItems: "center", gap: 18, opacity: label, transform: `translateX(${(1 - label) * -24}px)` }}>
-        <div style={{ ...headStyle(66, INK, 700), whiteSpace: "nowrap" }}>{pair.label}</div>
+        <div style={{ ...headStyle(66, INK), whiteSpace: "nowrap" }}>{pair.label}</div>
       </div>
     </>
   );
@@ -106,7 +106,7 @@ export const Proof: React.FC = () => {
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CROSSDESK_LEAF) }}>
       <Field role="derived" frame={f} seed={59} tilt={-10} />
-      <div style={{ position: "absolute", left: 110, top: 72, opacity: head, ...headStyle(56, INK, 700) }}>项目与出处</div>
+      <div style={{ position: "absolute", left: 110, top: 72, opacity: head, ...headStyle(56, INK) }}>项目与出处</div>
       {PAIRS.map((pair, i) => {
         const start = L(i * SPAN);
         const enter = i === 0 ? 1 : prog(f, start - L(0.05), start + L(0.45) - L(0), Easing.bezier(0.7, 0, 0.15, 1));

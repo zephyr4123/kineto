@@ -1,15 +1,15 @@
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, Avatar, Card, clamp, Field, headStyle, Icon, inOut, KeyAvatar, metaStyle, Odometer, outExpo, Pill, prog, rnd, shadow } from "../components/kit";
+import { alpha, Avatar, Card, clamp, Crop, Field, headStyle, Icon, inOut, KeyAvatar, metaStyle, Odometer, outExpo, Pill, prog, shadow } from "../components/kit";
 import { FIRST_SHOTS } from "../data/firsts";
 import { STAR_ORDER, starsAt } from "../data/stats";
 import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
 
 // 段1 起点：头四天的「第一次」（镜4，范式 timeline-travel）接里程碑上的人（镜3，范式 avatar-bracket-carousel）。
-// 一条时间轨道，镜头沿轨道往右走、在每件事上停一拍：开源、v2.0、X 首帖、首个社区 Star、首个 Issue、首个 PR，
-// 每件事立着它真实的截图。右上角的 Star 数跟着时间走；每多一颗，背后就虚化地多出一个人。
+// 一条时间轨道，镜头沿轨道往右走、在每件事上停一拍：开源、v2.0、X 首帖（附第一支宣传片）、首个社区 Star、首个 Issue、首个 PR，
+// 每件事立着它真实的截图；X 首帖下面是那支宣传片的五帧。右上角的 Star 数跟着时间走；每多一颗，背后就虚化地多出一个人。
 // 随后轨道退后，对焦框居中，框里的头像按真实先后一路滚到第 100 颗，正好落在旋律进来的那一拍；
-// 再拉远，背后虚化的人对上焦、排成前 247 位点 Star 的人，对焦框原来只是其中一格，数到 11-16 结束时的 247。
+// 再拉远，对焦框缩成一格，前 247 位点 Star 的人从它周围一圈圈铺开，数到 11-16 结束时的 247。
 
 export const FIRSTS_FROM = beat(B.firsts);
 export const FIRSTS_LEN = beat(B.day2 + 0.8) - FIRSTS_FROM;
@@ -29,11 +29,13 @@ type EventSpec = {
   repo?: boolean;
   /** 截图显示的宽 */
   w?: number;
+  /** 截图下面再放第一支宣传片的五帧（X 首帖附的就是它） */
+  promo?: boolean;
 };
 const EVENTS: readonly EventSpec[] = [
   { label: "开源", when: "11-13 11:26", repo: true, w: 700, land: 1.6, minute: at(13, 11, 26) },
   { label: "v2.0", when: "11-13 19:27", shot: "firstRelease", w: 900, land: 3.8, minute: at(13, 19, 27) },
-  { label: "X 首帖", when: "11-14 15:30", shot: "firstX", w: 860, land: 6, minute: at(14, 15, 30) },
+  { label: "X 首帖", when: "11-14 15:30", shot: "firstX", w: 860, land: 6, minute: at(14, 15, 30), promo: true },
   { label: "首个社区 Star", when: "11-14 15:33", avatar: "gh:qinmenghua", land: 7.4, minute: at(14, 15, 33) },
   { label: "首个 Issue", when: "11-14 18:51", shot: "firstIssue", w: 1000, land: 9.2, minute: at(14, 18, 51) },
   { label: "首个 PR", when: "11-14 18:53", shot: "firstPr", w: 980, land: 11.2, minute: at(14, 18, 53) },
@@ -107,26 +109,26 @@ export const Firsts: React.FC = () => {
     <AbsoluteFill style={{ transform: `translateY(${(1 - rise) * 1080}px)`, boxShadow: `0 -30px 80px ${alpha(RAMP.green[8], 0.25)}`, overflow: "hidden" }}>
       <Field role="community" frame={f} seed={7} tilt={10} />
 
-      {/* 背后的人：每多一颗 Star 多一个，虚化地散在远处；拉远时对上焦、排进 247 格 */}
-      {STAR_ORDER.slice(0, 247).map((pi, k) => {
-        if (k === 0 || k === 99) return null;
-        const vis = clamp01(count - k);
-        if (vis <= 0) return null;
-        const d = rnd(`bd${k}`, 0.35, 1);
-        const sx = rnd(`bx${k}`, 30, 1890);
-        const sy = rnd(`by${k}`, 40, 1040) - (f * 0.06 * d) % 80;
-        const { x: gx, y: gy } = cell(k);
-        const size = interpolate(pull, [0, 1], [34 + 40 * d, GT]);
-        const x = interpolate(pull, [0, 1], [sx, gx]);
-        const y = interpolate(pull, [0, 1], [sy, gy]);
-        const blur = interpolate(pull, [0, 1], [3 + 7 * (1 - d), 0]);
-        const op = interpolate(pull, [0, 1], [0.22 + 0.3 * d, 1]) * vis;
-        return (
-          <div key={k} style={{ position: "absolute", left: x, top: y, opacity: op, filter: blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : undefined, transform: `scale(${0.6 + 0.4 * vis})` }}>
-            <Avatar i={pi} size={size} ring={pull > 0.5 ? 2 : 0} />
-          </div>
-        );
-      })}
+      {/* 前 247 位点 Star 的人：拉远时才出场。先从第 100 格向外一圈圈铺出前 100 位，再按先后逐个补到 247（头像是内容，不作背景） */}
+      {pull > 0
+        ? STAR_ORDER.slice(0, 247).map((pi, k) => {
+            if (k === 0 || k === 99) return null;
+            const { x, y } = cell(k);
+            let s: number;
+            if (k < 99) {
+              const dist = Math.hypot(x - C100.x, y - C100.y);
+              s = spring({ frame: f - L(PULL + 0.3) - (dist / 1000) * 46, fps: FPS, config: { damping: 15, stiffness: 170 } });
+            } else {
+              s = Easing.out(Easing.cubic)(clamp01((count - k) / 2.5));
+            }
+            if (s <= 0.001) return null;
+            return (
+              <div key={k} style={{ position: "absolute", left: x, top: y, opacity: Math.min(1, s * 1.5), transform: `scale(${s})` }}>
+                <Avatar i={pi} size={GT} ring={2} />
+              </div>
+            );
+          })
+        : null}
 
       {/* 轨道与事件 */}
       <AbsoluteFill
@@ -190,7 +192,7 @@ export const Firsts: React.FC = () => {
       {/* 框旁的字 */}
       <Caption x={960 - 300} y={450 + SLOT / 2 + 44} o={capB} title="第 100 颗 Star" who="detailyang" when="11-15 20:42" />
       <div style={{ position: "absolute", right: 120, top: 330, textAlign: "right", opacity: capC, transform: `translateY(${(1 - capC) * 20}px)` }}>
-        <div style={{ ...headStyle(96, INK, 700) }}>头四天</div>
+        <div style={{ ...headStyle(96, INK) }}>头四天</div>
         <div style={{ ...metaStyle(34, RAMP.green[8], 700), marginTop: 10 }}>11-13 → 11-16</div>
       </div>
     </AbsoluteFill>
@@ -208,7 +210,8 @@ const EventCard: React.FC<{ e: EventSpec; x: number; f: number; landF: number }>
   const w = e.w ?? 600;
   const h = shot ? (shot.h * w) / shot.w : e.avatar ? 270 : 150;
   const pad = shot ? 26 : 0;
-  const cardH = h + pad * 2;
+  const stripH = e.promo ? PROMO_GAP + promoFrameW(w + pad * 2) * (960 / 540) : 0;
+  const cardH = h + pad * 2 + stripH;
   const top = CARD_BOTTOM - cardH;
   return (
     <>
@@ -233,9 +236,12 @@ const EventCard: React.FC<{ e: EventSpec; x: number; f: number; landF: number }>
           {e.label}
         </Pill>
         {shot && e.shot ? (
-          <Card role="community" lift={1.2} radius={22} style={{ padding: pad }}>
-            <Img src={staticFile(assets[e.shot])} style={{ width: w, height: h, display: "block" }} />
-          </Card>
+          <>
+            <Card role="community" lift={1.2} radius={22} style={{ padding: pad }}>
+              <Img src={staticFile(assets[e.shot])} style={{ width: w, height: h, display: "block" }} />
+            </Card>
+            {e.promo ? <PromoStrip width={w + pad * 2} f={f} landF={landF} /> : null}
+          </>
         ) : e.avatar ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
             <div style={{ position: "relative" }}>
@@ -261,6 +267,52 @@ const EventCard: React.FC<{ e: EventSpec; x: number; f: number; landF: number }>
 };
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+// 第一支宣传片（snug-promo，竖版 1080×1920，1:34）的五帧：素材是五帧并排的一张 2700×960 图
+const PROMO_N = 5;
+const PROMO_GAP = 22;
+const PROMO_SEP = 14;
+const promoFrameW = (width: number) => (width - PROMO_SEP * (PROMO_N - 1)) / PROMO_N;
+
+/** 帖子下面一排五帧，像胶片一样依次翻上来；左上角标明「第一支宣传片」 */
+const PromoStrip: React.FC<{ width: number; f: number; landF: number }> = ({ width, f, landF }) => {
+  const fw = promoFrameW(width);
+  const fh = fw * (960 / 540);
+  const tag = prog(f, landF + 26, landF + 44);
+  return (
+    <div style={{ position: "relative", marginTop: PROMO_GAP, display: "flex", gap: PROMO_SEP }}>
+      {Array.from({ length: PROMO_N }, (_, i) => {
+        const s = spring({ frame: f - landF - 6 - i * 4, fps: FPS, config: { damping: 15, stiffness: 150 } });
+        return (
+          <div
+            key={i}
+            style={{
+              borderRadius: 16,
+              overflow: "hidden",
+              boxShadow: shadow("community", 0.9),
+              opacity: Math.min(1, s * 1.6),
+              transform: `perspective(900px) rotateX(${(1 - s) * -70}deg) translateY(${(1 - s) * 30}px)`,
+              transformOrigin: "50% 0%",
+            }}
+          >
+            <Crop src={staticFile(assets.promoFrames)} sw={2700} sh={960} box={[i * 540, 0, 540, 960]} width={fw} />
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: -12, top: -18, opacity: tag, transform: `translateY(${(1 - tag) * 12}px)` }}>
+        <Pill role="community" size={30} icon="device-mobile">
+          第一支宣传片 · 1:34
+        </Pill>
+      </div>
+      {/* 竖版视频，不是截图：中间一枚播放键 */}
+      <div style={{ position: "absolute", left: width / 2 - 34, top: fh / 2 - 34, width: 68, height: 68, borderRadius: 34, background: alpha(INK, 0.72), display: "flex", alignItems: "center", justifyContent: "center", opacity: tag }}>
+        <svg width={26} height={26} viewBox="0 0 24 24">
+          <path d="M8 5.5v13l11-6.5z" fill="#FFFFFF" />
+        </svg>
+      </div>
+    </div>
+  );
+};
 
 /** 四角对焦框 */
 const Brackets: React.FC<{ size: number; scale: number; color: string }> = ({ size, scale, color }) => {
@@ -294,7 +346,7 @@ const Brackets: React.FC<{ size: number; scale: number; color: string }> = ({ si
 const Caption: React.FC<{ x: number; y: number; o: number; title: string; who: string; when: string }> = ({ x, y, o, title, who, when }) =>
   o <= 0.001 ? null : (
     <div style={{ position: "absolute", left: x, top: y, width: 600, textAlign: "center", opacity: o, transform: `translateY(${(1 - o) * 18}px)` }}>
-      <div style={{ ...headStyle(60, INK, 700) }}>{title}</div>
+      <div style={{ ...headStyle(60, INK) }}>{title}</div>
       <div style={{ ...metaStyle(30, RAMP.green[8], 700), marginTop: 8 }}>
         {who} · {when}
       </div>

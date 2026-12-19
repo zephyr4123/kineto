@@ -1,7 +1,8 @@
 import { AbsoluteFill, Easing, Img, interpolate, random, staticFile } from "remotion";
 import { assets } from "../assets.gen";
 import { ATLAS_ALL, ATLAS_KEY, KEY } from "../data/people";
-import { INK, RAMP, ROLE, SANS, type Ramp, type Role } from "../theme";
+import { NUMERALS } from "../data/numerals";
+import { INK, KAI, RAMP, ROLE, SERIF, type Ramp, type Role } from "../theme";
 import { OCTICONS, type OcticonName } from "./octicons";
 
 // 全片共用的小件：背景、GitHub 式卡片、头像、图标、截图裁切、字。颜色只从 theme.ts 取。
@@ -25,15 +26,14 @@ export const alpha = (hex: string, a: number) => {
 
 export const rampOf = (role: Role | "neutral"): Ramp => (role === "neutral" ? RAMP.neutral : ROLE[role]);
 
-/** 投影：贴地的一层短影加一层散开的远影，都取该段色阶的深色，不用灰 */
+/** 投影：贴地的一道细影、一层短影、一层散开的远影；取该段色阶第 6 级（中性色取墨色），底色浅了，影也跟着轻 */
 export const shadow = (role: Role | "neutral", lift = 1) => {
-  const r = rampOf(role);
-  const deep = role === "neutral" ? INK : r[8];
-  const far = role === "neutral" ? INK : r[7];
+  const tint = role === "neutral" ? INK : rampOf(role)[6];
+  const k = role === "neutral" ? 0.55 : 1;
   return [
-    `0 1px 2px ${alpha(deep, 0.12)}`,
-    `0 ${8 * lift}px ${18 * lift}px -${6 * lift}px ${alpha(deep, 0.22)}`,
-    `0 ${34 * lift}px ${70 * lift}px -${26 * lift}px ${alpha(far, 0.42)}`,
+    `0 1px 2px ${alpha(INK, 0.06)}`,
+    `0 ${10 * lift}px ${22 * lift}px -${8 * lift}px ${alpha(tint, 0.2 * k)}`,
+    `0 ${40 * lift}px ${80 * lift}px -${30 * lift}px ${alpha(tint, 0.36 * k)}`,
   ].join(", ");
 };
 
@@ -55,56 +55,104 @@ export const Grain: React.FC<{ frame: number; opacity?: number }> = ({ frame, op
   );
 };
 
+/** 来回缓动：0 → 1 → 0，一个来回 2·half 帧 */
+const swing = (frame: number, half: number, phase: number) => (1 - Math.cos((frame / half) * Math.PI + phase)) / 2;
+
+/** 四角星（星尘里和五角星穿插） */
+const SPARKLE = "M8 0c.4 3.6 1.9 5.6 8 8-6.1 2.4-7.6 4.4-8 8-.4-3.6-1.9-5.6-8-8 6.1-2.4 7.6-4.4 8-8Z";
+
+/** 星尘三层：远处小而虚、近处大而实，越近越快（帧/屏高），边漂边闪 */
+const DUST_LAYERS = [
+  { n: 26, size: [10, 16], blur: 1.2, screen: 34 * 60, tone: 2, o: [0.25, 0.6] },
+  { n: 18, size: [22, 34], blur: 0, screen: 22 * 60, tone: 3, o: [0.4, 0.85] },
+  { n: 9, size: [40, 60], blur: 0, screen: 15 * 60, tone: -1, o: [0.75, 1] },
+] as const;
+
+const Stardust: React.FC<{ r: Ramp; frame: number; seed: number }> = ({ r, frame, seed }) => (
+  <AbsoluteFill style={{ overflow: "hidden" }}>
+    {DUST_LAYERS.flatMap((L, li) =>
+      Array.from({ length: L.n }, (_, i) => {
+        const k = `${seed}-${li}-${i}`;
+        const sz = rnd(`sz${k}`, L.size[0], L.size[1]);
+        const span = 1080 + 2 * L.size[1];
+        // 往上漂：起点随机，走完一屏用 L.screen 帧，出了顶边从底下接回
+        const y = ((((rnd(`y${k}`) * span - (frame / L.screen) * span) % span) + span) % span) - L.size[1];
+        const x = rnd(`x${k}`) * 1920 + Math.sin(frame / rnd(`w${k}`, 140, 260) + rnd(`p${k}`, 0, 6)) * 40;
+        const tw = swing(frame, rnd(`t${k}`, 72, 156), rnd(`q${k}`, 0, 6));
+        const near = L.tone < 0;
+        const fill = near ? "#FFFFFF" : r[L.tone === 2 ? 2 : 3];
+        return (
+          <svg
+            key={k}
+            width={sz}
+            height={sz}
+            viewBox="0 0 16 16"
+            style={{
+              position: "absolute",
+              left: x - sz / 2,
+              top: y,
+              opacity: L.o[0] + (L.o[1] - L.o[0]) * tw,
+              transform: `scale(${0.7 + 0.45 * tw}) rotate(${36 * tw}deg)`,
+              filter: [L.blur ? `blur(${L.blur}px)` : "", near ? `drop-shadow(0 6px 10px ${alpha(r[6], 0.28)})` : ""].join(" ") || undefined,
+            }}
+          >
+            <path fill={fill} d={(i + li) % 3 === 0 ? SPARKLE : OCTICONS["star-fill-16"].d[0]} />
+          </svg>
+        );
+      }),
+    )}
+  </AbsoluteFill>
+);
+
 /**
- * 场景底：像影棚的无缝背景纸。该段色阶第 1→3 级由上到下的渐变（中段的颜色，白卡片和截图压上去才分得出来），
- * 顶上一盏慢慢游走的柔光，底部和四角压暗成「地面」；children 是垫在底下的真实内容（见 Under），最上面一层颗粒。
+ * 场景底（B1 流光 + P1 星尘，主人选定）：白到该段色阶第 0–1 级的浅渐变，四团浅色光各自来回漂（幅度约 400 像素、
+ * 5–8 秒一程，看得出在流），三层星尘往上漂。children 垫在光与星尘之间（如远控一镜的同心圆）；头像是内容，不作底。
+ * neutral 用四种语义色的浅色光，给总起那种四色都在的镜头。
  */
-export const Field: React.FC<{ role: Role | "neutral"; frame: number; seed?: number; tilt?: number; children?: React.ReactNode }> = ({
+export const Field: React.FC<{ role: Role | "neutral"; frame: number; seed?: number; tilt?: number; dust?: boolean; children?: React.ReactNode }> = ({
   role,
   frame,
   seed = 1,
   tilt = 0,
+  dust = true,
   children,
 }) => {
-  const r = rampOf(role);
   const n = role === "neutral";
-  const [top, mid, low] = n ? [r[0], r[2], r[4]] : [r[1], r[2], r[3]];
-  const t = frame / 60;
-  const lx = 50 + 16 * Math.sin(t * 0.22 + seed);
-  const ly = 8 + 6 * Math.cos(t * 0.18 + seed * 2);
-  const px = 18 + 12 * Math.cos(t * 0.17 + seed * 3);
-  const py = 70 + 8 * Math.sin(t * 0.21 + seed);
+  const r = n ? ROLE.star : rampOf(role);
+  const tints = n ? [RAMP.yellow[1], RAMP.blue[1], RAMP.green[0], RAMP.purple[1]] : [r[1], r[2], "#FFFFFF", r[0]];
+  const ph = seed * 1.7;
+  const blobs = [
+    { l: -360, t: -300, w: 1400, h: 1100, dx: 460, dy: 180, s: [1, 1.25], half: 360, c: `radial-gradient(closest-side, ${tints[0]}, transparent)` },
+    { l: 860, t: 330, w: 1500, h: 1150, dx: -520, dy: -160, s: [1.15, 0.9], half: 480, c: `radial-gradient(closest-side, ${alpha(tints[1], 0.73)}, ${alpha(tints[1], 0.2)} 60%, transparent)` },
+    { l: 560, t: -360, w: 1100, h: 950, dx: 380, dy: -280, s: [1, 1], half: 300, c: `radial-gradient(closest-side, ${n ? tints[2] : "#FFFFFF"}, transparent)` },
+    { l: -260, t: 560, w: 1000, h: 850, dx: -300, dy: 240, s: [0.9, 1.2], half: 420, c: `radial-gradient(closest-side, ${tints[3]}, transparent)` },
+  ];
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(${172 + tilt}deg, ${top} 0%, ${mid} 52%, ${low} 100%)`, overflow: "hidden" }}>
-      <AbsoluteFill
-        style={{
-          background: [
-            `radial-gradient(1300px 820px at ${lx}% ${ly}%, ${alpha("#FFFFFF", 0.55)}, transparent 68%)`,
-            `radial-gradient(900px 700px at ${px}% ${py}%, ${alpha(r[0], 0.5)}, transparent 70%)`,
-          ].join(", "),
-        }}
-      />
+    <AbsoluteFill style={{ background: `linear-gradient(${160 + tilt}deg, #FFFFFF 0%, ${n ? RAMP.neutral[1] : r[0]} 58%, ${alpha(n ? RAMP.blue[0] : r[1], 0.6)} 100%)`, overflow: "hidden" }}>
+      {blobs.map((b, i) => {
+        const p = swing(frame, b.half, ph + i * 1.3);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: b.l,
+              top: b.t,
+              width: b.w,
+              height: b.h,
+              borderRadius: "50%",
+              background: b.c,
+              transform: `translate(${b.dx * p}px, ${b.dy * p}px) scale(${b.s[0] + (b.s[1] - b.s[0]) * p})`,
+            }}
+          />
+        );
+      })}
       {children}
-      <AbsoluteFill
-        style={{
-          background: [
-            `radial-gradient(150% 62% at 50% 118%, ${alpha(r[n ? 6 : 3], 0.4)}, transparent 62%)`,
-            `radial-gradient(135% 125% at 50% 38%, transparent 58%, ${alpha(r[n ? 7 : 4], 0.2)} 100%)`,
-          ].join(", "),
-        }}
-      />
+      {dust ? <Stardust r={r} frame={frame} seed={seed} /> : null}
       <Grain frame={frame} />
     </AbsoluteFill>
   );
 };
-
-/** 垫在底下的真实内容：放大、深度虚化成大块的色彩起伏，正片叠底到该段的底色里，只留下质感和层次 */
-export const Under: React.FC<{ blur?: number; opacity?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({
-  blur = 40,
-  opacity = 0.2,
-  style,
-  children,
-}) => <AbsoluteFill style={{ filter: `blur(${blur}px) saturate(0.7)`, opacity, mixBlendMode: "multiply", ...style }}>{children}</AbsoluteFill>;
 
 // ───────────────────────── 图标与头像 ─────────────────────────
 
@@ -230,32 +278,35 @@ export const Crop: React.FC<{ src: string; sw: number; sh: number; box: readonly
 
 // ───────────────────────── 字 ─────────────────────────
 
-/** 大数字：Mona Sans 略宽（112%）、800 重，数字等宽，计数时不左右跳 */
-export const numStyle = (size: number, color = INK): React.CSSProperties => ({
-  fontFamily: SANS,
-  fontStretch: "112%",
-  fontWeight: 800,
+/** Fraunces 的轴：软角、俏皮字形打开，光学尺寸随字号（9–144） */
+export const frauncesAxes = (size: number) => `"SOFT" 100, "WONK" 1, "opsz" ${Math.round(Math.min(144, Math.max(9, size)))}`;
+
+/** 数字：Fraunces，默认 500 重；Fraunces 只有比例数字，计数用 Odometer（每位定宽） */
+export const numStyle = (size: number, color = INK, weight = 500): React.CSSProperties => ({
+  fontFamily: SERIF,
+  fontWeight: weight,
+  fontVariationSettings: frauncesAxes(size),
   fontSize: size,
-  lineHeight: 0.9,
-  letterSpacing: "-0.035em",
-  fontVariantNumeric: "tabular-nums",
+  lineHeight: 1,
+  letterSpacing: "-0.02em",
   color,
 });
 
-/** 中文标题：思源黑体 700，不用 800/900（中文过粗显得笨，也压不住旁边的宽体数字） */
-export const headStyle = (size: number, color = INK, weight = 700): React.CSSProperties => ({
-  fontFamily: SANS,
-  fontWeight: weight,
+/** 标题与中文：霞鹜文楷（只有一个字重，不加粗），略放字距 */
+export const headStyle = (size: number, color = INK): React.CSSProperties => ({
+  fontFamily: KAI,
+  fontWeight: 400,
   fontSize: size,
-  lineHeight: 1.15,
-  letterSpacing: "0.02em",
+  lineHeight: 1.2,
+  letterSpacing: "0.04em",
   color,
 });
 
-/** 日期、读数、用户名：和数字同一家族的常宽字，数字等宽；不用等宽字体（这不是技术片） */
-export const metaStyle = (size: number, color = INK, weight = 600): React.CSSProperties => ({
-  fontFamily: SANS,
+/** 日期、读数、用户名：西文和数字走 Fraunces，夹着的中文落到霞鹜文楷 */
+export const metaStyle = (size: number, color = INK, weight = 500): React.CSSProperties => ({
+  fontFamily: SERIF,
   fontWeight: weight,
+  fontVariationSettings: frauncesAxes(size),
   fontSize: size,
   letterSpacing: "0.01em",
   color,
@@ -282,7 +333,7 @@ export const Pill: React.FC<{ role: Role; size?: number; icon?: OcticonName; sol
         borderRadius: 999,
         background: solid ? INK : "#FFFFFF",
         boxShadow: solid ? undefined : shadow(role, 0.5),
-        ...headStyle(size, fg, 700),
+        ...headStyle(size, fg),
         lineHeight: 1,
         whiteSpace: "nowrap",
         ...style,
@@ -346,7 +397,7 @@ export const Logo: React.FC<{ name: AppIconName; size: number; label: string; co
 }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: gap ?? size * 0.14, ...style }}>
     <AppIcon name={name} size={size} shade={shade} />
-    <div style={{ ...headStyle(Math.max(22, size * 0.24), color, 700), lineHeight: 1, whiteSpace: "nowrap" }}>{label}</div>
+    <div style={{ ...headStyle(Math.max(22, size * 0.24), color), lineHeight: 1, whiteSpace: "nowrap" }}>{label}</div>
   </div>
 );
 
@@ -365,7 +416,7 @@ export const Odometer: React.FC<{ value: number; size: number; color?: string; c
 }) => {
   const v = Math.max(0, value);
   const n = String(Math.floor(v)).length;
-  const cw = size * 0.84;
+  const cw = size * 0.62;
   const lh = size;
   const cols: React.ReactNode[] = [];
   for (let p = n - 1; p >= 0; p--) {
@@ -386,9 +437,9 @@ export const Odometer: React.FC<{ value: number; size: number; color?: string; c
         })}
       </div>,
     );
-    if (comma && p > 0 && p % 3 === 0) cols.push(<div key={`c${p}`} style={{ width: size * 0.28, textAlign: "center", lineHeight: `${lh}px` }}>,</div>);
+    if (comma && p > 0 && p % 3 === 0) cols.push(<div key={`c${p}`} style={{ width: size * 0.24, textAlign: "center", lineHeight: `${lh}px` }}>,</div>);
   }
-  return <div style={{ ...numStyle(size, color), fontVariantNumeric: "normal", display: "flex", height: lh, ...style }}>{cols}</div>;
+  return <div style={{ ...numStyle(size, color), letterSpacing: 0, display: "flex", height: lh, ...style }}>{cols}</div>;
 };
 
 // ───────────────────────── 从总起墙的一格进入 ─────────────────────────
@@ -402,4 +453,81 @@ export const cellWipe = (p: number, c: Rect) => {
   const r = (1920 - c.x - c.w) * (1 - p);
   const b = (1080 - c.y - c.h) * (1 - p);
   return `inset(${t}px ${r}px ${b}px ${l}px round ${c.r * (1 - p)}px)`;
+};
+
+// ───────────────────────── 字形画的大数字 ─────────────────────────
+
+/** 字形框的上下沿（字体单位，y 向上）：数字顶在 1438，逗号最低到 −358 */
+const N_TOP = 1460;
+const N_BOTTOM = -400;
+type NumeralChar = keyof typeof NUMERALS.glyphs;
+
+/** 一串数字按 Fraunces 字形排开后的宽、高与基线（像素） */
+export const numeralBox = (text: string, size: number) => {
+  const k = size / NUMERALS.upm;
+  const width = [...text].reduce((w, ch) => w + NUMERALS.glyphs[ch as NumeralChar].adv, 0) * k;
+  return { width, height: (N_TOP - N_BOTTOM) * k, baseline: N_TOP * k, capTop: (N_TOP - NUMERALS.capHeight) * k };
+};
+
+/** 内腔遮罩：内轮廓按它自己的外框拉伸，任何字号都严丝合缝 */
+const HOLE_MASK = (() => {
+  const [x0, y0, x1, y1] = NUMERALS.zeroInner.box;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x1 - x0} ${y1 - y0}" preserveAspectRatio="none"><path d="${NUMERALS.zeroInner.d}"/></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+})();
+
+/**
+ * 按字形画的大数字（wght 400），每个字是一个 SVG，宽高可精确计算。
+ * glyph(i) 给第 i 个字加样式（逐字进场用）；hole 在第 hole.index 个字（必须是 0）的内腔里放东西，content 拿到内腔的宽高。
+ */
+export const Numeral: React.FC<{
+  text: string;
+  size: number;
+  color?: string;
+  glyph?: (i: number) => React.CSSProperties | undefined;
+  hole?: { index: number; content: (w: number, h: number) => React.ReactNode; style?: React.CSSProperties };
+  style?: React.CSSProperties;
+}> = ({ text, size, color = INK, glyph, hole, style }) => {
+  const k = size / NUMERALS.upm;
+  const { height } = numeralBox(text, size);
+  const [hx0, hy0, hx1, hy1] = NUMERALS.zeroInner.box;
+  return (
+    <div style={{ display: "flex", height, ...style }}>
+      {[...text].map((ch, i) => {
+        const g = NUMERALS.glyphs[ch as NumeralChar];
+        if (!g) throw new Error(`Numeral 不认识「${ch}」`);
+        const w = g.adv * k;
+        const withHole = hole && hole.index === i;
+        if (withHole && ch !== "0") throw new Error(`hole 只能放在 0 上，第 ${i} 个字是「${ch}」`);
+        const hw = (hx1 - hx0) * k;
+        const hh = (hy1 - hy0) * k;
+        return (
+          <div key={i} style={{ position: "relative", width: w, height, flexShrink: 0, ...glyph?.(i) }}>
+            <svg width={w} height={height} viewBox={`0 ${-N_TOP} ${g.adv} ${N_TOP - N_BOTTOM}`} style={{ display: "block", overflow: "visible" }}>
+              <path d={g.d} fill={color} transform="scale(1,-1)" />
+            </svg>
+            {withHole ? (
+              <div
+                style={{
+                  position: "absolute",
+                  left: hx0 * k,
+                  top: (N_TOP - hy1) * k,
+                  width: hw,
+                  height: hh,
+                  overflow: "hidden",
+                  WebkitMaskImage: HOLE_MASK,
+                  maskImage: HOLE_MASK,
+                  WebkitMaskSize: "100% 100%",
+                  maskSize: "100% 100%",
+                  ...hole.style,
+                }}
+              >
+                {hole.content(hw, hh)}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
 };

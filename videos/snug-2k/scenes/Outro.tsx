@@ -1,13 +1,12 @@
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
-import { assets } from "../assets.gen";
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
 import type { AppIconName } from "../components/kit";
-import { alpha, AppIcon, clamp, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, shadow } from "../components/kit";
+import { AppIcon, clamp, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, shadow } from "../components/kit";
 import { KEY } from "../data/people";
 import { B, beat, FPS, INK, RAMP } from "../theme";
 
 // 镜23 合影（范式 outro-group-photo-launch）。镜头往后拉，片中出现过的人从四面飞回来围成一圈，
 // 6 家远控分站左右两列；中间先是「2,000 Star」，人到齐的那一拍（第 140 拍，乐句开头）Snug 的图标砸进来，
-// 名字在图标正下方，「2,000 Star」落成墨色胶囊。底下铺着 2000 位点星人的头像墙。
+// 名字在图标正下方，「2,000 Star」落成墨色胶囊。
 
 export const OUTRO_FROM = beat(B.outro);
 export const OUTRO_LEN = beat(B.end) - OUTRO_FROM;
@@ -44,13 +43,7 @@ export const Outro: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ opacity: interpolate(enter, [0, 0.6], [0, 1], clamp) }}>
-      <Field role="star" frame={f} seed={79}>
-        {/* 2000 位点星人的头像墙，压淡作底，中间留出一块亮处 */}
-        <AbsoluteFill style={{ opacity: 0.16, mixBlendMode: "multiply", transform: `scale(${1.08 + f * 0.0003}) translateY(${-f * 0.06}px)` }}>
-          <Img src={staticFile(assets.mosaic)} style={{ width: 1920, height: 1088 }} />
-        </AbsoluteFill>
-        <AbsoluteFill style={{ background: `radial-gradient(44% 50% at 50% 48%, ${alpha(RAMP.yellow[0], 0.97)}, ${alpha(RAMP.yellow[1], 0)} 100%)` }} />
-      </Field>
+      <Field role="star" frame={f} seed={79} />
 
       <AbsoluteFill style={{ transform: `scale(${cam})`, transformOrigin: `${C.x}px ${C.y}px` }}>
         {/* 外圈：人 */}
@@ -101,11 +94,11 @@ export const Outro: React.FC = () => {
         {landed ? (
           <div style={{ position: "absolute", left: 0, right: 0, top: C.y - 236, display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${interpolate(land, [0, 1], [1.5, 1])})`, opacity: Math.min(1, land * 3) }}>
             <AppIcon name="snugIcon" size={210} shade="star" />
-            <div style={{ ...headStyle(88, INK, 700), marginTop: 12, lineHeight: 1 }}>Snug</div>
+            <div style={{ ...headStyle(88, INK), marginTop: 12, lineHeight: 1 }}>Snug</div>
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 30, padding: "14px 34px 14px 26px", borderRadius: 999, background: INK, boxShadow: shadow("star", 1.2) }}>
               <Icon name="star-fill" size={46} color={RAMP.yellow[3]} />
               <div style={{ ...numStyle(56, "#FFFFFF") }}>2,000</div>
-              <div style={{ ...headStyle(40, RAMP.yellow[2], 700) }}>Star</div>
+              <div style={{ ...headStyle(40, RAMP.yellow[2]) }}>Star</div>
             </div>
             <div style={{ ...metaStyle(32, RAMP.yellow[9], 700), marginTop: 22 }}>github.com/zephyr4123/snug</div>
           </div>
