@@ -37,6 +37,7 @@ export const assets = {
   pressSmzdm1129: "snug-2k/pressSmzdm1129.jpg",
   pressSmzdm1201: "snug-2k/pressSmzdm1201.jpg",
   pressSmzdm1210: "snug-2k/pressSmzdm1210.jpg",
+  promoFrames: "snug-2k/promoFrames.jpg",
   proofCrossdesk: "snug-2k/proofCrossdesk.jpg",
   proofOpenuu: "snug-2k/proofOpenuu.jpg",
   proofSnugWin: "snug-2k/proofSnugWin.jpg",
