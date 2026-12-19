@@ -1,4 +1,5 @@
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
+import { CoverLandscape, CoverPortrait } from "./scenes/Cover";
 import { SCENES } from "./scenes";
 import { END, FPS, H, W } from "./theme";
 import { Video } from "./Video";
@@ -13,6 +14,9 @@ const scene = (id: string) => {
 export const Compositions: React.FC = () => (
   <>
     <Composition id="snug-2k" component={Video} durationInFrames={END} fps={FPS} width={W} height={H} defaultProps={{ bgm: true }} />
+    {/* 封面：横版给 B 站、X，竖版给抖音、小红书、视频号 */}
+    <Still id="snug-2k-cover" component={CoverLandscape} width={1920} height={1080} />
+    <Still id="snug-2k-cover-portrait" component={CoverPortrait} width={1080} height={1920} />
     <Composition id="snug-2k-nobgm" component={Video} durationInFrames={END} fps={FPS} width={W} height={H} defaultProps={{ bgm: false }} />
     {/* 每个场景单独一条，id 写成字面量（kineto check 要求） */}
     <Composition id="snug-2k-open" component={scene("open").C} durationInFrames={scene("open").len} fps={FPS} width={W} height={H} />
