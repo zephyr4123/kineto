@@ -2,7 +2,7 @@ import { AbsoluteFill, Easing, spring, useCurrentFrame } from "remotion";
 import type { AppIconName } from "../components/kit";
 import { alpha, AppIcon, cellWipe, Field, headStyle, Logo, metaStyle, Pill, prog, shadow } from "../components/kit";
 import { B, beat, FPS, INK, RAMP } from "../theme";
-import { CELLS } from "./Bento";
+import { CellCarry, CELLS } from "./Bento";
 
 // 镜14 6 家远控（范式 integration-hub-map，分两拍到位）。Snug 居中；左边三家官方邀请适配先接通，
 // 每家一张白色名牌（图标、名称、适配日期），实线；右边三家兼容随后接上，只有图标和名称，虚线。轻重一眼分开。
@@ -75,6 +75,7 @@ export const Remotes: React.FC = () => {
           ))}
         </svg>
       </Field>
+      <CellCarry id="remotes" p={wipe} />
 
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
         {[...OFFICIAL.map((n) => [n, -1] as const), ...COMPAT.map((n) => [n, 1] as const)].map(([n, side]) => {

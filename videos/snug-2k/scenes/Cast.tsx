@@ -254,7 +254,7 @@ export const Cast: React.FC = () => {
       </div>
 
       {/* 后半：总数 */}
-      <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 62%, ${alpha(RAMP.green[9], 0.35 * head2)})` }} />
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 58%, ${alpha("#FFFFFF", 0.55 * head2)})` }} />
       <div
         style={{
           position: "absolute",
@@ -264,7 +264,7 @@ export const Cast: React.FC = () => {
           gap: 64,
           padding: "30px 60px",
           borderRadius: 40,
-          background: INK,
+          background: "#FFFFFF",
           boxShadow: shadow("community", 1.6),
           opacity: head2,
           transform: `translateX(-50%) translateY(${(1 - head2) * 40}px)`,
@@ -280,9 +280,9 @@ export const Cast: React.FC = () => {
           ] as const
         ).map(([n, label, icon]) => (
           <div key={label} style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <Icon name={icon} size={44} color={RAMP.green[3]} />
-            <Odometer value={n * dealt} size={80} color="#FFFFFF" />
-            <div style={{ ...headStyle(38, RAMP.green[2]) }}>{label}</div>
+            <Icon name={icon} size={44} color={RAMP.green[5]} />
+            <Odometer value={n * dealt} size={80} color={INK} />
+            <div style={{ ...headStyle(38, RAMP.green[8]) }}>{label}</div>
           </div>
         ))}
       </div>

@@ -128,7 +128,8 @@ export const Field: React.FC<{ role: Role | "neutral"; frame: number; seed?: num
     { l: -260, t: 560, w: 1000, h: 850, dx: -300, dy: 240, s: [0.9, 1.2], half: 420, c: `radial-gradient(closest-side, ${tints[3]}, transparent)` },
   ];
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(${160 + tilt}deg, #FFFFFF 0%, ${n ? RAMP.neutral[1] : r[0]} 58%, ${alpha(n ? RAMP.blue[0] : r[1], 0.6)} 100%)`, overflow: "hidden" }}>
+    // 末尾一层纯白垫底：渐变末端是半透明的，没有它转场时会透出上一镜
+    <AbsoluteFill style={{ background: `linear-gradient(${160 + tilt}deg, #FFFFFF 0%, ${n ? RAMP.neutral[1] : r[0]} 58%, ${alpha(n ? RAMP.blue[0] : r[1], 0.6)} 100%), #FFFFFF`, overflow: "hidden" }}>
       {blobs.map((b, i) => {
         const p = swing(frame, b.half, ph + i * 1.3);
         return (
@@ -312,7 +313,7 @@ export const metaStyle = (size: number, color = INK, weight = 500): React.CSSPro
   color,
 });
 
-/** 胶囊标签：solid 为墨底白字（贴纸式，压在任何底色上都清楚），否则白底墨字、带投影；icon 用该段主色 */
+/** 胶囊标签：solid 为该段第 5 级色底白字（四色上白字都过 4.5:1；第二版用墨底，整片显得重），否则白底墨字；都带同色投影 */
 export const Pill: React.FC<{ role: Role; size?: number; icon?: OcticonName; solid?: boolean; children: React.ReactNode; style?: React.CSSProperties }> = ({
   role,
   size = 30,
@@ -331,15 +332,15 @@ export const Pill: React.FC<{ role: Role; size?: number; icon?: OcticonName; sol
         gap: size * 0.34,
         padding: `${size * 0.3}px ${size * 0.66}px`,
         borderRadius: 999,
-        background: solid ? INK : "#FFFFFF",
-        boxShadow: solid ? undefined : shadow(role, 0.5),
+        background: solid ? r[5] : "#FFFFFF",
+        boxShadow: shadow(role, solid ? 0.4 : 0.5),
         ...headStyle(size, fg),
         lineHeight: 1,
         whiteSpace: "nowrap",
         ...style,
       }}
     >
-      {icon ? <Icon name={icon} size={size * 0.95} color={solid ? r[2] : r[5]} /> : null}
+      {icon ? <Icon name={icon} size={size * 0.95} color={solid ? r[1] : r[5]} /> : null}
       {children}
     </div>
   );

@@ -2,7 +2,7 @@ import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remo
 import type { Rect } from "../components/kit";
 import { alpha, cellWipe, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, shadow } from "../components/kit";
 import { B, beat, FPS, INK, RAMP } from "../theme";
-import { CELLS } from "./Bento";
+import { CellCarry, CELLS } from "./Bento";
 
 // 镜18 14 个项目（范式 diagram-cascade）。从总起墙「参考与下游」那一格放大进来。
 // Snug 是根，先分出「参考」「下游」两枝，再一行行长出 14 个项目：连线先到、卡片后到；
@@ -113,6 +113,7 @@ export const Tree: React.FC = () => {
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.derived) }}>
       <Field role="derived" frame={f} seed={53} tilt={7} />
+      <CellCarry id="derived" p={wipe} />
       <AbsoluteFill style={{ transform: `translateY(${(540 - camY) * cam}px) scale(${cam})`, transformOrigin: "50% 50%", opacity: 1 - exit * 0.4 }}>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {paths.map((p, i) => (
@@ -128,7 +129,7 @@ export const Tree: React.FC = () => {
           const s = spring({ frame: f - L(0.95), fps: FPS, config: { damping: 13, stiffness: 170 } });
           return (
             <div key={label} style={{ position: "absolute", left: COL_X[col] - TRUNK_DX - 30, top: BRANCH_Y - 30, transform: `scale(${s})`, transformOrigin: "30px 30px", display: "flex", alignItems: "center", gap: 16 }}>
-              <div style={{ width: 60, height: 60, borderRadius: 30, background: INK, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: shadow("derived", 0.8) }}>
+              <div style={{ width: 60, height: 60, borderRadius: 30, background: RAMP.purple[5], display: "flex", alignItems: "center", justifyContent: "center", boxShadow: shadow("derived", 0.8) }}>
                 <Icon name={col === 0 ? "link" : "repo-forked"} size={30} color={RAMP.purple[2]} />
               </div>
               <div style={{ ...headStyle(46, INK) }}>{label}</div>

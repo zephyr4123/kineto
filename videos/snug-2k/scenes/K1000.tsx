@@ -1,5 +1,5 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
-import { alpha, clamp, Field, headStyle, KeyAvatar, metaStyle, numeralBox, Numeral, outExpo, prog } from "../components/kit";
+import { alpha, clamp, Field, headStyle, KeyAvatar, metaStyle, numeralBox, Numeral, outExpo, prog, shadow } from "../components/kit";
 import { MILESTONES } from "../data/stats";
 import { B, beat, FPS, INK, RAMP } from "../theme";
 
@@ -66,9 +66,10 @@ export const K1000: React.FC = () => {
             size={S}
             hole={{
               index: 3,
+              // 内圈窄（宽约为高的一半），方形头像铺满只剩中间一条、认不出是头像；改为一枚完整的圆形头像居中，上下留浅金底
               content: (w, h) => (
-                <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${interpolate(who, [0, 1], [1.5, 1])})`, opacity: Math.min(1, who * 2) }}>
-                  <KeyAvatar k={`gh:${m.login}`} size={h} square style={{ borderRadius: 0 }} />
+                <div style={{ width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", background: `linear-gradient(180deg, ${RAMP.yellow[0]}, #FFFFFF 50%, ${RAMP.yellow[0]})`, opacity: Math.min(1, who * 2) }}>
+                  <KeyAvatar k={`gh:${m.login}`} size={w * 0.88} style={{ transform: `scale(${interpolate(who, [0, 1], [1.6, 1])})`, boxShadow: shadow("star", 0.6) }} />
                 </div>
               ),
             }}

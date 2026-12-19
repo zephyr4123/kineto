@@ -3,7 +3,7 @@ import { assets } from "../assets.gen";
 import { cellWipe, Field, headStyle, Icon, metaStyle, numStyle, prog, shadow } from "../components/kit";
 import type { OcticonName } from "../components/octicons";
 import { B, beat, FPS, INK, RAMP } from "../theme";
-import { CELLS } from "./Bento";
+import { CellCarry, CELLS } from "./Bento";
 
 // 镜15 Issue → 功能（范式 card-flip-reveal）。从总起墙「社区」那一格放大进来。
 // 两张卡的正面是真实的 Issue 截图，一张接一张翻过来，背面是做出来的功能、版本和间隔天数；
@@ -37,6 +37,7 @@ export const Feedback: React.FC = () => {
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.community), transform: `translateY(${-push * 1080}px)` }}>
       <Field role="community" frame={f} seed={43} tilt={9} />
+      <CellCarry id="community" p={wipe} />
       <div style={{ position: "absolute", left: 150, top: 110, display: "flex", alignItems: "center", gap: 22, opacity: head, transform: `translateY(${(1 - head) * 16}px)` }}>
         <Icon name="issue-opened" size={60} color={INK} />
         <div style={{ ...headStyle(66, INK) }}>Issue</div>

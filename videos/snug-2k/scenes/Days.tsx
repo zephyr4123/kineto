@@ -27,13 +27,15 @@ type Props = {
   travel: number;
   /** 停下时报的数：默认是那天开头的累计；11-13 那天报全天的 1 颗 */
   count: number;
+  /** 出发时报的数：接上一镜停下的数（不写就是出发那天开头的累计），数字只往上走 */
+  startCount?: number;
   /** 进场方式：iris 从中心开圆（接满屏的人），wipe 从左往右推一道边 */
   enter: "iris" | "wipe";
   /** 途经第 1500 颗 */
   milestone1500?: boolean;
 };
 
-const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milestone1500 }) => {
+const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, startCount, enter, milestone1500 }) => {
   const f = useCurrentFrame();
   const L = (b: number) => beat(at + b) - beat(at);
 
@@ -53,7 +55,7 @@ const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milest
   // 停下：指针落下、日期和数字定住
   const stopF = L(0.4 + travel);
   const settle = prog(f, stopF - 4, stopF + 18);
-  const shown = Math.round(interpolate(t, [0, 1], [from <= 0 ? 0 : totalBefore(from), count]));
+  const shown = Math.round(interpolate(t, [0, 1], [startCount ?? (from <= 0 ? 0 : totalBefore(from)), count]));
 
   const dayNow = Math.max(0, Math.round(pos)); // 第一段从开源前一点出发，日期从 11-13 起显示
   const ramp = RAMP.yellow;
@@ -145,11 +147,13 @@ export const Day1: React.FC = () => <DayTravel at={B.day1} from={-0.6} to={0} tr
 
 export const DAY2_FROM = beat(B.day2);
 export const DAY2_LEN = beat(B.recs + 1) - DAY2_FROM;
-export const Day2: React.FC = () => <DayTravel at={B.day2} from={0} to={4} travel={2.2} count={totalBefore(4)} enter="wipe" />;
+// 接「头四天」：停在 11-16 结束时的 247，往前一天到 11-17（第二版从 11-13 重走一遍，Star 数倒回 0）
+export const Day2: React.FC = () => <DayTravel at={B.day2} from={2.6} to={4} travel={1.6} count={totalBefore(4)} startCount={247} enter="wipe" />;
 
 export const DAY3_FROM = beat(B.day3);
 export const DAY3_LEN = beat(B.bento + 1) - DAY3_FROM;
-export const Day3: React.FC = () => <DayTravel at={B.day3} from={4} to={7} travel={1.2} count={totalBefore(7)} enter="wipe" />;
+// 接「第 1000 颗」（11-19 13:44）：从 1000 数到 11-20 开头的 1071
+export const Day3: React.FC = () => <DayTravel at={B.day3} from={5.6} to={7} travel={1.2} count={totalBefore(7)} startCount={1000} enter="wipe" />;
 
 export const DAY4_FROM = beat(B.day4);
 export const DAY4_LEN = beat(B.brew + 1) - DAY4_FROM;

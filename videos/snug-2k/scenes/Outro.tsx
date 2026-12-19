@@ -95,10 +95,10 @@ export const Outro: React.FC = () => {
           <div style={{ position: "absolute", left: 0, right: 0, top: C.y - 236, display: "flex", flexDirection: "column", alignItems: "center", transform: `scale(${interpolate(land, [0, 1], [1.5, 1])})`, opacity: Math.min(1, land * 3) }}>
             <AppIcon name="snugIcon" size={210} shade="star" />
             <div style={{ ...headStyle(88, INK), marginTop: 12, lineHeight: 1 }}>Snug</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 30, padding: "14px 34px 14px 26px", borderRadius: 999, background: INK, boxShadow: shadow("star", 1.2) }}>
-              <Icon name="star-fill" size={46} color={RAMP.yellow[3]} />
-              <div style={{ ...numStyle(56, "#FFFFFF") }}>2,000</div>
-              <div style={{ ...headStyle(40, RAMP.yellow[2]) }}>Star</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 30, padding: "14px 34px 14px 26px", borderRadius: 999, background: "#FFFFFF", boxShadow: shadow("star", 1.2) }}>
+              <Icon name="star-fill" size={46} color={RAMP.yellow[2]} />
+              <div style={{ ...numStyle(56, INK) }}>2,000</div>
+              <div style={{ ...headStyle(40, RAMP.yellow[8]) }}>Star</div>
             </div>
             <div style={{ ...metaStyle(32, RAMP.yellow[9], 700), marginTop: 22 }}>github.com/zephyr4123/snug</div>
           </div>

@@ -246,8 +246,8 @@ const EventCard: React.FC<{ e: EventSpec; x: number; f: number; landF: number }>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
             <div style={{ position: "relative" }}>
               <KeyAvatar k={e.avatar} size={210} ring={7} style={{ boxShadow: shadow("community", 1.2) }} />
-              <div style={{ position: "absolute", right: -4, bottom: 0, width: 72, height: 72, borderRadius: 36, background: INK, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 5px #FFFFFF" }}>
-                <Icon name="star-fill" size={40} color={MAIN.star} />
+              <div style={{ position: "absolute", right: -4, bottom: 0, width: 72, height: 72, borderRadius: 36, background: MAIN.star, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 5px #FFFFFF" }}>
+                <Icon name="star-fill" size={40} color="#FFFFFF" />
               </div>
             </div>
             <div style={{ ...metaStyle(30, INK, 700) }}>{e.avatar.slice(3)}</div>
