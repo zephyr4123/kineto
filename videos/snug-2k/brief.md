@@ -247,7 +247,7 @@
 
 ## M. 素材（2026-12-18 收集）
 
-存于 `.kineto/tmp/snug-2k-materials/`，不进 git。`./kineto storage clean` 会清空这个目录；定稿用到的素材再按规矩 `./kineto asset add`（头像沿用已有写法：`All rights reserved (<login>); public GitHub avatar, ...`）。用浏览器打开其中的 `index.html` 可以一页看全。
+收集时存于 `.kineto/tmp/snug-2k-materials/`，不进 git，定稿后已随 `./kineto storage clean` 清空（收集方法见项目记忆 github-materials-collection，重跑可得）；定稿用到的素材再按规矩 `./kineto asset add`（头像沿用已有写法：`All rights reserved (<login>); public GitHub avatar, ...`）。用浏览器打开其中的 `index.html` 可以一页看全。
 
 - **参与者**（`people.json`、`avatars/`）：2137 人（含作者本人），每人有 GitHub 用户名、昵称（1280 人填了）、256 像素头像，以及每种参与方式和时刻（北京时间）：Star 2041、Fork 146、Issue 作者 45、PR 作者 20（被合并的 10）、在 Issue 与 PR 下留言 27、讨论区 3、代码进入仓库 11；另记第一次出现的时刻。
 - **截图**（`shots/`）：225 个页面（含 2026-12-18 补的证据图），每页一张首屏 2 倍图和一张整页长图，需要定位的再加一张滚到 Snug 那一段的图；X 帖子另截卡片。Snug 仓库 10、Issue 60、PR 26、讨论区 7、Release 42、下游 21、上游 2（片中不用）、X 推荐卡片 8、榜单与收录 26、文章与帖子 10。
