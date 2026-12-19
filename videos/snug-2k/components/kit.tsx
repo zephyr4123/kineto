@@ -427,7 +427,8 @@ export const Odometer: React.FC<{ value: number; size: number; color?: string; c
     const carry = p === 0 ? v - Math.floor(v) : Math.max(0, v - whole * unit - (unit - 1));
     const pos = (whole % 10) + carry;
     cols.push(
-      <div key={`d${p}`} style={{ width: cw, height: lh, overflow: "hidden", position: "relative" }}>
+      // 上下沿各淡出一小段：滚动中露出的半个数字是渐隐的，不是一刀切开
+      <div key={`d${p}`} style={{ width: cw, height: lh, overflow: "hidden", position: "relative", WebkitMaskImage: "linear-gradient(180deg, transparent 0%, #000 9%, #000 91%, transparent 100%)" }}>
         {[0, 1].map((k) => {
           const d = Math.floor(pos) + k;
           return (

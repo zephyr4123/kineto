@@ -1,8 +1,8 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
 import type { Rect } from "../components/kit";
-import { alpha, cellWipe, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, shadow } from "../components/kit";
+import { alpha, Field, headStyle, Icon, KeyAvatar, Logo, metaStyle, numStyle, prog, shadow } from "../components/kit";
 import { B, beat, FPS, INK, RAMP } from "../theme";
-import { CellCarry, CELLS } from "./Bento";
+import { GroupCarry, groupIris } from "./Bento";
 
 // 镜18 14 个项目（范式 diagram-cascade）。从总起墙「参考与下游」那一格放大进来。
 // Snug 是根，先分出「参考」「下游」两枝，再一行行长出 14 个项目：连线先到、卡片后到；
@@ -111,9 +111,9 @@ export const Tree: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.derived) }}>
+    <AbsoluteFill style={{ clipPath: groupIris(wipe, "derived") }}>
       <Field role="derived" frame={f} seed={53} tilt={7} />
-      <CellCarry id="derived" p={wipe} />
+      <GroupCarry id="derived" p={wipe} />
       <AbsoluteFill style={{ transform: `translateY(${(540 - camY) * cam}px) scale(${cam})`, transformOrigin: "50% 50%", opacity: 1 - exit * 0.4 }}>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {paths.map((p, i) => (

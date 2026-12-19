@@ -7,8 +7,8 @@ import { HERO, XShot } from "./Recs";
 
 // 镜5 + 镜6 那一晚（全片唯一的暗场）。范式：aurora-bloom-bg-flip 转进暗场，主角卡定格在鼓点上。
 // 起势一来，蓝色从底部升起，整个底压成 GitHub 深色；nexmoe 那条推荐挪到左边，视频框里亮出 Snug 字标。
-// 右边是时钟：从 11-17 21:10 走到 11-18 08:00，这段时间点 Star 的 124 个人按真实先后一个个出现在夜色里，Star 数跟着涨。
-// 鼓点进来的那一拍，卡片轻轻一顶，「102,821 浏览」砸出来定住；卡片外不再描框（记忆 video-type-and-framing：不套框）。
+// 右边：从 11-17 21:10 走到 11-18 08:00，这段时间点 Star 的 124 个人按真实先后一个个出现在夜色里，Star 数跟着涨。
+// 鼓点进来的那一拍，卡片轻轻一顶，「10.3 万浏览」砸出来定住；卡片外不再描框（记忆 video-type-and-framing：不套框）。
 
 export const NIGHT_FROM = beat(B.night);
 export const NIGHT_LEN = beat(B.surge + 1.2) - NIGHT_FROM;
@@ -27,7 +27,7 @@ const cardH = (w: number) => (w * 1398) / 1096;
 const ARRIVALS = STAR_ORDER.filter((i) => PEOPLE[i][2] >= T0 && PEOPLE[i][2] < T1);
 const AVOID = [
   { x0: CARD.cx - CARD.w / 2 - 40, x1: CARD.cx + CARD.w / 2 + 40, y0: CARD.cy - cardH(CARD.w) / 2 - 40, y1: CARD.cy + cardH(CARD.w) / 2 + 40 },
-  { x0: 1040, x1: 1820, y0: 150, y1: 920 },
+  { x0: 1040, x1: 1840, y0: 120, y1: 960 },
 ];
 const SPOTS = (() => {
   const spots: { x: number; y: number; s: number }[] = [];
@@ -115,34 +115,27 @@ export const Night: React.FC = () => {
           <XShot alias="xNexmoe" w={w} h={h} srcH={1398} lift={2} video={video} />
         </div>
 
-        {/* 右边：时刻、浏览数、Star 数 */}
-        <div style={{ position: "absolute", left: 1080, top: 180, opacity: textIn, transform: `translateY(${(1 - textIn) * 24}px)` }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 16, padding: "8px 24px 8px 8px", borderRadius: 999, background: alpha("#FFFFFF", 0.1) }}>
-            <KeyAvatar k="x:nexmoe" size={52} />
-            <div style={{ ...metaStyle(30, NIGHT.ink, 700) }}>Nexmoe · 11-17 21:10</div>
-          </div>
-          <div style={{ ...numStyle(108, NIGHT.ink), marginTop: 26, display: "flex", gap: "0.42em" }}>
-            {clock(minute)
-              .split(" ")
-              .map((part) => (
-                <span key={part.length}>{part}</span>
-              ))}
-          </div>
+        {/* 右边分三级：浏览最大（以万计），一夜之间的 Star 其次，时间退成一条从月亮走到太阳的细线（第三版三个大数并排、没有主次） */}
+        <div style={{ position: "absolute", left: 1090, top: 150, display: "flex", alignItems: "center", gap: 16, opacity: textIn, transform: `translateY(${(1 - textIn) * 24}px)` }}>
+          <KeyAvatar k="x:nexmoe" size={56} />
+          <div style={{ ...metaStyle(34, NIGHT.ink, 600) }}>Nexmoe</div>
         </div>
-        <div style={{ position: "absolute", left: 1080, top: 470, opacity: views, transform: `scale(${0.85 + 0.15 * views})`, transformOrigin: "0% 50%" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 20 }}>
-            <Odometer value={viewsN} size={136} color={NIGHT.ink} />
+        <div style={{ position: "absolute", left: 1076, top: 236, opacity: views, transform: `scale(${0.85 + 0.15 * views})`, transformOrigin: "0% 100%" }}>
+          <div style={{ display: "flex", alignItems: "baseline" }}>
+            <span style={{ ...numStyle(260, NIGHT.ink), fontVariantNumeric: "tabular-nums" }}>{(viewsN / 10000).toFixed(1)}</span>
+            <span style={{ ...headStyle(118, NIGHT.ink), marginLeft: 18 }}>万</span>
           </div>
-          <div style={{ ...headStyle(48, NIGHT.accent), marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
-            <Icon name="eye" size={48} color={NIGHT.accent} />
+          <div style={{ ...headStyle(50, NIGHT.accent), marginTop: 6, marginLeft: 8, display: "flex", alignItems: "center", gap: 14 }}>
+            <Icon name="eye" size={50} color={NIGHT.accent} />
             浏览
           </div>
         </div>
-        <div style={{ position: "absolute", left: 1080, top: 790, display: "flex", alignItems: "center", gap: 20, opacity: textIn }}>
+        <div style={{ position: "absolute", left: 1090, top: 690, display: "flex", alignItems: "center", gap: 20, opacity: textIn }}>
           <Icon name="star-fill" size={64} color={NIGHT.star} />
-          <Odometer value={count} size={88} color={NIGHT.ink} />
-          <div style={{ ...headStyle(40, NIGHT.muted), marginLeft: 6 }}>Star</div>
+          <Odometer value={count} size={100} color={NIGHT.ink} />
+          <div style={{ ...headStyle(42, NIGHT.muted), marginLeft: 4 }}>Star</div>
         </div>
+        <NightTrack t={clockT} label={clock(minute)} show={textIn} />
       </AbsoluteFill>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -166,6 +159,28 @@ const clock = (minute: number) => {
   const d = 13 + Math.floor(minute / 1440);
   const m = minute % 1440;
   return `11-${d} ${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+
+/** 从 11-17 21:10 到 11-18 08:00：月亮到太阳一条细线，亮点沿线走，头顶是此刻的时间 */
+const NightTrack: React.FC<{ t: number; label: string; show: number }> = ({ t, label, show }) => {
+  const X0 = 1150;
+  const LEN = 560;
+  const Y0 = 900;
+  const x = X0 + LEN * t;
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, opacity: show }}>
+      <div style={{ position: "absolute", left: X0 - 60, top: Y0 - 20 }}>
+        <Icon name="moon" size={40} color={NIGHT.muted} />
+      </div>
+      <div style={{ position: "absolute", left: X0 + LEN + 20, top: Y0 - 20 }}>
+        <Icon name="sun" size={40} color={NIGHT.star} style={{ opacity: 0.45 + 0.55 * t }} />
+      </div>
+      <div style={{ position: "absolute", left: X0, top: Y0 - 1.5, width: LEN, height: 3, borderRadius: 2, background: alpha("#FFFFFF", 0.16) }} />
+      <div style={{ position: "absolute", left: X0, top: Y0 - 1.5, width: LEN * t, height: 3, borderRadius: 2, background: `linear-gradient(90deg, ${NIGHT.accent}, ${NIGHT.star})` }} />
+      <div style={{ position: "absolute", left: x - 9, top: Y0 - 9, width: 18, height: 18, borderRadius: 9, background: "#FFFFFF", boxShadow: `0 0 0 5px ${alpha(NIGHT.star, 0.28)}` }} />
+      <div style={{ position: "absolute", left: Math.min(x, X0 + LEN - 110) - 140, width: 280, top: Y0 - 62, textAlign: "center", ...metaStyle(30, NIGHT.muted, 500), fontVariantNumeric: "tabular-nums" }}>{label}</div>
+    </div>
+  );
 };
 
 /** 夜色：GitHub 深色底，两团深蓝慢慢漂，加颗粒 */

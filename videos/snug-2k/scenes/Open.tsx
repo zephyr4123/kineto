@@ -45,11 +45,11 @@ const NCY = NY + NB.capTop + (NB.baseline - NB.capTop) / 2;
 const K = S / NUMERALS.upm;
 const ADV = [...TEXT].map((ch) => NUMERALS.glyphs[ch as keyof typeof NUMERALS.glyphs].adv * K);
 const XS = ADV.map((_, i) => NX + ADV.slice(0, i).reduce((a, b) => a + b, 0));
-// 推镜落点：中间那个 0（第 4 个字）左边那一笔的正中
-const ZO = NUMERALS.zeroOuter.box;
+// 推镜落点：中间那个 0（第 4 个字）的内圈正中。镜头从内圈穿过去，带着头像的笔画从四周掠过，
+// 画面落到同一片金色的底上，下一镜再浮出来（第二版推进笔画里，满屏碎头像后一个圆口弹开，像硬切）
 const ZI = NUMERALS.zeroInner.box;
-const PUSH_X = XS[3] + ((ZO[0] + ZI[0]) / 2) * K;
-const PUSH_Y = BASE - ((ZO[1] + ZO[3]) / 2) * K;
+const PUSH_X = XS[3] + ((ZI[0] + ZI[2]) / 2) * K;
+const PUSH_Y = BASE - ((ZI[1] + ZI[3]) / 2) * K;
 
 /** GitHub 计数的写法：999 以内照写，以上写成 1k、1.2k */
 const ghCount = (v: number) => (v < 1000 ? String(Math.floor(v)) : `${(Math.floor(v / 100) / 10).toString()}k`);
@@ -90,13 +90,12 @@ export const Open: React.FC = () => {
   const numX = interpolate(fly, [0, 1], [countFrom.x, 960]);
   const numY = interpolate(fly, [0, 1], [countFrom.y, NCY]);
 
-  // 推镜进 0：第 8 拍起越推越快，第 10.75 拍笔画铺满
-  const push = interpolate(f, [L(8), L(10.75)], [0, 1], { ...clamp, easing: inQuart });
-  const s = interpolate(push, [0, 1], [1, 34]);
+  // 推镜穿过 0：第 8.2 拍起越推越快，第 11.1 拍内圈已盖满画面，正好接上下一镜淡入（放大 22 倍时内圈的椭圆包住整个画面）
+  const push = interpolate(f, [L(8.2), L(11.1)], [0, 1], { ...clamp, easing: inQuart });
+  const s = interpolate(push, [0, 1], [1, 22]);
   const cam = `translate(${PUSH_X}px, ${PUSH_Y}px) scale(${s}) translate(${-PUSH_X}px, ${-PUSH_Y}px)`;
   const camSvg = `translate(${PUSH_X} ${PUSH_Y}) scale(${s}) translate(${-PUSH_X} ${-PUSH_Y})`;
   const reveal = prog(f, L(8.4), L(9.6));
-  const after = prog(f, L(10.75), L(13), outExpo);
 
   return (
     <AbsoluteFill style={{ background: "#FFFFFF" }}>
@@ -104,7 +103,7 @@ export const Open: React.FC = () => {
 
       <AbsoluteFill style={{ transform: cam, transformOrigin: "0 0" }}>
         {/* 仓库页 */}
-        <AbsoluteFill style={{ transform: pageCam, transformOrigin: "0 0", filter: back > 0.01 ? `blur(${back * 7}px)` : undefined, opacity: interpolate(back, [0, 1], [1, 0.42]) }}>
+        <AbsoluteFill style={{ transform: pageCam, transformOrigin: "0 0", filter: back > 0.01 ? `blur(${back * 7}px)` : undefined, opacity: interpolate(back, [0, 1], [1, 0.42]) * (1 - prog(push, 0, 0.45)) }}>
           <div
             style={{
               position: "absolute",
@@ -182,7 +181,6 @@ export const Open: React.FC = () => {
         <defs>
           <mask id="open-mask" maskUnits="userSpaceOnUse" x={0} y={0} width={1920} height={1080}>
             <rect width={1920} height={1080} fill="#000" />
-            <rect width={1920} height={1080} fill="#FFF" opacity={prog(f, L(10.4), L(10.9))} />
             <g transform={camSvg}>
               {[...TEXT].map((ch, i) => (
                 <path key={i} d={NUMERALS.glyphs[ch as keyof typeof NUMERALS.glyphs].d} fill="#FFF" transform={`translate(${XS[i]} ${BASE}) scale(${K} ${-K})`} />
@@ -191,7 +189,7 @@ export const Open: React.FC = () => {
           </mask>
         </defs>
         <g mask="url(#open-mask)">
-          <image href={staticFile(assets.mosaic)} width={1920} height={1088} preserveAspectRatio="none" transform={`scale(${1 + after * 0.6})`} />
+          <image href={staticFile(assets.mosaic)} width={1920} height={1088} preserveAspectRatio="none" />
         </g>
       </svg>
       {/* SVG 里的图 Remotion 不会等；放一个看不见的 Img 让渲染等它加载完 */}

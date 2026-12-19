@@ -1,9 +1,9 @@
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, cellWipe, Field, headStyle, Icon, metaStyle, prog, shadow } from "../components/kit";
+import { alpha, Field, headStyle, Icon, metaStyle, prog, shadow } from "../components/kit";
 import { PRESS } from "../data/press";
 import { B, beat, INK, RAMP } from "../theme";
-import { CellCarry, CELLS } from "./Bento";
+import { GroupCarry, groupIris } from "./Bento";
 
 // 镜20 文章与帖子（范式 multiplane）。从总起墙「文章与帖子」那一格放大进来。
 // 三层以不同速度从右往左滑进来、减速停下：前层是四篇主要报道（新浪财经、什么值得买三篇），
@@ -61,9 +61,9 @@ export const Press: React.FC = () => {
   const layer = (depth: number) => (1 - pan) * 1500 * depth;
 
   return (
-    <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.press) }}>
+    <AbsoluteFill style={{ clipPath: groupIris(wipe, "press") }}>
       <Field role="outreach" frame={f} seed={61} tilt={5} />
-      <CellCarry id="press" p={wipe} />
+      <GroupCarry id="press" p={wipe} />
       {/* 后层：只写站名 */}
       <div style={{ position: "absolute", left: 0, right: 110, top: 86, display: "flex", justifyContent: "flex-end", gap: 16, transform: `translateX(${layer(0.45)}px)`, opacity: 0.75 - lift * 0.2 }}>
         {BACK.map((n) => (

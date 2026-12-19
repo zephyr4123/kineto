@@ -6,7 +6,9 @@ import { B, beat, INK, MAIN, RAMP } from "../theme";
 
 // 镜16 + 镜17 一镜到底。
 // 前半（范式 cast-ensemble）：12 份已合并的 PR 摆在中间，9 个带头像和名字的光标从四面飞进来，各自点中自己的那份，卡片描上那人的颜色、打勾。
-// 后半（范式 deck-deal-flyin）：光标退场，其余 70 张 Issue、PR 截图越发越快地甩进整版，镜头同时拉远、抬起，看到铺满的一整版；
+// 后半（范式 deck-deal-flyin）：光标退场，其余 70 张 Issue、PR 截图越发越快地甩进整版，镜头同时拉远、缓缓横移；
+// 拉远只拉到标题还读得出的距离（卡宽约 550 像素），整版铺出画面之外，靠横移让更多卡从画面里经过。
+// 第三版拉到整版全入画，卡只剩 290 像素宽，又带 3D 倾斜，字糊成一片；现在只用平面变换，文字按最终尺寸栅格化。
 // 底下的总数跟着发牌一路滚到 60 Issue、26 PR、164 Fork、42 个版本。
 
 export const CAST_FROM = beat(B.cast);
@@ -65,7 +67,7 @@ const N = REST.length;
 const BOARD_C = { x: (COLS * PX - (PX - CW)) / 2, y: (ROWS * PY - (PY - CH)) / 2 };
 
 const S1 = 0.75; // 前半的镜头倍率：两列卡片左右各留出放名字牌的地方
-const S2 = 1780 / (COLS * PX); // 拉远后整版的宽度
+const S2 = 0.62; // 拉远后的倍率：一屏约三列半，标题读得出
 const SCREEN_C = { x: 960, y: 590 };
 
 const DeckCard: React.FC<{ di: number; hl?: number; color?: string }> = ({ di, hl = 0, color = MAIN.derived }) => {
@@ -109,10 +111,11 @@ export const Cast: React.FC = () => {
   // 镜头：前半盯住中间那一块，后半拉远、抬起
   const pull = inOut(prog(f, L(DEAL), L(DEAL + 1.6)));
   const s = Math.exp(interpolate(pull, [0, 1], [Math.log(S1), Math.log(S2)]));
-  const cx = interpolate(pull, [0, 1], [BLOCK_C.x, BOARD_C.x]);
-  const cy = interpolate(pull, [0, 1], [BLOCK_C.y, BOARD_C.y]);
-  const tiltX = pull * 22;
-  const tiltZ = pull * -5;
+  // 横移：拉远的同时往右上方慢慢走，一直走到出场
+  const drift = prog(f, L(DEAL), L(B.tree - B.cast + 0.9));
+  const cx = interpolate(pull, [0, 1], [BLOCK_C.x, BOARD_C.x]) - 380 * pull + 760 * drift;
+  const cy = interpolate(pull, [0, 1], [BLOCK_C.y, BOARD_C.y]) + 180 * pull - 360 * drift;
+  const tiltZ = pull * -4;
   const toScreen = (x: number, y: number) => ({ x: SCREEN_C.x + (x - cx) * s, y: SCREEN_C.y + (y - cy) * s });
 
   // 发牌：越发越快
@@ -124,7 +127,7 @@ export const Cast: React.FC = () => {
       <Field role="community" frame={f} seed={47} tilt={-6} />
 
       {/* 整版：世界坐标的卡片，放在一个随镜头变换的层里 */}
-      <AbsoluteFill style={{ perspective: 2400, perspectiveOrigin: "50% 40%" }}>
+      <AbsoluteFill>
         <div
           style={{
             position: "absolute",
@@ -133,8 +136,7 @@ export const Cast: React.FC = () => {
             width: 1,
             height: 1,
             transformOrigin: "0 0",
-            transform: `translate(${SCREEN_C.x}px, ${SCREEN_C.y}px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${s}) translate(${-cx}px, ${-cy}px)`,
-            transformStyle: "preserve-3d",
+            transform: `translate(${SCREEN_C.x}px, ${SCREEN_C.y}px) rotate(${tiltZ}deg) scale(${s}) translate(${-cx}px, ${-cy}px)`,
           }}
         >
           {BLOCK.map((b, k) => {

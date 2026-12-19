@@ -35,6 +35,21 @@ export const DAILY: readonly { day: number; add: number; total: number }[] = DAI
   total: DAILY_ADD.slice(0, day + 1).reduce((a, b) => a + b, 0),
 }));
 
+/**
+ * 安装包下载累计（每天结束时，北京时间），三条渠道合在一起：GitHub Release（Homebrew 装的包也从这里下）和国内源。
+ * 来源：snug 仓库的 `snug ops stats`（12-19 13:42 取，合计 8005，已扣除自测和发版核对）。国内源按 CDN 日志逐日计；
+ * GitHub 只有每个版本的总数，按「这一版是最新版」的那几天平摊到每一天，所以中间的累计是估算，合计是实数。
+ */
+export const DL_CUM: readonly number[] = [15, 236, 543, 1009, 1448, 2544, 3507, 3744, 3995, 4254, 4508, 4746, 4916, 5055, 5201, 5348, 5470, 5692, 5933, 6146, 6324, 6462, 6583, 6699, 6833, 6955, 7073, 7193, 7281, 7376, 7487, 7587, 7681];
+/** 第 p 天（可带小数）开头时的下载累计 */
+export const downloadsAt = (p: number) => {
+  if (p <= 0) return 0;
+  const k = Math.floor(p);
+  const a = DL_CUM[Math.min(k, DAYS) - 1];
+  const b = DL_CUM[Math.min(k, DAYS - 1)];
+  return a + (p - k) * (b - a);
+};
+
 /** 里程碑，照录 brief 一节（点6、点8、点11、点23、点30、点45、点63）：第 n 颗是谁、哪一刻 */
 export const MILESTONES = {
   first: { n: 1, login: "qinmenghua", when: "11-14 15:33", label: "第一颗社区 Star" },
