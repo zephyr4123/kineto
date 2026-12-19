@@ -132,6 +132,7 @@ export const Open: React.FC = () => {
                   iconColor={starred ? "#E3B341" : undefined}
                   label={starred ? "Starred" : "Star"}
                   count={ghCount(count)}
+                  countW={40}
                   press={press}
                   burst={starred ? burst : 0}
                   tap={f >= TAP - 8 && f < TAP + 30 ? prog(f, TAP, TAP + 30) : null}
@@ -204,12 +205,14 @@ const GhButton: React.FC<{
   iconColor?: string;
   label: string;
   count?: string;
+  /** 计数胶囊的固定宽度：计数在滚时按最宽的「1.5k」定宽，按钮不跟着变宽，整行不抖 */
+  countW?: number;
   press?: number;
   burst?: number;
   /** 落点：0–1 扩散进度，null 不画 */
   tap?: number | null;
   tapIn?: number;
-}> = ({ icon, iconColor = "#59636E", label, count, press = 0, burst = 0, tap = null, tapIn = 1 }) => (
+}> = ({ icon, iconColor = "#59636E", label, count, countW, press = 0, burst = 0, tap = null, tapIn = 1 }) => (
   <div
     style={{
       position: "relative",
@@ -245,7 +248,25 @@ const GhButton: React.FC<{
     </div>
     <span>{label}</span>
     {count !== undefined ? (
-      <span style={{ minWidth: 20, height: 18, padding: "0 6px", borderRadius: 18, background: alpha("#818B98", 0.12), fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>{count}</span>
+      <span
+        style={{
+          minWidth: 20,
+          width: countW,
+          boxSizing: "border-box",
+          height: 18,
+          padding: "0 6px",
+          borderRadius: 18,
+          background: alpha("#818B98", 0.12),
+          fontSize: 12,
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {count}
+      </span>
     ) : null}
     {/* 落点：按下的圆点，松开后扩散 */}
     {tap !== null ? (
