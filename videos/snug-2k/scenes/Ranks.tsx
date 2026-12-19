@@ -1,9 +1,9 @@
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, clamp, Field, headStyle, Icon, monoStyle, outExpo, prog } from "../components/kit";
+import { alpha, clamp, Field, headStyle, Icon, metaStyle, outExpo, prog, shadow } from "../components/kit";
 import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
 
-// 镜9 上榜（范式 brake-reticle-lock）。先是 Trendshift 的三枚徽章，一拍一枚砸下来；
+// 镜9 上榜（范式 brake-reticle-lock）。先是 Trendshift 的三枚徽章，一拍一枚从斜后方翻落、压到白色底座上；
 // 再一刀斜切到 11-19 的 GitHub Trending 存档：表格从下面急速滚上来，急刹停在第 14 行 Snug，四角框咬住。
 
 export const RANKS_FROM = beat(B.ranks);
@@ -11,8 +11,8 @@ export const RANKS_LEN = beat(B.wall + 1) - RANKS_FROM;
 const L = (b: number) => beat(B.ranks + b) - RANKS_FROM;
 
 const BADGES = [
-  { alias: "badge1", title: "Swift 日榜第 1", sub: "11-17 → 11-19 连续三天", at: 0.5 },
-  { alias: "badge2", title: "Swift 周榜第 1", sub: "Trendshift", at: 1.25 },
+  { alias: "badge1", title: "Swift 日榜第 1", sub: "连续三天 · 11-17 → 11-19", at: 0.5 },
+  { alias: "badge2", title: "Swift 周榜第 1", sub: "", at: 1.25 },
   { alias: "badge3", title: "全站日榜第 21", sub: "11-18", at: 2 },
 ] as const;
 const BW = 640; // 徽章显示宽（原图 506×112）
@@ -43,34 +43,36 @@ export const Ranks: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ clipPath: `inset(0 0 ${(1 - enter) * 100}% 0)` }}>
-      <Field role="outreach" frame={f} motif="trophy" seed={23} tilt={-6} />
+      <Field role="outreach" frame={f} seed={23} tilt={-6} />
 
       {/* 三枚徽章 */}
       <AbsoluteFill style={{ opacity: 1 - cut, transform: `translateX(${-cut * 200}px)` }}>
-        <div style={{ position: "absolute", left: 130, top: 120, ...headStyle(60, INK, 900), opacity: prog(f, L(0.2), L(0.9)) }}>Trendshift 榜单</div>
+        <div style={{ position: "absolute", left: 330, top: 110, opacity: prog(f, L(0.2), L(0.9)) }}>
+          <div style={{ ...headStyle(64, INK, 700), lineHeight: 1 }}>Trendshift</div>
+          <div style={{ ...metaStyle(30, RAMP.blue[8], 700), marginTop: 12 }}>GitHub 项目趋势榜</div>
+        </div>
         {BADGES.map((b, i) => {
           const s = spring({ frame: f - L(b.at), fps: FPS, config: { damping: 11, stiffness: 200 } });
           if (f < L(b.at)) return null;
-          const y = 290 + i * 230;
+          const y = 300 + i * 236;
+          const t = prog(f, L(b.at + 0.15), L(b.at + 0.7));
           return (
-            <div key={b.alias} style={{ position: "absolute", left: 130, top: y, display: "flex", alignItems: "center", gap: 56 }}>
+            <div key={b.alias} style={{ position: "absolute", left: 330, top: y, display: "flex", alignItems: "center", gap: 64 }}>
               <div
                 style={{
-                  width: BW,
-                  height: BH,
-                  borderRadius: BH * 0.26,
-                  overflow: "hidden",
+                  padding: 18,
+                  borderRadius: 30,
                   background: "#FFFFFF",
-                  transform: `scale(${interpolate(s, [0, 1], [1.35, 1])})`,
+                  transform: `perspective(1400px) rotateX(${(1 - s) * 30}deg) scale(${interpolate(s, [0, 1], [1.3, 1])})`,
                   opacity: Math.min(1, s * 2),
-                  boxShadow: `0 ${20 * s}px ${44 * s}px -18px ${alpha(RAMP.purple[8], 0.45)}`,
+                  boxShadow: shadow("outreach", 0.4 + 0.8 * s),
                 }}
               >
-                <Img src={staticFile(assets[b.alias])} style={{ width: BW, height: BH, display: "block" }} />
+                <Img src={staticFile(assets[b.alias])} style={{ width: BW, height: BH, display: "block", borderRadius: 14 }} />
               </div>
-              <div style={{ opacity: prog(f, L(b.at + 0.15), L(b.at + 0.7)), transform: `translateX(${(1 - prog(f, L(b.at + 0.15), L(b.at + 0.7))) * -24}px)` }}>
-                <div style={{ ...headStyle(58, INK, 900) }}>{b.title}</div>
-                <div style={{ ...monoStyle(28, RAMP.blue[7], 700), marginTop: 6 }}>{b.sub}</div>
+              <div style={{ opacity: t, transform: `translateX(${(1 - t) * -24}px)` }}>
+                <div style={{ ...headStyle(60, INK, 700) }}>{b.title}</div>
+                {b.sub ? <div style={{ ...metaStyle(30, RAMP.blue[8], 700), marginTop: 8 }}>{b.sub}</div> : null}
               </div>
             </div>
           );
@@ -80,18 +82,17 @@ export const Ranks: React.FC = () => {
       {/* GitHub Trending 存档 */}
       {f >= L(CUT) ? (
         <AbsoluteFill style={{ clipPath: `polygon(${100 - cut * 130}% 0, 100% 0, 100% 100%, ${100 - cut * 130 + 18}% 100%)` }}>
-          <Field role="outreach" frame={f + 300} motif="flame" seed={29} tilt={8} />
+          <Field role="outreach" frame={f + 300} seed={29} tilt={8} />
           <div
             style={{
               position: "absolute",
               left: TX,
               top,
               width: TW,
-              borderRadius: 20,
+              borderRadius: 24,
               overflow: "hidden",
               background: "#FFFFFF",
-              border: `1px solid ${RAMP.neutral[6]}`,
-              boxShadow: `0 30px 70px -30px ${alpha(RAMP.blue[9], 0.45)}`,
+              boxShadow: shadow("outreach", 1.4),
               filter: vel > 3 ? `blur(${Math.min(8, vel * 0.08)}px)` : undefined,
             }}
           >
@@ -105,13 +106,13 @@ export const Ranks: React.FC = () => {
           {f >= L(BRAKE) - 4 ? <RowBrackets x={TX - 18} y={560 - ROW_H / 2 - 14} w={TW + 36} h={ROW_H + 28} s={lock} /> : null}
           {/* 右边的字 */}
           <div style={{ position: "absolute", left: TX + TW + 90, top: 400, opacity: label, transform: `translateX(${(1 - label) * 30}px)` }}>
-            <Icon name="flame" size={72} color={RAMP.yellow[5]} />
-            <div style={{ ...headStyle(66, INK, 900), marginTop: 18, lineHeight: 1.15 }}>
-              登上
+            <Icon name="mark-github" size={84} color={INK} />
+            <div style={{ ...headStyle(72, INK, 700), marginTop: 22, lineHeight: 1.05 }}>
+              GitHub
               <br />
-              GitHub Trending
+              Trending
             </div>
-            <div style={{ ...monoStyle(32, RAMP.blue[7], 700), marginTop: 16 }}>11-19 · 940 Star</div>
+            <div style={{ ...metaStyle(34, RAMP.blue[8], 700), marginTop: 18 }}>11-19 · 940 Star</div>
           </div>
         </AbsoluteFill>
       ) : null}

@@ -1,109 +1,138 @@
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, Field, headStyle, monoStyle, outExpo, prog } from "../components/kit";
+import { alpha, Field, headStyle, inOut, KeyAvatar, metaStyle, outExpo, prog, rnd, shadow } from "../components/kit";
 import { B, beat, FPS, INK, RAMP } from "../theme";
 
-// 镜8 X 上的推荐（范式 deck-deal + card-stack 抽牌）：七条推荐按时间先后发牌，排成一把扇；
-// 正中是 nexmoe 那条（主角），发完后它从扇里被抽出来放大，其余退后，交给下一镜（那一晚）。
+// 镜8 X 上的推荐（范式 deck-deal + card-stack 抽牌）：七条推荐按发帖先后一张张落到右边的一摞上，每张都是真实截图，
+// 左边同步列出发帖的人和时刻。发完后左边 nexmoe 那一行被选中，它那张从摞里抽出来放到正中，交给下一镜（那一晚）。
 
 export const RECS_FROM = beat(B.recs);
 export const RECS_LEN = beat(B.night + 1) - RECS_FROM;
 const L = (b: number) => beat(B.recs + b) - RECS_FROM;
 
-export type XCard = { alias: keyof typeof assets; h: number; deal: number };
-/** 截图都是 1096 宽；h 是原图高 */
-const CW = 360;
-// 扇面里的位置（左到右）；deal 是发到这一位的先后（按发帖时间）
-const FAN: readonly XCard[] = [
-  { alias: "xRyrenz", h: 1508, deal: 3 },
-  { alias: "xLxfater", h: 746, deal: 0 },
-  { alias: "xJaywcjlove", h: 1947, deal: 2 },
-  { alias: "xNexmoe", h: 1398, deal: 1 },
-  { alias: "xWeiwei", h: 1616, deal: 4 },
-  { alias: "xA89eef", h: 1608, deal: 5 },
-  { alias: "xJustLikeBit", h: 1832, deal: 6 },
+type Rec = { alias: keyof typeof assets; h: number; who: string; name: string; when: string };
+/** 按发帖时间排；截图都是 1096 宽，h 是原图高 */
+const RECS: readonly Rec[] = [
+  { alias: "xLxfater", h: 746, who: "x:lxfater", name: "铁锤人", when: "11-17 19:26" },
+  { alias: "xNexmoe", h: 1398, who: "x:nexmoe", name: "Nexmoe", when: "11-17 21:10" },
+  { alias: "xJaywcjlove", h: 1947, who: "x:jaywcjlove", name: "小弟调调", when: "11-17 22:16" },
+  { alias: "xRyrenz", h: 1508, who: "x:Ryrenz", name: "Ren", when: "11-19 10:03" },
+  { alias: "xWeiwei", h: 1616, who: "x:weiwei2018831", name: "魏咕咕响", when: "11-19 10:15" },
+  { alias: "xA89eef", h: 1608, who: "x:a89eef9371", name: "Apple哥", when: "11-20 15:14" },
+  { alias: "xJustLikeBit", h: 1832, who: "x:JustLikeBit", name: "如比特", when: "11-20 15:20" },
 ];
-const MAX_H = 520;
-const dispH = (h: number) => Math.min(MAX_H, (h * CW) / 1096);
+const CW = 600;
+const MAX_H = 700;
+const PILE = { x: 1280, y: 540 };
 
 /** 抽出来之后 nexmoe 卡的位置与大小：下一镜从这里接 */
 export const HERO = { cx: 960, cy: 560, w: 540 } as const;
 export const heroH = (HERO.w * 1398) / 1096;
 
 const DEAL0 = 0.5;
-const DEAL_STEP = 0.42;
+const DEAL_STEP = 0.5;
+const PICK = 4.1; // 左边选中 nexmoe 那一行
 const PULL = 4.6;
+const ROW_H = 98;
+const LIST_TOP = 290;
 
 export const Recs: React.FC = () => {
   const f = useCurrentFrame();
   const enter = prog(f, 0, L(0.8), outExpo);
   const pull = prog(f, L(PULL), L(PULL + 1.6), Easing.bezier(0.6, 0, 0.12, 1));
-  const head = prog(f, L(0.4), L(1.2)) * (1 - prog(f, L(PULL), L(PULL + 0.8)));
+  const leave = prog(f, L(PULL), L(PULL + 0.9), inOut);
+  const head = prog(f, L(0.4), L(1.2));
+  const pick = prog(f, L(PICK), L(PICK + 0.4));
 
   return (
     <AbsoluteFill style={{ clipPath: `polygon(${(1 - enter) * 112}% 0, 112% 0, 112% 100%, ${(1 - enter) * 112 - 12}% 100%)` }}>
-      <Field role="outreach" frame={f} motif="megaphone" seed={11} tilt={-12} />
+      <Field role="outreach" frame={f} seed={11} tilt={-12} />
 
-      {/* 标题 */}
-      <div style={{ position: "absolute", left: 130, top: 96, opacity: head, transform: `translateY(${(1 - head) * 20}px)`, display: "flex", alignItems: "center", gap: 24 }}>
-        <XLogo size={64} />
-        <div>
-          <div style={{ ...headStyle(64, INK, 900) }}>X 上的推荐</div>
-          <div style={{ ...monoStyle(28, RAMP.blue[7], 700), marginTop: 4 }}>11-17 → 11-20 · 7 条</div>
+      {/* 左：标题与发帖的人 */}
+      <div style={{ position: "absolute", left: 120, top: 120, opacity: 1 - leave, transform: `translateX(${-leave * 120}px)` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 24, opacity: head, transform: `translateY(${(1 - head) * 20}px)` }}>
+          <XLogo size={72} />
+          <div>
+            <div style={{ ...headStyle(64, INK, 700), lineHeight: 1 }}>X 推荐</div>
+            <div style={{ ...metaStyle(30, RAMP.blue[8], 700), marginTop: 10 }}>11-17 → 11-20 · 7 条</div>
+          </div>
         </div>
       </div>
+      {RECS.map((r, i) => {
+        const t0 = L(DEAL0 + i * DEAL_STEP) + 10;
+        const s = spring({ frame: f - t0, fps: FPS, config: { damping: 18, stiffness: 160 } });
+        if (s <= 0.001) return null;
+        const hero = r.alias === "xNexmoe";
+        const sel = hero ? pick : 0;
+        return (
+          <div
+            key={r.who}
+            style={{
+              position: "absolute",
+              left: 120 - 14,
+              top: LIST_TOP + i * ROW_H - 12,
+              width: 560,
+              height: ROW_H - 10,
+              display: "flex",
+              alignItems: "center",
+              gap: 20,
+              padding: "0 14px",
+              borderRadius: 999,
+              background: alpha(INK, sel),
+              opacity: Math.min(1, s * 1.4) * (1 - leave),
+              transform: `translateX(${(1 - s) * -60 - leave * 120}px)`,
+            }}
+          >
+            <KeyAvatar k={r.who} size={66} ring={4} />
+            <div style={{ ...headStyle(36, sel > 0.5 ? "#FFFFFF" : INK, 700), flex: 1 }}>{r.name}</div>
+            <div style={{ ...metaStyle(28, sel > 0.5 ? RAMP.blue[1] : RAMP.blue[8], 700), marginRight: 18 }}>{r.when}</div>
+          </div>
+        );
+      })}
 
-      {FAN.map((c, i) => {
-        const isHero = c.alias === "xNexmoe";
-        const k = i - 3;
-        const t0 = L(DEAL0 + c.deal * DEAL_STEP);
-        const s = spring({ frame: f - t0, fps: FPS, config: { damping: 17, stiffness: 120 } });
+      {/* 右：一摞真实截图 */}
+      {RECS.map((r, i) => {
+        const hero = r.alias === "xNexmoe";
+        const t0 = L(DEAL0 + i * DEAL_STEP);
         if (f < t0) return null;
-        // 扇面里的落点
-        const fx = 960 + k * 236;
-        const fy = 600 + k * k * 16;
-        const rot = k * 4.2;
-        // 从右下方飞进来
-        const sx = 2300;
-        const sy = 1300;
-        let x = interpolate(s, [0, 1], [sx, fx]);
-        let y = interpolate(s, [0, 1], [sy, fy]);
-        let r = interpolate(s, [0, 1], [24, rot]);
+        const s = spring({ frame: f - t0, fps: FPS, config: { damping: 17, stiffness: 120 } });
+        const fx = PILE.x + rnd(`rx${i}`, -46, 46);
+        const fy = PILE.y + rnd(`ry${i}`, -26, 26);
+        const rot = rnd(`rr${i}`, -5, 5);
+        let x = interpolate(s, [0, 1], [2400, fx]);
+        let y = interpolate(s, [0, 1], [1250, fy]);
+        let rr = interpolate(s, [0, 1], [22, rot]);
         let w = CW;
         let o = 1;
         let blur = 0;
-        // 等发完：整把扇轻轻浮动
-        const float = Math.sin((f - L(DEAL0)) / 50 + i) * 4;
-        y += float * prog(f, L(3.4), L(4));
-        if (isHero) {
+        if (hero) {
           x = interpolate(pull, [0, 1], [x, HERO.cx]);
           y = interpolate(pull, [0, 1], [y, HERO.cy]);
-          r = interpolate(pull, [0, 1], [r, 0]);
+          rr = interpolate(pull, [0, 1], [rr, 0]);
           w = interpolate(pull, [0, 1], [CW, HERO.w]);
         } else {
-          y += pull * 260;
-          x += pull * k * 90;
-          o = 1 - pull * 0.75;
-          blur = pull * 8;
+          y += pull * 300;
+          x += pull * (i - 3) * 80;
+          o = 1 - pull * 0.8;
+          blur = pull * 10;
         }
-        const h = isHero ? (w * 1398) / 1096 : dispH(c.h);
-        const lift = isHero ? 1 + pull : 1;
+        const h = hero ? (w * 1398) / 1096 : Math.min(MAX_H, (r.h * w) / 1096);
         return (
           <div
-            key={c.alias}
+            key={r.alias}
             style={{
               position: "absolute",
               left: x - w / 2,
               top: y - h / 2,
               width: w,
               height: h,
-              transform: `rotate(${r}deg)`,
-              zIndex: isHero ? 20 : 10 - Math.abs(k),
+              transform: `rotate(${rr}deg)`,
+              zIndex: hero && pull > 0 ? 20 : i,
               opacity: o,
               filter: blur > 0.2 ? `blur(${blur}px)` : undefined,
             }}
           >
-            <XShot alias={c.alias} w={w} h={h} srcH={c.h} lift={lift} video={isHero ? prog(f, L(PULL + 0.8), L(PULL + 1.8)) : 0} />
+            <XShot alias={r.alias} w={w} h={h} srcH={r.h} lift={hero ? 1 + pull : 1} video={hero ? prog(f, L(PULL + 0.8), L(PULL + 1.8)) : 0} />
           </div>
         );
       })}
@@ -123,8 +152,7 @@ export const XShot: React.FC<{ alias: keyof typeof assets; w: number; h: number;
         borderRadius: w * 0.045,
         overflow: "hidden",
         background: "#FFFFFF",
-        border: `1px solid ${alpha(INK, 0.1)}`,
-        boxShadow: `0 ${12 * lift}px ${36 * lift}px -${10 * lift}px ${alpha(RAMP.blue[9], 0.32 + 0.1 * lift)}, 0 2px 6px ${alpha(INK, 0.06)}`,
+        boxShadow: shadow("outreach", 0.9 + 0.4 * lift),
         position: "relative",
         WebkitMaskImage: cut ? "linear-gradient(180deg, #000 82%, transparent)" : undefined,
       }}

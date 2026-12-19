@@ -1,6 +1,6 @@
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, Field, headStyle, Icon, monoStyle, outExpo, prog } from "../components/kit";
+import { alpha, Field, headStyle, Icon, metaStyle, outExpo, prog, shadow } from "../components/kit";
 import { WALL } from "../data/wall";
 import { B, beat, INK, MAIN, RAMP } from "../theme";
 
@@ -25,7 +25,7 @@ export const Wall: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ clipPath: `inset(${(1 - enter) * 100}% 0 0 0)` }}>
-      <Field role="outreach" frame={f} motif="book" seed={31} tilt={14} />
+      <Field role="outreach" frame={f} seed={31} tilt={14} />
       <AbsoluteFill style={{ perspective: 2000 }}>
         <div
           style={{
@@ -53,11 +53,10 @@ export const Wall: React.FC = () => {
                         top: r * (TH + GAP),
                         width: TW,
                         height: TH,
-                        borderRadius: 16,
+                        borderRadius: 20,
                         overflow: "hidden",
                         background: "#FFFFFF",
-                        border: `1px solid ${RAMP.neutral[6]}`,
-                        boxShadow: `0 24px 50px -24px ${alpha(RAMP.blue[9], 0.4)}`,
+                        boxShadow: shadow("outreach", 1),
                       }}
                     >
                       <Img src={staticFile(assets[w.alias])} style={{ width: TW, height: TH, display: "block" }} />
@@ -70,15 +69,32 @@ export const Wall: React.FC = () => {
           })}
         </div>
       </AbsoluteFill>
-      {/* 下方压一层渐变，标题落在上面 */}
-      <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 52%, ${alpha(RAMP.blue[0], 0.92)} 78%)` }} />
-      <div style={{ position: "absolute", left: 130, bottom: 110, opacity: title, transform: `translateY(${(1 - title) * 30}px)`, display: "flex", alignItems: "center", gap: 28 }}>
-        <div style={{ width: 96, height: 96, borderRadius: 48, background: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Icon name="book" size={50} color="#FFFFFF" />
+      {/* 墙往下压暗一点，标题牌立在上面 */}
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 55%, ${alpha(RAMP.blue[8], 0.28)})` }} />
+      <div
+        style={{
+          position: "absolute",
+          left: 120,
+          bottom: 110,
+          opacity: title,
+          transform: `translateY(${(1 - title) * 40}px)`,
+          display: "flex",
+          alignItems: "center",
+          gap: 30,
+          padding: "30px 48px 30px 30px",
+          borderRadius: 32,
+          background: INK,
+          boxShadow: shadow("outreach", 1.6),
+        }}
+      >
+        <div style={{ width: 92, height: 92, borderRadius: 46, background: RAMP.blue[3], display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Icon name="book" size={48} color={INK} />
         </div>
         <div>
-          <div style={{ ...headStyle(72, INK, 900) }}>榜单与日报收录</div>
-          <div style={{ ...monoStyle(30, RAMP.blue[7], 700), marginTop: 6 }}>11-16 → 11-24</div>
+          <div style={{ ...headStyle(64, "#FFFFFF", 700), lineHeight: 1 }}>榜单与日报</div>
+          <div style={{ ...metaStyle(30, RAMP.blue[2], 700), marginTop: 14 }}>
+            {WALL.length} 处收录 · 11-16 → 11-24
+          </div>
         </div>
       </div>
     </AbsoluteFill>

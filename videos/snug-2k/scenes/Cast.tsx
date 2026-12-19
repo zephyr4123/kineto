@@ -1,11 +1,11 @@
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, clamp, Field, headStyle, Icon, inOut, KeyAvatar, monoStyle, Odometer, outExpo, prog, rnd } from "../components/kit";
+import { alpha, clamp, Field, headStyle, Icon, inOut, KeyAvatar, metaStyle, numStyle, Odometer, outExpo, prog, rnd, shadow } from "../components/kit";
 import { DECK, DECK_CELL } from "../data/deck";
 import { B, beat, INK, MAIN, RAMP } from "../theme";
 
 // 镜16 + 镜17 一镜到底。
-// 前半（范式 cast-ensemble）：12 份被采纳的 PR 摆在中间，9 个带头像和名字的光标从四面飞进来，各自点中自己的那份，卡片亮起「已采纳」。
+// 前半（范式 cast-ensemble）：12 份已合并的 PR 摆在中间，9 个带头像和名字的光标从四面飞进来，各自点中自己的那份，卡片描上那人的颜色、打勾。
 // 后半（范式 deck-deal-flyin）：光标退场，其余 70 张 Issue、PR 截图越发越快地甩进整版，镜头同时拉远、抬起，看到铺满的一整版；
 // 底下的总数跟着发牌一路滚到 60 Issue、26 PR、164 Fork、42 个版本。
 
@@ -76,10 +76,9 @@ const DeckCard: React.FC<{ di: number; hl?: number; color?: string }> = ({ di, h
       style={{
         width: CW,
         height: CH,
-        borderRadius: 18,
+        borderRadius: 22,
         background: "#FFFFFF",
-        border: `${2 + hl * 3}px solid ${hl > 0 ? alpha(color, 0.35 + 0.65 * hl) : RAMP.neutral[6]}`,
-        boxShadow: `0 ${18 + hl * 20}px ${36 + hl * 24}px -20px ${alpha(RAMP.green[9], 0.35 + hl * 0.15)}`,
+        boxShadow: `${hl > 0 ? `0 0 0 ${5 * hl}px ${color}, ` : ""}${shadow("community", 1 + hl * 0.8)}`,
         position: "relative",
         overflow: "hidden",
       }}
@@ -122,7 +121,7 @@ export const Cast: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ transform: `translateY(${(1 - push) * 1080}px)`, boxShadow: `0 -30px 60px ${alpha(RAMP.green[9], 0.25 * (1 - push))}` }}>
-      <Field role="community" frame={f} motif="git-pull-request" seed={47} tilt={-6} />
+      <Field role="community" frame={f} seed={47} tilt={-6} />
 
       {/* 整版：世界坐标的卡片，放在一个随镜头变换的层里 */}
       <AbsoluteFill style={{ perspective: 2400, perspectiveOrigin: "50% 40%" }}>
@@ -239,35 +238,51 @@ export const Cast: React.FC = () => {
               }}
             >
               <KeyAvatar k={`gh:${w.login}`} size={36} ring={2} ringColor="#FFFFFF" />
-              <div style={{ ...monoStyle(23, "#FFFFFF", 800) }}>{w.login}</div>
-              {w.prs.length > 1 ? <div style={{ ...monoStyle(21, alpha("#FFFFFF", 0.92), 700) }}>× {w.prs.length}</div> : null}
+              <div style={{ ...metaStyle(23, "#FFFFFF", 800) }}>{w.login}</div>
+              {w.prs.length > 1 ? <div style={{ ...metaStyle(21, alpha("#FFFFFF", 0.92), 700) }}>× {w.prs.length}</div> : null}
             </div>
           </div>
         );
       })}
 
       {/* 前半标题 */}
-      <div style={{ position: "absolute", left: 110, top: 74, opacity: head1, display: "flex", alignItems: "baseline", gap: 26 }}>
-        <div style={{ ...headStyle(58, INK, 900) }}>被采纳的社区贡献</div>
-        <div style={{ ...monoStyle(30, RAMP.green[7], 700) }}>9 人 · 12 份 PR</div>
+      <div style={{ position: "absolute", left: 110, top: 70, opacity: head1, display: "flex", alignItems: "center", gap: 24 }}>
+        <Icon name="git-merge" size={58} color={INK} />
+        <div style={{ ...headStyle(62, INK, 700) }}>已合并 PR</div>
+        <div style={{ ...numStyle(62, RAMP.green[8]), marginLeft: 10 }}>12</div>
+        <div style={{ ...metaStyle(32, INK, 600), marginLeft: 6 }}>9 人</div>
       </div>
 
       {/* 后半：总数 */}
-      <AbsoluteFill style={{ background: `linear-gradient(180deg, ${alpha(RAMP.green[0], 0.94 * head2)} 0%, transparent 20%, transparent 74%, ${alpha("#FFFFFF", 0.96 * head2)} 92%)` }} />
-      <div style={{ position: "absolute", left: 110, top: 70, opacity: head2, ...headStyle(58, INK, 900) }}>全部 Issue、PR 与版本</div>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 64, display: "flex", justifyContent: "center", gap: 90, opacity: head2 }}>
+      <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 62%, ${alpha(RAMP.green[9], 0.35 * head2)})` }} />
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          bottom: 64,
+          display: "flex",
+          gap: 64,
+          padding: "30px 60px",
+          borderRadius: 40,
+          background: INK,
+          boxShadow: shadow("community", 1.6),
+          opacity: head2,
+          transform: `translateX(-50%) translateY(${(1 - head2) * 40}px)`,
+          whiteSpace: "nowrap",
+        }}
+      >
         {(
           [
             [60, "Issue", "issue-opened"],
             [26, "PR", "git-pull-request"],
             [164, "Fork", "repo-forked"],
-            [42, "个版本", "tag"],
+            [42, "版本", "tag"],
           ] as const
         ).map(([n, label, icon]) => (
           <div key={label} style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <Icon name={icon} size={46} color={MAIN.community} />
-            <Odometer value={n * dealt} size={84} />
-            <div style={{ ...headStyle(40, INK, 800) }}>{label}</div>
+            <Icon name={icon} size={44} color={RAMP.green[3]} />
+            <Odometer value={n * dealt} size={80} color="#FFFFFF" />
+            <div style={{ ...headStyle(38, RAMP.green[2], 700) }}>{label}</div>
           </div>
         ))}
       </div>

@@ -1,8 +1,8 @@
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, cellWipe, Field, headStyle, Icon, monoStyle, prog } from "../components/kit";
+import { alpha, cellWipe, Field, headStyle, Icon, metaStyle, prog, shadow } from "../components/kit";
 import { PRESS } from "../data/press";
-import { B, beat, INK, MAIN, RAMP } from "../theme";
+import { B, beat, INK, RAMP } from "../theme";
 import { CELLS } from "./Bento";
 
 // 镜20 文章与帖子（范式 multiplane）。从总起墙「文章与帖子」那一格放大进来。
@@ -37,16 +37,17 @@ const TileView: React.FC<{ t: Tile; lift: number; dim: number }> = ({ t, lift, d
         position: "absolute",
         left: t.x,
         top: t.y - lift * 16,
-        padding: "18px 22px",
-        borderRadius: 20,
+        padding: "20px 24px",
+        borderRadius: 24,
         background: "#FFFFFF",
-        border: `1px solid ${RAMP.neutral[6]}`,
-        boxShadow: `0 ${20 + lift * 22}px ${40 + lift * 30}px -24px ${alpha(RAMP.blue[9], 0.35 + lift * 0.2)}`,
+        boxShadow: shadow("outreach", 1 + lift * 0.8),
         opacity: 1 - dim * 0.45,
       }}
     >
       <Img src={staticFile(assets[t.alias])} style={{ width: w, height: h, display: "block" }} />
-      {t.date ? <div style={{ position: "absolute", right: 22, top: 20, ...monoStyle(24, RAMP.blue[7], 700) }}>{t.date}</div> : null}
+      {t.date ? (
+        <div style={{ position: "absolute", right: 18, top: -18, padding: "6px 16px", borderRadius: 999, background: INK, ...metaStyle(24, "#FFFFFF", 700) }}>{t.date}</div>
+      ) : null}
     </div>
   );
 };
@@ -61,13 +62,13 @@ export const Press: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.press) }}>
-      <Field role="outreach" frame={f} motif="book" seed={61} tilt={5} />
+      <Field role="outreach" frame={f} seed={61} tilt={5} />
       {/* 后层：只写站名 */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1000, display: "flex", justifyContent: "center", gap: 22, transform: `translateX(${layer(0.45)}px)`, opacity: 0.75 - lift * 0.2 }}>
+      <div style={{ position: "absolute", left: 0, right: 110, top: 86, display: "flex", justifyContent: "flex-end", gap: 16, transform: `translateX(${layer(0.45)}px)`, opacity: 0.75 - lift * 0.2 }}>
         {BACK.map((n) => (
-          <div key={n} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 20px", borderRadius: 999, background: alpha("#FFFFFF", 0.8), border: `1px solid ${RAMP.blue[1]}` }}>
-            <Icon name="book" size={22} color={MAIN.outreach} />
-            <div style={{ ...headStyle(24, INK, 700) }}>{n}</div>
+          <div key={n} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 22px", borderRadius: 999, background: alpha("#FFFFFF", 0.85), boxShadow: shadow("outreach", 0.4) }}>
+            <Icon name="book" size={22} color={RAMP.blue[8]} />
+            <div style={{ ...headStyle(26, INK, 700) }}>{n}</div>
           </div>
         ))}
       </div>
@@ -84,8 +85,8 @@ export const Press: React.FC = () => {
         ))}
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 110, top: 78, display: "flex", alignItems: "baseline", gap: 24, opacity: head }}>
-        <div style={{ ...headStyle(56, INK, 900) }}>文章与帖子</div>
-        <div style={{ ...monoStyle(28, RAMP.blue[7], 700) }}>约 10 篇 · 11-29 → 12-10</div>
+        <div style={{ ...headStyle(60, INK, 700) }}>文章与帖子</div>
+        <div style={{ ...metaStyle(30, RAMP.blue[9], 700) }}>约 10 篇 · 11-29 → 12-10</div>
       </div>
     </AbsoluteFill>
   );

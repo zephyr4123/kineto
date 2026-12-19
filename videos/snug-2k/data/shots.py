@@ -194,3 +194,24 @@ for alias, k, parts in PRESS:
 L9 = src / "shots/09-listings"
 save(Image.open(L9 / "homebrew-cask.top.png").crop((0, 630, 640, 1790)), "brewList")  # 每行约 63 px；snug.rb 行在 716–780
 save(Image.open(L9 / "homebrew-formulae.top.png").crop((740, 40, 2140, 1080)), "brewFormulae")
+
+# ── 头四天的「第一次」：v2.0 发布、作者在 X 的首帖、首个 Issue、首个 PR。只裁标题与署名，生成 firsts.ts
+FIRSTS = []
+rel = Image.open(src / "shots/05-releases/release-v2.0.0.top.png")
+# 标题与署名（到「771 commits」之前截止），再接第一句说明（下一句写的是移除旧功能，不要）
+FIRSTS.append(("firstRelease", stack([rel.crop((230, 525, 760, 710)), rel.crop((230, 790, 1270, 860))], gap=10)))
+xc = Image.open(X / "x-zephyrxiang12.card.png")
+# 抬头、第一句（到「开源插件。」为止，后半句提到收费）、底部时间
+FIRSTS.append(("firstX", stack([xc.crop((10, 10, xc.width - 10, 128)), xc.crop((10, 142, 935, 192)), xc.crop((10, 1398, xc.width - 10, 1460))], gap=16)))
+iss = Image.open(src / "shots/02-issues/issue-001.top.png")
+FIRSTS.append(("firstIssue", stack([iss.crop((200, 385, 1800, 548)), iss.crop((284, 618, 760, 662))], gap=18)))
+pr = Image.open(src / "shots/03-prs/pr-002.top.png")
+FIRSTS.append(("firstPr", stack([pr.crop((220, 375, 1670, 475)), pr.crop((230, 495, 400, 547))], gap=14)))
+firsts_ts = []
+for alias, img in FIRSTS:
+    save(img, alias)
+    firsts_ts.append(f"  {alias}: {{ w: {img.width}, h: {img.height} }},")
+(Path(__file__).parent / "firsts.ts").write_text(
+    "// 由 data/shots.py 生成，勿手改。头四天各个「第一次」的截图尺寸（2 倍图）。\n"
+    "export const FIRST_SHOTS = {\n" + "\n".join(firsts_ts) + "\n} as const;\n"
+)

@@ -1,10 +1,11 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
-import { alpha, clamp, Grain, headStyle, KeyAvatar, monoStyle, prog, rnd } from "../components/kit";
+import { alpha, clamp, Field, Grain, headStyle, KeyAvatar, metaStyle, prog, rnd } from "../components/kit";
 import { MILESTONES } from "../data/stats";
 import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
 
 // 镜22 第 2000 颗（范式 stroke-segment-build，全片第三个整屏冲击）。暗场里「2000」拆成 23 段断开的笔画，
-// 乱序、越来越快地亮起；最后几段落位、缝隙合上的那一下，整屏翻成金色，数字变成墨色。akmha0 随即落在下面。
+// 乱序、越来越快地亮起；最后几段落位、缝隙合上的那一下，整屏翻成金色，数字变成墨色。
+// 随后 akmha0 的头像在最后一个「0」里亮出来，和第 1000 颗那一镜押同一个韵；下面一行写他和时间。只讲 2000，不附天数。
 // 和镜11 的「砸下」拉开手法：那次是一下砸出来，这次是一笔笔拼出来。
 
 export const K2000_FROM = beat(B.k2000);
@@ -55,6 +56,8 @@ const N = SEGS.length;
 const ORDER = SEGS.map((_, i) => i).sort((a, b) => rnd(`seg${a}`) - rnd(`seg${b}`));
 const lightAt = (rank: number) => 0.35 + 1.75 * (1 - (1 - rank / N) ** 1.8);
 const CLOSE = 2.2; // 缝隙合上、翻成金色
+// 最后一个「0」的字腔：中心线字宽减去笔画粗，再留一点白
+const HOLE = { x: X0 + 3 * (DW + G) + R, y: Y0 + F / 2, d: DW - SW - 22 };
 
 export const K2000: React.FC = () => {
   const f = useCurrentFrame();
@@ -64,8 +67,8 @@ export const K2000: React.FC = () => {
   const punch = spring({ frame: f - L(CLOSE), fps: FPS, config: { damping: 8, stiffness: 240 } });
   const shakeT = f - L(CLOSE);
   const shake = shakeT >= 0 && shakeT < 16 ? Math.sin(shakeT * 2.6) * (1 - shakeT / 16) * 12 : 0;
-  const who = spring({ frame: f - L(CLOSE + 0.45), fps: FPS, config: { damping: 14, stiffness: 160 } });
-  const sub = prog(f, L(CLOSE + 0.9), L(CLOSE + 1.4));
+  const who = spring({ frame: f - L(CLOSE + 0.35), fps: FPS, config: { damping: 12, stiffness: 170 } });
+  const sub = prog(f, L(CLOSE + 0.6), L(CLOSE + 1.1));
   const stroke = interpolate(flip, [0, 1], [0, 1]);
   const scale = f >= L(CLOSE) ? interpolate(punch, [0, 1], [1.06, 1]) : interpolate(f, [L(0.3), L(CLOSE)], [0.96, 1], clamp);
 
@@ -74,13 +77,10 @@ export const K2000: React.FC = () => {
       {/* 暗场 */}
       <AbsoluteFill style={{ background: `radial-gradient(70% 80% at 50% 40%, #1B2230, #0D1117 70%)` }} />
       {/* 翻成金色：从数字中心炸开 */}
-      <AbsoluteFill
-        style={{
-          clipPath: `circle(${flip * 130}% at 50% 38%)`,
-          background: `radial-gradient(80% 100% at 50% 35%, ${RAMP.yellow[0]}, ${RAMP.yellow[1]} 50%, ${RAMP.yellow[2]})`,
-        }}
-      />
-      <Grain frame={f} opacity={0.08} />
+      <Grain frame={f} opacity={0.06} />
+      <AbsoluteFill style={{ clipPath: `circle(${flip * 130}% at 50% 38%)` }}>
+        <Field role="star" frame={f} seed={73} />
+      </AbsoluteFill>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, transform: `scale(${scale})`, transformOrigin: "50% 38%" }}>
         {ORDER.map((si, rank) => {
           const s = SEGS[si];
@@ -100,29 +100,22 @@ export const K2000: React.FC = () => {
           );
         })}
       </svg>
-      {/* akmha0 */}
+      {/* akmha0：在最后一个「0」里 */}
       <div
         style={{
           position: "absolute",
-          left: 0,
-          right: 0,
-          top: Y0 + F + 90,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 30,
+          left: HOLE.x - HOLE.d / 2,
+          top: HOLE.y - HOLE.d / 2,
+          transform: `scale(${who * scale})`,
           opacity: Math.min(1, who * 2),
-          transform: `translateY(${(1 - who) * 60}px)`,
         }}
       >
-        <KeyAvatar k={`gh:${MILESTONES.m2000.login}`} size={150} ring={7} ringColor="#FFFFFF" style={{ boxShadow: `0 26px 50px -20px ${alpha(RAMP.yellow[8], 0.6)}` }} />
-        <div>
-          <div style={{ ...headStyle(70, INK, 900) }}>第 2000 颗 Star</div>
-          <div style={{ display: "flex", gap: 22, marginTop: 10, alignItems: "baseline" }}>
-            <div style={{ ...monoStyle(34, INK, 800) }}>{MILESTONES.m2000.login}</div>
-            <div style={{ ...monoStyle(30, RAMP.yellow[8], 700) }}>{MILESTONES.m2000.when}</div>
-            <div style={{ ...headStyle(36, RAMP.yellow[8], 800), opacity: sub }}>开源第 33 天</div>
-          </div>
+        <KeyAvatar k={`gh:${MILESTONES.m2000.login}`} size={HOLE.d} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: Y0 + F + 96, textAlign: "center", opacity: Math.min(1, sub * 1.5), transform: `translateY(${(1 - sub) * 30}px)` }}>
+        <div style={{ ...headStyle(72, INK, 700) }}>第 2000 颗 Star</div>
+        <div style={{ ...metaStyle(36, RAMP.yellow[9], 700), marginTop: 16 }}>
+          {MILESTONES.m2000.login} · {MILESTONES.m2000.when}
         </div>
       </div>
     </AbsoluteFill>

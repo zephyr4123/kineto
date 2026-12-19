@@ -1,5 +1,5 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
-import { alpha, Avatar, clamp, Grain, headStyle, Icon, monoStyle, Odometer, outExpo, prog, rnd } from "../components/kit";
+import { alpha, Avatar, clamp, Grain, headStyle, Icon, KeyAvatar, metaStyle, numStyle, Odometer, outExpo, prog, rnd } from "../components/kit";
 import { PEOPLE } from "../data/people";
 import { STAR_ORDER, starsAt } from "../data/stats";
 import { B, beat, FPS, NIGHT, RAMP } from "../theme";
@@ -8,7 +8,7 @@ import { HERO, XShot } from "./Recs";
 // 镜5 + 镜6 那一晚（全片唯一的暗场）。范式：aurora-bloom-bg-flip 转进暗场，主角卡定格在鼓点上。
 // 起势一来，蓝色从底部升起，整个底压成 GitHub 深色；nexmoe 那条推荐挪到左边，视频框里亮出 Snug 字标。
 // 右边是时钟：从 11-17 21:10 走到 11-18 08:00，这段时间点 Star 的 124 个人按真实先后一个个出现在夜色里，Star 数跟着涨。
-// 鼓点进来的那一拍，卡片四周描出一圈线，「102,821 次浏览」定住。
+// 鼓点进来的那一拍，卡片四周描出一圈线，「102,821 浏览」定住。
 
 export const NIGHT_FROM = beat(B.night);
 export const NIGHT_LEN = beat(B.surge + 1.2) - NIGHT_FROM;
@@ -120,16 +120,25 @@ export const Night: React.FC = () => {
 
         {/* 右边：时刻、浏览数、Star 数 */}
         <div style={{ position: "absolute", left: 1080, top: 180, opacity: textIn, transform: `translateY(${(1 - textIn) * 24}px)` }}>
-          <div style={{ ...monoStyle(32, NIGHT.muted, 700) }}>nexmoe 在 X 发帖 · 11-17 21:10</div>
-          <div style={{ ...monoStyle(96, NIGHT.ink, 800), marginTop: 10, letterSpacing: "0.01em" }}>{clock(minute)}</div>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 16, padding: "8px 24px 8px 8px", borderRadius: 999, background: alpha("#FFFFFF", 0.1) }}>
+            <KeyAvatar k="x:nexmoe" size={52} />
+            <div style={{ ...metaStyle(30, NIGHT.ink, 700) }}>Nexmoe · 11-17 21:10</div>
+          </div>
+          <div style={{ ...numStyle(108, NIGHT.ink), marginTop: 26, display: "flex", gap: "0.42em" }}>
+            {clock(minute)
+              .split(" ")
+              .map((part) => (
+                <span key={part.length}>{part}</span>
+              ))}
+          </div>
         </div>
         <div style={{ position: "absolute", left: 1080, top: 470, opacity: views, transform: `scale(${0.85 + 0.15 * views})`, transformOrigin: "0% 50%" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 20 }}>
             <Odometer value={viewsN} size={136} color={NIGHT.ink} />
           </div>
-          <div style={{ ...headStyle(52, NIGHT.accent, 800), marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
-            <Icon name="eye" size={50} color={NIGHT.accent} />
-            次浏览
+          <div style={{ ...headStyle(48, NIGHT.accent, 700), marginTop: 18, display: "flex", alignItems: "center", gap: 14 }}>
+            <Icon name="eye" size={48} color={NIGHT.accent} />
+            浏览
           </div>
         </div>
         <div style={{ position: "absolute", left: 1080, top: 790, display: "flex", alignItems: "center", gap: 20, opacity: textIn }}>

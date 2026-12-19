@@ -1,5 +1,5 @@
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
-import { alpha, Avatar, clamp, Field, headStyle, KeyAvatar, monoStyle, Odometer, outExpo, prog } from "../components/kit";
+import { alpha, Avatar, clamp, Field, headStyle, KeyAvatar, metaStyle, numStyle, Odometer, outExpo, prog, shadow } from "../components/kit";
 import { PEOPLE } from "../data/people";
 import { DAILY, dayLabel, personOf, STAR_ORDER } from "../data/stats";
 import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
@@ -14,11 +14,11 @@ const L = (b: number) => beat(B.surge + b) - SURGE_FROM;
 
 const DAYS7 = [0, 1, 2, 3, 4, 5, 6]; // 11-13 … 11-19
 const PER_ROW = 8;
-const T = 24; // 头像格
+const T = 26; // 头像格
 const G = 3;
 const STEP = T + G;
 const COL_W = PER_ROW * STEP - G;
-const COL_GAP = 40;
+const COL_GAP = 34;
 const X0 = (1920 - (DAYS7.length * COL_W + (DAYS7.length - 1) * COL_GAP)) / 2;
 const BASE = 900; // 柱底
 
@@ -72,14 +72,14 @@ export const Surge: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ clipPath: `inset(${(1 - dawn) * 100}% 0 0 0)` }}>
-      <Field role="star" frame={f} motif="graph" seed={17} tilt={6} />
+      <Field role="star" frame={f} seed={17} tilt={6} />
       {/* 天亮的前沿：一道暖色 */}
       {dawn < 1 ? <div style={{ position: "absolute", left: 0, right: 0, top: (1 - dawn) * 1080 - 4, height: 90, background: `linear-gradient(${RAMP.yellow[2]}, transparent)` }} /> : null}
 
       {/* 标题 */}
       <div style={{ position: "absolute", left: 130, top: 84, opacity: head * (1 - prog(f, L(1.8), L(2.4))) + head * prog(f, L(5.8), L(6.6)), zIndex: 5 }}>
-        <div style={{ ...headStyle(60, INK, 900) }}>每天新增的 Star</div>
-        <div style={{ ...monoStyle(28, RAMP.yellow[8], 700), marginTop: 6 }}>11-13 → 11-19</div>
+        <div style={{ ...headStyle(64, INK, 700) }}>每日新增 Star</div>
+        <div style={{ ...metaStyle(30, RAMP.yellow[8], 700), marginTop: 8 }}>11-13 → 11-19</div>
       </div>
 
       <AbsoluteFill style={{ transform: `translateY(${camY}px) scale(${zoom})`, transformOrigin: "50% 100%" }}>
@@ -89,17 +89,33 @@ export const Surge: React.FC = () => {
           const shown = Math.floor(k * list.length);
           const x = cx(d);
           const is18 = d === 5;
+          const rows = Math.ceil(Math.min(list.length, shown + 1) / PER_ROW);
           return (
             <div key={d}>
+              {/* 柱身：白色底座，头像砌在上面 */}
+              {shown > 0 ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: x - 10,
+                    width: COL_W + 20,
+                    top: BASE - rows * STEP - 10,
+                    height: rows * STEP + 10,
+                    borderRadius: "16px 16px 4px 4px",
+                    background: "#FFFFFF",
+                    boxShadow: shadow("star", 1),
+                  }}
+                />
+              ) : null}
               {list.slice(0, shown + 1).map((pi, j) => {
                 if (j >= list.length) return null;
                 const col = j % PER_ROW;
                 const row = Math.floor(j / PER_ROW);
                 // 刚砌上去的那几格从上面落下来
                 const age = (k * list.length - j) / 6;
+                if (age <= 0) return null;
                 const drop = Math.max(0, 1 - age);
                 const o = Math.min(1, age + 0.2);
-                if (o <= 0) return null;
                 return (
                   <div key={pi} style={{ position: "absolute", left: x + col * STEP, top: BASE - (row + 1) * STEP - drop * 26, opacity: o }}>
                     <Avatar i={pi} size={T} style={{ borderRadius: 5 }} />
@@ -108,8 +124,8 @@ export const Surge: React.FC = () => {
               })}
               {/* 柱底：日期与当天的数 */}
               <div style={{ position: "absolute", left: x - 20, width: COL_W + 40, top: BASE + 18, textAlign: "center" }}>
-                <div style={{ ...monoStyle(26, is18 ? INK : alpha(INK, 0.7), is18 ? 800 : 600) }}>{dayLabel(d)}</div>
-                <div style={{ ...headStyle(30, is18 ? RAMP.yellow[8] : alpha(INK, 0.55), 800), marginTop: 2, opacity: prog(f, L(BUILD[d][1]), L(BUILD[d][1] + 0.4)) }}>
+                <div style={{ ...metaStyle(28, INK, is18 ? 800 : 600) }}>{dayLabel(d)}</div>
+                <div style={{ ...numStyle(32, is18 ? INK : RAMP.yellow[8]), marginTop: 8, opacity: prog(f, L(BUILD[d][1]), L(BUILD[d][1] + 0.4)) }}>
                   +{DAILY[d].add}
                 </div>
               </div>
@@ -152,16 +168,15 @@ export const Surge: React.FC = () => {
                       padding: "12px 24px 12px 12px",
                       borderRadius: 999,
                       background: "#FFFFFF",
-                      border: `1px solid ${RAMP.neutral[6]}`,
-                      boxShadow: `0 16px 36px -14px ${alpha(RAMP.yellow[8], 0.45)}`,
+                      boxShadow: shadow("star", 1.2),
                       opacity: show500,
                       transform: `translateX(${(1 - show500) * 20}px)`,
                     }}
                   >
-                    <KeyAvatar k="gh:vfffz" size={68} />
+                    <KeyAvatar k="gh:vfffz" size={76} />
                     <div>
-                      <div style={{ ...headStyle(36, INK, 900) }}>第 500 颗</div>
-                      <div style={{ ...monoStyle(22, RAMP.yellow[8], 700) }}>vfffz · 11-18 10:43</div>
+                      <div style={{ ...headStyle(38, INK, 700) }}>第 500 颗</div>
+                      <div style={{ ...metaStyle(26, RAMP.yellow[8], 700) }}>vfffz · 11-18 10:43</div>
                     </div>
                   </div>
                 </>
@@ -183,10 +198,10 @@ export const Surge: React.FC = () => {
           }}
         >
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-            <div style={{ ...headStyle(150, INK, 900), fontStretch: "125%", lineHeight: 1 }}>+</div>
+            <div style={{ ...numStyle(150, INK), lineHeight: 1 }}>+</div>
             <Odometer value={interpolate(f, [L(4.6), L(5.2)], [400, 527], { ...clamp, easing: outExpo })} size={150} />
           </div>
-          <div style={{ ...headStyle(40, RAMP.yellow[8], 800), marginTop: 8 }}>11-18 一天</div>
+          <div style={{ ...headStyle(42, INK, 700), marginTop: 12 }}>11-18 单日</div>
         </div>
       </AbsoluteFill>
       <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: `linear-gradient(${alpha(MAIN.star, 0)} 70%, ${alpha(MAIN.star, 0.08)})` }} />

@@ -59,12 +59,10 @@ export const W = 1920;
 export const H = 1080;
 export const FPS = 60;
 
-// 字：数字与英文用 GitHub 自家的 Mona Sans（可变宽度，宽体粗字做大数字），日期与读数用 Mona Sans Mono，中文用思源黑体
+// 字：数字与英文用 GitHub 自家的 Mona Sans（可变宽度，略宽的粗字做大数字），中文用思源黑体。不用等宽字体：这不是技术片
 export const SANS = `"Mona Sans", "Noto Sans SC", sans-serif`;
-export const MONO = `"Mona Sans Mono", "Noto Sans SC", monospace`;
 await Promise.all([
   loadFont({ family: "Mona Sans", url: staticFile(assets.fontMona), weight: "200 900", stretch: "75% 125%" }),
-  loadFont({ family: "Mona Sans Mono", url: staticFile(assets.fontMonaMono), weight: "200 900" }),
   loadFont({ family: "Noto Sans SC", url: staticFile(assets.fontSans), weight: "100 900" }),
 ]);
 

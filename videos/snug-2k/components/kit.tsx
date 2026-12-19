@@ -1,7 +1,7 @@
 import { AbsoluteFill, Easing, Img, interpolate, random, staticFile } from "remotion";
 import { assets } from "../assets.gen";
 import { ATLAS_ALL, ATLAS_KEY, KEY } from "../data/people";
-import { INK, MONO, RAMP, ROLE, SANS, type Ramp, type Role } from "../theme";
+import { INK, RAMP, ROLE, SANS, type Ramp, type Role } from "../theme";
 import { OCTICONS, type OcticonName } from "./octicons";
 
 // 全片共用的小件：背景、GitHub 式卡片、头像、图标、截图裁切、字。颜色只从 theme.ts 取。
@@ -25,16 +25,22 @@ export const alpha = (hex: string, a: number) => {
 
 export const rampOf = (role: Role | "neutral"): Ramp => (role === "neutral" ? RAMP.neutral : ROLE[role]);
 
-/** 投影：同色阶第 8 级，压得低、散得开 */
+/** 投影：贴地的一层短影加一层散开的远影，都取该段色阶的深色，不用灰 */
 export const shadow = (role: Role | "neutral", lift = 1) => {
   const r = rampOf(role);
-  return `0 1px 2px ${alpha("#1F2328", 0.06)}, 0 ${18 * lift}px ${44 * lift}px -${14 * lift}px ${alpha(r[8], 0.32)}, 0 ${4 * lift}px ${10 * lift}px -${4 * lift}px ${alpha(r[8], 0.12)}`;
+  const deep = role === "neutral" ? INK : r[8];
+  const far = role === "neutral" ? INK : r[7];
+  return [
+    `0 1px 2px ${alpha(deep, 0.12)}`,
+    `0 ${8 * lift}px ${18 * lift}px -${6 * lift}px ${alpha(deep, 0.22)}`,
+    `0 ${34 * lift}px ${70 * lift}px -${26 * lift}px ${alpha(far, 0.42)}`,
+  ].join(", ");
 };
 
 // ───────────────────────── 背景 ─────────────────────────
 
 /** 胶片颗粒：每两帧换一种噪点，压在最上面，很淡 */
-export const Grain: React.FC<{ frame: number; opacity?: number }> = ({ frame, opacity = 0.07 }) => {
+export const Grain: React.FC<{ frame: number; opacity?: number }> = ({ frame, opacity = 0.06 }) => {
   const seed = Math.floor(frame / 2) % 9;
   return (
     <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "multiply", opacity }}>
@@ -50,43 +56,55 @@ export const Grain: React.FC<{ frame: number; opacity?: number }> = ({ frame, op
 };
 
 /**
- * 场景底：同色阶 0→白→1 的斜向渐变，两团该色的光斑慢慢漂，再压一层颗粒。
- * motif：一枚很大的 Octicon 只描边、很淡，跟这一段的内容挂钩（Star、Issue、分叉…），慢慢转。
+ * 场景底：像影棚的无缝背景纸。该段色阶第 1→3 级由上到下的渐变（中段的颜色，白卡片和截图压上去才分得出来），
+ * 顶上一盏慢慢游走的柔光，底部和四角压暗成「地面」；children 是垫在底下的真实内容（见 Under），最上面一层颗粒。
  */
-export const Field: React.FC<{ role: Role | "neutral"; frame: number; motif?: OcticonName; seed?: number; tilt?: number }> = ({
+export const Field: React.FC<{ role: Role | "neutral"; frame: number; seed?: number; tilt?: number; children?: React.ReactNode }> = ({
   role,
   frame,
-  motif,
   seed = 1,
   tilt = 0,
+  children,
 }) => {
   const r = rampOf(role);
+  const n = role === "neutral";
+  const [top, mid, low] = n ? [r[0], r[2], r[4]] : [r[1], r[2], r[3]];
   const t = frame / 60;
-  const bx = 22 + 10 * Math.sin(t * 0.35 + seed);
-  const by = 28 + 8 * Math.cos(t * 0.28 + seed * 2);
-  const cx = 78 + 9 * Math.cos(t * 0.31 + seed * 3);
-  const cy = 74 + 9 * Math.sin(t * 0.26 + seed);
+  const lx = 50 + 16 * Math.sin(t * 0.22 + seed);
+  const ly = 8 + 6 * Math.cos(t * 0.18 + seed * 2);
+  const px = 18 + 12 * Math.cos(t * 0.17 + seed * 3);
+  const py = 70 + 8 * Math.sin(t * 0.21 + seed);
   return (
-    <AbsoluteFill style={{ background: `linear-gradient(${160 + tilt}deg, ${r[0]} 0%, #FFFFFF 48%, ${r[1]} 100%)`, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: `linear-gradient(${172 + tilt}deg, ${top} 0%, ${mid} 52%, ${low} 100%)`, overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          background: `radial-gradient(900px 700px at ${bx}% ${by}%, ${alpha(r[2], 0.42)}, transparent 70%), radial-gradient(1100px 800px at ${cx}% ${cy}%, ${alpha(r[3], 0.3)}, transparent 72%)`,
+          background: [
+            `radial-gradient(1300px 820px at ${lx}% ${ly}%, ${alpha("#FFFFFF", 0.55)}, transparent 68%)`,
+            `radial-gradient(900px 700px at ${px}% ${py}%, ${alpha(r[0], 0.5)}, transparent 70%)`,
+          ].join(", "),
         }}
       />
-      {motif ? <Motif name={motif} frame={frame} color={r[3]} seed={seed} /> : null}
+      {children}
+      <AbsoluteFill
+        style={{
+          background: [
+            `radial-gradient(150% 62% at 50% 118%, ${alpha(r[n ? 6 : 3], 0.4)}, transparent 62%)`,
+            `radial-gradient(135% 125% at 50% 38%, transparent 58%, ${alpha(r[n ? 7 : 4], 0.2)} 100%)`,
+          ].join(", "),
+        }}
+      />
       <Grain frame={frame} />
     </AbsoluteFill>
   );
 };
 
-const Motif: React.FC<{ name: OcticonName; frame: number; color: string; seed: number }> = ({ name, frame, color, seed }) => {
-  const rot = -12 + frame * 0.02 + seed * 7;
-  return (
-    <div style={{ position: "absolute", right: -260, top: -180, width: 1100, height: 1100, transform: `rotate(${rot}deg)`, opacity: 0.16 }}>
-      <Icon name={name} size={1100} color={color} />
-    </div>
-  );
-};
+/** 垫在底下的真实内容：放大、深度虚化成大块的色彩起伏，正片叠底到该段的底色里，只留下质感和层次 */
+export const Under: React.FC<{ blur?: number; opacity?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({
+  blur = 40,
+  opacity = 0.2,
+  style,
+  children,
+}) => <AbsoluteFill style={{ filter: `blur(${blur}px) saturate(0.7)`, opacity, mixBlendMode: "multiply", ...style }}>{children}</AbsoluteFill>;
 
 // ───────────────────────── 图标与头像 ─────────────────────────
 
@@ -171,18 +189,17 @@ export const KeyAvatar: React.FC<{ k: string; size: number; ring?: number; ringC
 
 // ───────────────────────── 卡片与截图 ─────────────────────────
 
-/** GitHub 式的白卡：细灰边、圆角、同色阶投影 */
+/** 白卡：大圆角、同色阶两层投影，不描边 */
 export const Card: React.FC<{ role?: Role | "neutral"; lift?: number; radius?: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({
   role = "neutral",
   lift = 1,
-  radius = 16,
+  radius = 24,
   style,
   children,
 }) => (
   <div
     style={{
       background: "#FFFFFF",
-      border: `1px solid ${alpha("#1F2328", 0.12)}`,
       borderRadius: radius,
       boxShadow: shadow(role, lift),
       overflow: "hidden",
@@ -213,38 +230,38 @@ export const Crop: React.FC<{ src: string; sw: number; sh: number; box: readonly
 
 // ───────────────────────── 字 ─────────────────────────
 
-/** 宽体粗数字（Mona Sans 125% 宽、900 重） */
+/** 大数字：Mona Sans 略宽（112%）、800 重，数字等宽，计数时不左右跳 */
 export const numStyle = (size: number, color = INK): React.CSSProperties => ({
   fontFamily: SANS,
-  fontStretch: "125%",
-  fontWeight: 900,
+  fontStretch: "112%",
+  fontWeight: 800,
   fontSize: size,
   lineHeight: 0.9,
-  letterSpacing: "-0.02em",
+  letterSpacing: "-0.035em",
+  fontVariantNumeric: "tabular-nums",
   color,
 });
 
-/** 中文大字 */
-export const headStyle = (size: number, color = INK, weight = 800): React.CSSProperties => ({
+/** 中文标题：思源黑体 700，不用 800/900（中文过粗显得笨，也压不住旁边的宽体数字） */
+export const headStyle = (size: number, color = INK, weight = 700): React.CSSProperties => ({
   fontFamily: SANS,
   fontWeight: weight,
   fontSize: size,
-  lineHeight: 1.12,
+  lineHeight: 1.15,
+  letterSpacing: "0.02em",
+  color,
+});
+
+/** 日期、读数、用户名：和数字同一家族的常宽字，数字等宽；不用等宽字体（这不是技术片） */
+export const metaStyle = (size: number, color = INK, weight = 600): React.CSSProperties => ({
+  fontFamily: SANS,
+  fontWeight: weight,
+  fontSize: size,
   letterSpacing: "0.01em",
   color,
 });
 
-/** 日期、读数这类小标：等宽 */
-export const monoStyle = (size: number, color = INK, weight = 600): React.CSSProperties => ({
-  fontFamily: MONO,
-  fontWeight: weight,
-  fontSize: size,
-  letterSpacing: "0.02em",
-  color,
-  fontVariantNumeric: "tabular-nums",
-});
-
-/** 胶囊标签：底用该色第 0 级，字用第 8 级 */
+/** 胶囊标签：solid 为墨底白字（贴纸式，压在任何底色上都清楚），否则白底墨字、带投影；icon 用该段主色 */
 export const Pill: React.FC<{ role: Role; size?: number; icon?: OcticonName; solid?: boolean; children: React.ReactNode; style?: React.CSSProperties }> = ({
   role,
   size = 30,
@@ -254,24 +271,24 @@ export const Pill: React.FC<{ role: Role; size?: number; icon?: OcticonName; sol
   style,
 }) => {
   const r = rampOf(role);
-  const fg = solid ? "#FFFFFF" : r[8];
+  const fg = solid ? "#FFFFFF" : INK;
   return (
     <div
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: size * 0.32,
-        padding: `${size * 0.28}px ${size * 0.62}px`,
+        gap: size * 0.34,
+        padding: `${size * 0.3}px ${size * 0.66}px`,
         borderRadius: 999,
-        background: solid ? r[6] : r[0],
-        border: `1.5px solid ${solid ? r[6] : alpha(r[5], 0.35)}`,
+        background: solid ? INK : "#FFFFFF",
+        boxShadow: solid ? undefined : shadow(role, 0.5),
         ...headStyle(size, fg, 700),
         lineHeight: 1,
         whiteSpace: "nowrap",
         ...style,
       }}
     >
-      {icon ? <Icon name={icon} size={size * 0.95} color={fg} /> : null}
+      {icon ? <Icon name={icon} size={size * 0.95} color={solid ? r[2] : r[5]} /> : null}
       {children}
     </div>
   );
@@ -282,27 +299,56 @@ export const rnd = (seed: string | number, a = 0, b = 1) => a + (b - a) * random
 
 // ───────────────────────── App 图标 ─────────────────────────
 
-/** 各图标的底板范围（源图像素，量自透明边）：按底板裁切，不加框（记忆 app-icon-no-frame） */
-const PLATES = {
-  snugIcon: { s: 1024, box: [75, 85, 874] },
-  todeskIcon: { s: 1024, box: [78, 88, 868] },
-  asklinkIcon: { s: 1024, box: [91, 91, 842] },
-  sunloginIcon: { s: 1024, box: [83, 83, 858] },
-  iconUu: { s: 512, box: [34, 38, 444] },
-  iconCrossdesk: { s: 512, box: [38, 45, 436] },
-  iconRustdesk: { s: 512, box: [46, 49, 420] },
+/** 去掉投影边的标志（data/logos.py 按图标自身轮廓取透明边），按名字取；画多大就是底板多大，不裁切、不加框 */
+const LOGOS = {
+  snugIcon: assets.logoSnug,
+  todeskIcon: assets.logoTodesk,
+  asklinkIcon: assets.logoAsklink,
+  sunloginIcon: assets.logoSunlogin,
+  iconUu: assets.logoUu,
+  iconCrossdesk: assets.logoCrossdesk,
+  iconRustdesk: assets.logoRustdesk,
 } as const;
-export type AppIconName = keyof typeof PLATES;
+export type AppIconName = keyof typeof LOGOS;
 
-export const AppIcon: React.FC<{ name: AppIconName; size: number; style?: React.CSSProperties }> = ({ name, size, style }) => {
-  const { s, box } = PLATES[name];
-  const k = size / box[2];
+/** shade：沿图标轮廓投下的软影，取该段色阶的深色（不是底板、不是描边）；null 不投影 */
+export const AppIcon: React.FC<{ name: AppIconName; size: number; shade?: Role | "neutral" | null; style?: React.CSSProperties }> = ({
+  name,
+  size,
+  shade = "neutral",
+  style,
+}) => {
+  const deep = shade === null ? null : shade === "neutral" ? INK : rampOf(shade)[8];
   return (
-    <div style={{ width: size, height: size, position: "relative", overflow: "hidden", borderRadius: size * 0.225, flexShrink: 0, ...style }}>
-      <Img src={staticFile(assets[name])} style={{ position: "absolute", left: -box[0] * k, top: -box[1] * k, width: s * k, height: s * k, maxWidth: "none" }} />
-    </div>
+    <Img
+      src={staticFile(LOGOS[name])}
+      style={{
+        width: size,
+        height: size,
+        display: "block",
+        flexShrink: 0,
+        filter: deep ? `drop-shadow(0 ${size * 0.06}px ${size * 0.09}px ${alpha(deep, 0.28)})` : undefined,
+        ...style,
+      }}
+    />
   );
 };
+
+/** 标志加名字：名字在正下方一行加粗（记忆 logo-needs-name） */
+export const Logo: React.FC<{ name: AppIconName; size: number; label: string; color?: string; shade?: Role | "neutral" | null; gap?: number; style?: React.CSSProperties }> = ({
+  name,
+  size,
+  label,
+  color = INK,
+  shade,
+  gap,
+  style,
+}) => (
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: gap ?? size * 0.14, ...style }}>
+    <AppIcon name={name} size={size} shade={shade} />
+    <div style={{ ...headStyle(Math.max(22, size * 0.24), color, 700), lineHeight: 1, whiteSpace: "nowrap" }}>{label}</div>
+  </div>
+);
 
 // ───────────────────────── 里程表计数器 ─────────────────────────
 

@@ -1,32 +1,18 @@
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
-import { alpha, Card, clamp, Field, headStyle, Icon, KeyAvatar, monoStyle, numStyle, outExpo, prog } from "../components/kit";
-import type { OcticonName } from "../components/octicons";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+import { alpha, Card, clamp, Field, headStyle, Icon, KeyAvatar, metaStyle, numStyle, Odometer, outExpo, prog, shadow } from "../components/kit";
 import { DAILY, dayLabel, DAYS } from "../data/stats";
-import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
+import { B, beat, INK, MAIN, RAMP } from "../theme";
 
-// 镜2 时间往前走（范式：timeline-travel）。一条日期轴贯穿全片，四次出现：11-13 → 11-17 → 11-20 → 12-11。
-// 镜头沿轴往前冲、急刹，指针落下，报出那天的日期和当时累计的 Star。轴上标着这一路的大事，经过画面中央时放大一下。
+// 镜2 时间往前走（范式：timeline-travel）。一条逐日 Star 的柱子贯穿全片，四次出现：11-13 → 11-17 → 11-20 → 12-11。
+// 每天一根柱，高度是那天新增的 Star；镜头沿柱子往前冲、急刹。走过的日子柱子由虚变实，停下的那天柱子亮成白色、报出当天新增。
+// 上方是日期和当时累计的 Star。11-18 那根 527 的高柱在第二次出现时已经立在右边，预告下一段。
 
 const D = 172; // 每天占的宽
-const AXIS_Y = 690;
+const BASE_Y = 900; // 柱子的底
+const BAR_W = 92;
+const BAR_MAX = 400;
 const CX = 960;
-
-/** 轴上的大事：第几天、图标、颜色 */
-const EVENTS: readonly { day: number; icon: OcticonName; color: string }[] = [
-  { day: 0, icon: "repo", color: INK },
-  { day: 1, icon: "issue-opened", color: MAIN.community },
-  { day: 4, icon: "megaphone", color: MAIN.outreach },
-  { day: 5, icon: "flame", color: MAIN.star },
-  { day: 6, icon: "star-fill", color: MAIN.star },
-  { day: 10, icon: "git-pull-request", color: MAIN.community },
-  { day: 14, icon: "star-fill", color: MAIN.star },
-  { day: 17, icon: "device-desktop", color: MAIN.outreach },
-  { day: 20, icon: "git-merge", color: MAIN.community },
-  { day: 24, icon: "repo-forked", color: MAIN.derived },
-  { day: 27, icon: "device-desktop", color: MAIN.outreach },
-  { day: 30, icon: "package", color: MAIN.outreach },
-  { day: 32, icon: "trophy", color: MAIN.star },
-];
+const barH = (add: number) => 26 + (add / 527) * BAR_MAX;
 
 /** 某一天开头的累计 Star（第 k 天 0 点之前） */
 const totalBefore = (k: number) => (k <= 0 ? 0 : DAILY[Math.min(k, DAYS) - 1].total);
@@ -66,107 +52,70 @@ const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milest
 
   // 停下：指针落下、日期和数字定住
   const stopF = L(0.4 + travel);
-  const needle = spring({ frame: f - stopF + 6, fps: FPS, config: { damping: 15, stiffness: 170 } });
   const settle = prog(f, stopF - 4, stopF + 18);
   const shown = Math.round(interpolate(t, [0, 1], [from <= 0 ? 0 : totalBefore(from), count]));
 
   const dayNow = Math.max(0, Math.round(pos)); // 第一段从开源前一点出发，日期从 11-13 起显示
   const ramp = RAMP.yellow;
+  const cur = Math.max(0, Math.min(DAYS - 1, to));
 
   return (
     <AbsoluteFill style={{ clipPath: mask }}>
-      <Field role="star" frame={f + at * 50} motif="history" seed={3 + at} tilt={-8} />
+      <Field role="star" frame={f + at * 50} seed={3 + at} tilt={-8} />
 
-      {/* 轴 */}
+      {/* 柱子 */}
       <AbsoluteFill style={{ transform: `translateX(${CX - pos * D}px)`, filter: blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
-        <div style={{ position: "absolute", left: -D * 2, width: D * (DAYS + 4), top: AXIS_Y - 3, height: 6, borderRadius: 3, background: alpha(INK, 0.14) }} />
-        <div style={{ position: "absolute", left: 0, width: Math.max(0, pos) * D, top: AXIS_Y - 3, height: 6, borderRadius: 3, background: MAIN.star }} />
-        {Array.from({ length: DAYS }, (_, k) => {
-          const near = Math.max(0, 1 - Math.abs(k - pos) / 1.2);
-          const isMonth = k === 18;
+        <div style={{ position: "absolute", left: -D * 3, width: D * (DAYS + 6), top: BASE_Y, height: 3, borderRadius: 2, background: alpha(INK, 0.22) }} />
+        {DAILY.map(({ day, add }) => {
+          const passed = day < pos - 0.5;
+          const here = day === cur ? settle : 0;
+          const h = barH(add);
+          const solid = passed ? 1 : here;
           return (
-            <div key={k} style={{ position: "absolute", left: k * D, top: AXIS_Y }}>
-              <div style={{ position: "absolute", left: -1.5, top: -14, width: 3, height: 28, borderRadius: 2, background: k <= pos ? MAIN.star : alpha(INK, 0.28) }} />
+            <div key={day} style={{ position: "absolute", left: day * D - BAR_W / 2, top: BASE_Y - h, width: BAR_W, height: h }}>
               <div
                 style={{
                   position: "absolute",
-                  top: 34,
-                  left: -60,
-                  width: 120,
+                  inset: 0,
+                  borderRadius: "22px 22px 6px 6px",
+                  background: here > 0 ? "#FFFFFF" : passed ? alpha(INK, 0.9) : alpha("#FFFFFF", 0.42),
+                  boxShadow: here > 0 ? shadow("star", 1.2) : undefined,
+                  transform: `scaleY(${here > 0 ? 0.92 + here * 0.08 : 1})`,
+                  transformOrigin: "50% 100%",
+                }}
+              />
+              {/* 停下那天的新增数，立在柱顶 */}
+              {day === cur && add > 1 ? (
+                <div style={{ position: "absolute", left: -60, right: -60, bottom: h + 18, textAlign: "center", opacity: here, transform: `translateY(${(1 - here) * 16}px)`, ...numStyle(44, INK) }}>
+                  +{add}
+                </div>
+              ) : null}
+              <div
+                style={{
+                  position: "absolute",
+                  left: -50,
+                  right: -50,
+                  top: h + 22,
                   textAlign: "center",
-                  ...monoStyle(isMonth ? 30 : 24, k <= pos + 0.01 ? ramp[8] : alpha(INK, 0.45), isMonth ? 800 : 600),
-                  transform: `scale(${1 + near * 0.25})`,
+                  ...metaStyle(26, solid > 0.5 ? INK : ramp[7], day === cur ? 800 : 600),
                 }}
               >
-                {dayLabel(k)}
+                {dayLabel(day)}
               </div>
-            </div>
-          );
-        })}
-        {EVENTS.map((e) => {
-          const near = Math.max(0, 1 - Math.abs(e.day - pos) / 1.4);
-          const s = 1 + near * 0.35;
-          return (
-            <div
-              key={`${e.day}-${e.icon}`}
-              style={{
-                position: "absolute",
-                left: e.day * D - 34,
-                top: AXIS_Y - 118,
-                width: 68,
-                height: 68,
-                borderRadius: 34,
-                background: "#FFFFFF",
-                border: `1.5px solid ${alpha(INK, 0.1)}`,
-                boxShadow: `0 10px 24px -10px ${alpha(ramp[8], 0.45)}`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                transform: `scale(${s}) translateY(${-near * 10}px)`,
-              }}
-            >
-              <Icon name={e.icon} size={32} color={e.color} />
             </div>
           );
         })}
         {milestone1500 ? <Pass1500 f={f} pos={pos} /> : null}
       </AbsoluteFill>
 
-      {/* 指针 */}
-      <div
-        style={{
-          position: "absolute",
-          left: CX - 2,
-          top: AXIS_Y - 330 * needle,
-          width: 4,
-          height: 330 * needle,
-          borderRadius: 2,
-          background: `linear-gradient(${alpha(MAIN.star, 0)}, ${MAIN.star})`,
-        }}
-      />
-      <div style={{ position: "absolute", left: CX - 13, top: AXIS_Y - 13, width: 26, height: 26, borderRadius: 13, background: MAIN.star, boxShadow: `0 0 0 6px #FFFFFF, 0 8px 18px ${alpha(ramp[8], 0.4)}` }} />
-
-      {/* 日期：走的时候跟着翻，停下时定住 */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center" }}>
-        <div style={{ ...numStyle(190, INK), transform: `scale(${0.94 + settle * 0.06})`, opacity: 0.55 + settle * 0.45 }}>{dayLabel(dayNow)}</div>
-      </div>
-      {/* 当时累计的 Star */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: AXIS_Y + 110,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 22,
-          opacity: interpolate(f, [L(0.3), L(0.8)], [0, 1], clamp),
-        }}
-      >
-        <Icon name="star-fill" size={66} color={MAIN.star} />
-        <div style={{ ...numStyle(96, INK) }}>{shown.toLocaleString("en-US")}</div>
-        <div style={{ ...headStyle(54, ramp[8], 800), marginTop: 10 }}>Star</div>
+      {/* 日期与当时累计的 Star */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 118, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
+        <div style={{ ...numStyle(200, INK), transform: `scale(${0.95 + settle * 0.05})` }}>{dayLabel(dayNow)}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, opacity: interpolate(f, [L(0.3), L(0.8)], [0, 1], clamp), padding: "14px 30px 14px 22px", borderRadius: 999, background: INK }}>
+          <Icon name="star-fill" size={50} color={MAIN.star} />
+          <Odometer value={shown} size={60} color="#FFFFFF" />
+          <div style={{ ...headStyle(40, "#FFFFFF", 700) }}>Star</div>
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -176,12 +125,12 @@ const DayTravel: React.FC<Props> = ({ at, from, to, travel, count, enter, milest
 const Pass1500: React.FC<{ f: number; pos: number }> = ({ pos }) => {
   const p = interpolate(pos, [12.6, 13.6], [0, 1], { ...clamp, easing: outExpo });
   return (
-    <div style={{ position: "absolute", left: 14 * D - 170, top: AXIS_Y - 340, opacity: p, transform: `translateY(${(1 - p) * 30}px) scale(${0.85 + p * 0.15})` }}>
-      <Card role="star" style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 22px 14px 14px", borderRadius: 999 }}>
-        <KeyAvatar k="gh:cage1016" size={64} />
+    <div style={{ position: "absolute", left: 14 * D - 150, top: BASE_Y - barH(DAILY[14].add) - 150, opacity: p, transform: `translateY(${(1 - p) * 30}px) scale(${0.85 + p * 0.15})` }}>
+      <Card role="star" style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 26px 12px 12px", borderRadius: 999 }}>
+        <KeyAvatar k="gh:cage1016" size={72} />
         <div>
-          <div style={{ ...headStyle(32, INK, 800) }}>第 1500 颗</div>
-          <div style={{ ...monoStyle(20, RAMP.yellow[8]) }}>cage1016</div>
+          <div style={{ ...headStyle(32, INK, 700) }}>第 1500 颗</div>
+          <div style={{ ...metaStyle(24, RAMP.yellow[8]) }}>cage1016</div>
         </div>
       </Card>
     </div>

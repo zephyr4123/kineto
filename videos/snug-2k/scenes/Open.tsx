@@ -1,10 +1,11 @@
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { AppIcon, clamp, Field, headStyle, Icon, inQuart, outExpo, prog } from "../components/kit";
-import { B, beat, FPS, INK, MAIN, RAMP, SANS } from "../theme";
+import { clamp, Field, headStyle, Icon, inQuart, Logo, outExpo, prog, Under } from "../components/kit";
+import { B, beat, FPS, INK, MAIN, SANS } from "../theme";
 
 // 镜1 亮题（序，第 0–12 拍，只有低音铺底）。范式：text-as-mask。
-// 先停稳：Snug 图标和名字、「开源 33 天」、一个计数器式滚出来的「2000」和「Star」，数字是实心墨色（上一支的教训：停着时字里只放纯色）。
+// 先停稳：居中的 Snug 标志和名字、一个计数器式滚出来的「2000」和「Star」，数字是实心墨色（上一支的教训：停着时字里只放纯色）。
+// 只讲 2000，不附「开源 N 天」（记忆 one-theme-number）。底下垫着同一批人的头像墙，虚化成质感。
 // 第 8 拍起镜头往「2000」的第三个 0 的笔画里推，字里渐渐透出前 2000 位点 Star 的人；笔画铺满一屏时，满屏都是人。
 
 export const OPEN_FROM = beat(B.open);
@@ -15,8 +16,9 @@ const L = (b: number) => beat(b) - OPEN_FROM;
 const F = 380;
 const ADV = { "2": 0.659, "0": 0.817 } as const;
 const DIGITS = ["2", "0", "0", "0"] as const;
-const X0 = 150;
-const BASE = 930;
+const STAR_W = 300; // 「Star」一列的宽，量自 116 号宽体字
+const X0 = Math.round((1920 - (3.11 * F + 44 + STAR_W)) / 2);
+const BASE = 830;
 const xs = DIGITS.map((_, i) => X0 + DIGITS.slice(0, i).reduce((a, d) => a + ADV[d] * F, 0));
 const NUM_W = DIGITS.reduce((a, d) => a + ADV[d] * F, 0);
 const NUM_FONT: React.CSSProperties = {
@@ -44,8 +46,6 @@ export const Open: React.FC = () => {
 
   // 停稳前的几样东西
   const icon = spring({ frame: f - L(0.25), fps: FPS, config: { damping: 18, stiffness: 120 } });
-  const name = prog(f, L(0.8), L(1.6));
-  const label = prog(f, L(2), L(3));
   const star = spring({ frame: f - L(6.5), fps: FPS, config: { damping: 14, stiffness: 140 } });
   const starWord = prog(f, L(6.8), L(7.6));
 
@@ -54,31 +54,18 @@ export const Open: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: "#FFFFFF" }}>
-      <Field role="star" frame={f} motif="star" seed={2} />
+      <Field role="star" frame={f} seed={2}>
+        <Under>
+          <Img src={staticFile(assets.mosaic)} style={{ width: 1920, height: 1088, transform: `scale(1.35) translateY(${-f * 0.06}px)` }} />
+        </Under>
+      </Field>
 
       <AbsoluteFill style={{ transform: cam, transformOrigin: "0 0" }}>
-        {/* Snug 图标与名字 */}
-        <div style={{ position: "absolute", left: X0, top: 104, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-          <AppIcon
-            name="snugIcon"
-            size={124}
-            style={{ transform: `scale(${interpolate(icon, [0, 1], [0.6, 1])})`, opacity: icon, boxShadow: `0 18px 40px -14px ${RAMP.yellow[8]}55` }}
-          />
-          <div style={{ ...headStyle(46, INK, 800), fontStretch: "110%", opacity: name, transform: `translateY(${(1 - name) * 16}px)` }}>Snug</div>
-        </div>
-        {/* 开源 33 天 */}
-        <div
-          style={{
-            position: "absolute",
-            left: X0,
-            top: 420,
-            ...headStyle(104, INK, 900),
-            letterSpacing: "0.02em",
-            clipPath: `inset(0 ${(1 - label) * 100}% 0 0)`,
-            transform: `translateX(${(1 - label) * -30}px)`,
-          }}
-        >
-          开源 <span style={{ fontFamily: SANS, fontStretch: "125%", fontWeight: 900 }}>33</span> 天
+        {/* Snug 标志与名字，居中 */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 168, display: "flex", justifyContent: "center" }}>
+          <div style={{ opacity: Math.min(1, icon * 1.4), transform: `translateY(${(1 - icon) * 30}px) scale(${interpolate(icon, [0, 1], [0.86, 1])})` }}>
+            <Logo name="snugIcon" size={150} label="Snug" shade="star" gap={22} />
+          </div>
         </div>
         {/* Star 与图标，接在数字后面 */}
         <div style={{ position: "absolute", left: X0 + NUM_W + 44, top: BASE - 0.729 * F, height: 0.729 * F, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>

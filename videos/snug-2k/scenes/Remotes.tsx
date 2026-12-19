@@ -1,11 +1,11 @@
 import { AbsoluteFill, Easing, spring, useCurrentFrame } from "remotion";
 import type { AppIconName } from "../components/kit";
-import { alpha, AppIcon, cellWipe, Field, headStyle, monoStyle, prog } from "../components/kit";
-import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
+import { alpha, AppIcon, cellWipe, Field, headStyle, Logo, metaStyle, Pill, prog, shadow } from "../components/kit";
+import { B, beat, FPS, INK, RAMP } from "../theme";
 import { CELLS } from "./Bento";
 
-// 镜14 6 家远控（范式 integration-hub-map，分两拍到位）。Snug 居中；左边三家官方邀请适配先接通，各标「官方邀请」和日期；
-// 右边三家兼容随后接上。连线先到、图标后到，接通的那一下线上跑过一个点。
+// 镜14 6 家远控（范式 integration-hub-map，分两拍到位）。Snug 居中；左边三家官方邀请适配先接通，
+// 每家一张白色名牌（图标、名称、适配日期），实线；右边三家兼容随后接上，只有图标和名称，虚线。轻重一眼分开。
 
 export const REMOTES_FROM = beat(B.remotes);
 export const REMOTES_LEN = beat(B.feedback + 1) - REMOTES_FROM;
@@ -45,77 +45,119 @@ export const Remotes: React.FC = () => {
     const cx = (x0 + x1) / 2;
     const d = `M ${x0} ${n.y} C ${cx} ${n.y}, ${cx} ${HUB.y}, ${x1} ${HUB.y}`;
     const len = Math.hypot(x1 - x0, HUB.y - n.y) * 1.25;
-    const color = side < 0 ? MAIN.outreach : alpha(INK, 0.45);
     // 接通的那一下，一个点沿线从图标跑到 Snug（三次曲线上按参数取点）
     const t = pulse;
     const u = 1 - t;
     const dot = pulse > 0 && pulse < 1 ? { x: u * u * u * x0 + 3 * u * u * t * cx + 3 * u * t * t * cx + t * t * t * x1, y: u * u * u * n.y + 3 * u * u * t * n.y + 3 * u * t * t * HUB.y + t * t * t * HUB.y } : null;
-    return { x, draw, pop, d, len, color, dot };
+    return { x, draw, pop, d, len, dot };
   };
 
+  const t = f / 60;
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CELLS.remotes) }}>
-      <Field role="outreach" frame={f} motif="device-desktop" seed={41} tilt={-8} />
+      <Field role="outreach" frame={f} seed={41} tilt={-8}>
+        {/* Snug 身后几圈同心圆，缓慢转动的虚线，给中心一个落点 */}
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+          {[190, 300, 430].map((r, i) => (
+            <circle
+              key={r}
+              cx={HUB.x}
+              cy={HUB.y}
+              r={r * (0.9 + 0.1 * hub)}
+              fill="none"
+              stroke="#FFFFFF"
+              strokeOpacity={0.5 - i * 0.12}
+              strokeWidth={2}
+              strokeDasharray={i === 0 ? undefined : "2 14"}
+              strokeLinecap="round"
+              transform={`rotate(${t * (i % 2 ? 6 : -4)} ${HUB.x} ${HUB.y})`}
+            />
+          ))}
+        </svg>
+      </Field>
 
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
         {[...OFFICIAL.map((n) => [n, -1] as const), ...COMPAT.map((n) => [n, 1] as const)].map(([n, side]) => {
           const k = link(n, side);
           return (
             <g key={n.name}>
-              <path d={k.d} fill="none" stroke={k.color} strokeWidth={side < 0 ? 5 : 3} strokeLinecap="round" strokeDasharray={k.len} strokeDashoffset={k.len * (1 - k.draw)} strokeOpacity={0.9} />
-              {k.dot ? <circle cx={k.dot.x} cy={k.dot.y} r={9} fill={side < 0 ? MAIN.outreach : INK} /> : null}
+              <path
+                d={k.d}
+                fill="none"
+                stroke={side < 0 ? RAMP.blue[8] : alpha(INK, 0.5)}
+                strokeWidth={side < 0 ? 6 : 3}
+                strokeLinecap="round"
+                strokeDasharray={side < 0 ? k.len : undefined}
+                strokeDashoffset={side < 0 ? k.len * (1 - k.draw) : undefined}
+                opacity={side < 0 ? 1 : k.draw}
+                style={side < 0 ? undefined : { strokeDasharray: "3 12" }}
+              />
+              {k.dot ? <circle cx={k.dot.x} cy={k.dot.y} r={10} fill={side < 0 ? RAMP.blue[8] : INK} stroke="#FFFFFF" strokeWidth={4} /> : null}
             </g>
           );
         })}
       </svg>
 
       {/* Snug */}
-      <div style={{ position: "absolute", left: HUB.x - 90, top: HUB.y - 90, transform: `scale(${hub})`, display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
-        <AppIcon name="snugIcon" size={180} style={{ boxShadow: `0 30px 60px -24px ${alpha(RAMP.blue[9], 0.55)}` }} />
-        <div style={{ ...headStyle(44, INK, 900) }}>Snug</div>
+      <div style={{ position: "absolute", left: HUB.x - 100, top: HUB.y - 100, width: 200, transform: `scale(${hub})` }}>
+        <Logo name="snugIcon" size={200} label="Snug" shade="outreach" />
       </div>
 
       {/* 左：官方邀请适配 */}
-      <div style={{ position: "absolute", left: LX - IC / 2 - 30, top: 118, opacity: headL, transform: `translateY(${(1 - headL) * 16}px)` }}>
-        <div style={{ ...headStyle(52, INK, 900) }}>官方邀请适配</div>
+      <div style={{ position: "absolute", left: 120, top: 112, opacity: headL, transform: `translateY(${(1 - headL) * 16}px)` }}>
+        <Pill role="outreach" solid icon="check-circle-fill" size={34}>
+          官方邀请适配
+        </Pill>
       </div>
       {OFFICIAL.map((n) => {
         const k = link(n, -1);
         return (
-          <div key={n.name} style={{ position: "absolute", left: LX - IC / 2, top: n.y - IC / 2, display: "flex", alignItems: "center", gap: 22, transform: `scale(${k.pop})`, transformOrigin: `${IC / 2}px 50%`, flexDirection: "row-reverse", justifyContent: "flex-end", width: IC }}>
-            <AppIcon name={n.icon} size={IC} style={{ boxShadow: `0 16px 34px -16px ${alpha(RAMP.blue[9], 0.5)}` }} />
-            <div style={{ position: "absolute", right: IC + 26, top: 4, textAlign: "right", whiteSpace: "nowrap" }}>
-              <div style={{ ...headStyle(44, INK, 900) }}>{n.name}</div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12, marginTop: 8 }}>
-                <div style={{ ...headStyle(24, "#FFFFFF", 800), background: MAIN.outreach, padding: "5px 14px", borderRadius: 999 }}>官方邀请</div>
-                <div style={{ ...monoStyle(26, RAMP.blue[7], 700) }}>{n.date}</div>
-              </div>
+          <div
+            key={n.name}
+            style={{
+              position: "absolute",
+              right: 1920 - (LX + IC / 2 + 20),
+              top: n.y - 70,
+              height: 140,
+              display: "flex",
+              alignItems: "center",
+              gap: 26,
+              padding: "0 22px 0 34px",
+              borderRadius: 34,
+              background: "#FFFFFF",
+              boxShadow: shadow("outreach", 1.1),
+              transform: `scale(${k.pop})`,
+              transformOrigin: "100% 50%",
+              opacity: Math.min(1, k.pop * 2),
+            }}
+          >
+            <div style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+              <div style={{ ...headStyle(46, INK, 700), lineHeight: 1 }}>{n.name}</div>
+              <div style={{ ...metaStyle(28, RAMP.blue[8], 700), marginTop: 12 }}>{n.date}</div>
             </div>
+            <AppIcon name={n.icon} size={IC - 20} shade="outreach" />
           </div>
         );
       })}
 
       {/* 右：兼容 */}
-      <div style={{ position: "absolute", left: RX - IC / 2, top: 118, opacity: headR, transform: `translateY(${(1 - headR) * 16}px)` }}>
-        <div style={{ ...headStyle(52, INK, 900) }}>兼容</div>
+      <div style={{ position: "absolute", left: RX - IC / 2, top: 112, opacity: headR, transform: `translateY(${(1 - headR) * 16}px)` }}>
+        <Pill role="outreach" icon="link" size={34}>
+          兼容
+        </Pill>
       </div>
       {COMPAT.map((n) => {
         const k = link(n, 1);
         return (
           <div key={n.name} style={{ position: "absolute", left: RX - IC / 2, top: n.y - IC / 2, display: "flex", alignItems: "center", gap: 26, transform: `scale(${k.pop})`, transformOrigin: `${IC / 2}px 50%` }}>
-            <AppIcon name={n.icon} size={IC} style={{ boxShadow: `0 16px 34px -16px ${alpha(INK, 0.35)}` }} />
+            <AppIcon name={n.icon} size={IC - 16} shade="outreach" />
             <div style={{ whiteSpace: "nowrap" }}>
-              <div style={{ ...headStyle(40, INK, 800) }}>{n.name}</div>
-              <div style={{ ...monoStyle(26, alpha(INK, 0.62), 700), marginTop: 6 }}>
-                {n.kind} · {n.date}
-              </div>
+              <div style={{ ...headStyle(40, INK, 700), lineHeight: 1 }}>{n.name}</div>
+              <div style={{ ...metaStyle(26, RAMP.blue[9], 600), marginTop: 10 }}>{n.kind}</div>
             </div>
           </div>
         );
       })}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 60, textAlign: "center", ...monoStyle(26, RAMP.blue[7], 700), opacity: prog(f, L(3.8), L(4.4)) }}>
-        6 家远控
-      </div>
     </AbsoluteFill>
   );
 };

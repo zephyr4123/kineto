@@ -1,6 +1,6 @@
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { assets } from "../assets.gen";
-import { alpha, clamp, Field, headStyle, monoStyle, prog } from "../components/kit";
+import { alpha, clamp, Field, headStyle, metaStyle, prog, shadow } from "../components/kit";
 import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
 
 // 镜21 Homebrew 官方收录（范式 row-embed）。整页像一张纸从下面推上来盖住日期轴。
@@ -61,14 +61,14 @@ export const Brew: React.FC = () => {
         boxShadow: `0 -40px 80px ${alpha(RAMP.blue[9], 0.3 * (1 - sheet))}`,
       }}
     >
-      <Field role="outreach" frame={f} motif="package" seed={67} tilt={-4} />
+      <Field role="outreach" frame={f} seed={67} tilt={-4} />
       <div style={{ position: "absolute", left: 150, top: 78, display: "flex", alignItems: "baseline", gap: 24, opacity: head }}>
-        <div style={{ ...headStyle(56, INK, 900) }}>Homebrew 官方收录</div>
-        <div style={{ ...monoStyle(30, RAMP.blue[7], 700) }}>12-13</div>
+        <div style={{ ...headStyle(60, INK, 700) }}>Homebrew 官方收录</div>
+        <div style={{ ...metaStyle(32, RAMP.blue[9], 700) }}>12-13</div>
       </div>
 
       {/* 左：软件列表 */}
-      <div style={{ position: "absolute", left: WIN.x, top: WIN.y, width: WIN.w, height: WIN.h, borderRadius: 24, background: "#FFFFFF", border: `1px solid ${RAMP.neutral[6]}`, boxShadow: `0 30px 60px -30px ${alpha(RAMP.blue[9], 0.45)}`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: WIN.x, top: WIN.y, width: WIN.w, height: WIN.h, borderRadius: 28, background: "#FFFFFF", boxShadow: shadow("outreach", 1.3), overflow: "hidden" }}>
         <Slice y0={VIEW_TOP - 10} y1={ROW_TOP} dy={0} />
         <Slice y0={ROW_TOP + ROW_H} y1={LIST_H} dy={(gap - 1) * ROW_H * K} />
         {/* 底边的细缝 */}
@@ -106,9 +106,9 @@ export const Brew: React.FC = () => {
           top: FWIN.y,
           width: FORM.w * FK,
           height: FORM.h * FK,
-          borderRadius: 24,
+          borderRadius: 28,
           overflow: "hidden",
-          boxShadow: `0 40px 80px -30px ${alpha(INK, 0.55)}`,
+          boxShadow: shadow("outreach", 1.8),
           transform: `translateX(${(1 - form) * 900}px) rotate(${(1 - form) * 6}deg)`,
           opacity: interpolate(form, [0, 0.3], [0, 1], clamp),
         }}
@@ -122,7 +122,7 @@ export const Brew: React.FC = () => {
             width: FORM.cmd[2] * FK + 16,
             height: FORM.cmd[3] * FK + 12,
             borderRadius: 12,
-            border: `4px solid ${RAMP.yellow[2]}`,
+            border: `5px solid ${RAMP.yellow[3]}`,
             opacity: lock,
             transform: `scale(${interpolate(lock, [0, 1], [1.08, 1])})`,
           }}
