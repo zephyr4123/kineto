@@ -96,7 +96,7 @@ export const SONG = { shimmer: 20, melody: 32, riser: 56, drums: 63, groove: 64,
 export const B = {
   open: 0, // 镜1 亮题
   day1: 11, // 镜2 → 11-13
-  firsts: 15, // 镜4 头四天的第一次（含镜3 第一颗、第 100 颗）
+  firsts: 15, // 镜4 开源之初的第一次（含镜3 第一颗、第 100 颗）
   day2: 43, // 镜2 → 11-17
   recs: 47, // 镜8 七条推荐
   night: 55, // 镜5 转进那一晚 + 镜6 nexmoe

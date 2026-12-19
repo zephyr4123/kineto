@@ -22,7 +22,7 @@ import { Wall, WALL_FROM, WALL_LEN } from "./Wall";
 export const SCENES: readonly { name: string; id: string; from: number; len: number; C: React.FC }[] = [
   { name: "镜1 亮题", id: "open", from: OPEN_FROM, len: OPEN_LEN, C: Open },
   { name: "镜2 → 11-13", id: "day1", from: DAY1_FROM, len: DAY1_LEN, C: Day1 },
-  { name: "镜4 头四天的第一次", id: "firsts", from: FIRSTS_FROM, len: FIRSTS_LEN, C: Firsts },
+  { name: "镜4 开源之初的第一次", id: "firsts", from: FIRSTS_FROM, len: FIRSTS_LEN, C: Firsts },
   { name: "镜2 → 11-17", id: "day2", from: DAY2_FROM, len: DAY2_LEN, C: Day2 },
   { name: "镜8 X 上的推荐", id: "recs", from: RECS_FROM, len: RECS_LEN, C: Recs },
   { name: "镜5+6 那一晚", id: "night", from: NIGHT_FROM, len: NIGHT_LEN, C: Night },
@@ -36,7 +36,7 @@ export const SCENES: readonly { name: string; id: string; from: number; len: num
   { name: "镜15 反馈变成功能", id: "feedback", from: FEEDBACK_FROM, len: FEEDBACK_LEN, C: Feedback },
   { name: "镜16 + 镜17 贡献者与全量", id: "cast", from: CAST_FROM, len: CAST_LEN, C: Cast },
   { name: "镜18 14 个项目", id: "tree", from: TREE_FROM, len: TREE_LEN, C: Tree },
-  { name: "镜19 项目与出处", id: "proof", from: PROOF_FROM, len: PROOF_LEN, C: Proof },
+  { name: "镜19 README 里的 Snug", id: "proof", from: PROOF_FROM, len: PROOF_LEN, C: Proof },
   { name: "镜20 文章与帖子", id: "press", from: PRESS_FROM, len: PRESS_LEN, C: Press },
   { name: "镜2 → 12-11", id: "day4", from: DAY4_FROM, len: DAY4_LEN, C: Day4 },
   { name: "镜21 Homebrew 收录", id: "brew", from: BREW_FROM, len: BREW_LEN, C: Brew },

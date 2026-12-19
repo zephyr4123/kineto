@@ -5,7 +5,8 @@ import { PROOF } from "../data/proof";
 import { B, beat, INK, MAIN, RAMP } from "../theme";
 import { CROSSDESK_LEAF } from "./Tree";
 
-// 镜19 项目与出处（范式 scanline-annotate-focus）。从树上 CrossDesk 那一格放大进来。
+// 镜19 README 里的 Snug（范式 scanline-annotate-focus）。三张原文都截自对方仓库首页的 README。
+// 标题第四版叫「项目与出处」，主人看不明白，改为直说画面里是什么。从树上 CrossDesk 那一格放大进来。
 // 每一对：左边是项目本身（GitHub 的仓库卡片），右边是它写着 Snug 的原文；一条扫描线往下扫，扫到那一句就用四角框锁住，
 // 再把那一句放大到看得清，旁边打出「项目 · 借鉴的部分」。三对依次横推：CrossDesk、OpenUU（参考），snug-win（下游）。
 
@@ -106,7 +107,7 @@ export const Proof: React.FC = () => {
   return (
     <AbsoluteFill style={{ clipPath: cellWipe(wipe, CROSSDESK_LEAF) }}>
       <Field role="derived" frame={f} seed={59} tilt={-10} />
-      <div style={{ position: "absolute", left: 110, top: 72, opacity: head, ...headStyle(56, INK) }}>项目与出处</div>
+      <div style={{ position: "absolute", left: 110, top: 72, opacity: head, ...headStyle(56, INK) }}>README 里的 Snug</div>
       {PAIRS.map((pair, i) => {
         const start = L(i * SPAN);
         const enter = i === 0 ? 1 : prog(f, start - L(0.05), start + L(0.45) - L(0), Easing.bezier(0.7, 0, 0.15, 1));

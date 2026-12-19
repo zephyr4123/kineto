@@ -5,7 +5,7 @@ import { FIRST_SHOTS } from "../data/firsts";
 import { STAR_ORDER, starsAt } from "../data/stats";
 import { B, beat, FPS, INK, MAIN, RAMP } from "../theme";
 
-// 段1 起点：头四天的「第一次」（镜4，范式 timeline-travel）接里程碑上的人（镜3，范式 avatar-bracket-carousel）。
+// 段1 起点：开源之初（11-13 → 11-16）的「第一次」（镜4，范式 timeline-travel）接里程碑上的人（镜3，范式 avatar-bracket-carousel）。
 // 一条时间轨道，镜头沿轨道往右走、在每件事上停一拍：开源、v2.0、X 首帖（附第一支宣传片）、首个社区 Star、首个 Issue、首个 PR，
 // 每件事立着它真实的截图；X 首帖下面是那支宣传片的五帧。右上角的 Star 数跟着时间走；每多一颗，背后就虚化地多出一个人。
 // 随后轨道退后，对焦框居中，框里的头像按真实先后一路滚到第 100 颗，正好落在旋律进来的那一拍；
@@ -192,7 +192,7 @@ export const Firsts: React.FC = () => {
       {/* 框旁的字 */}
       <Caption x={960 - 300} y={450 + SLOT / 2 + 44} o={capB} title="第 100 颗 Star" who="detailyang" when="11-15 20:42" />
       <div style={{ position: "absolute", right: 120, top: 330, textAlign: "right", opacity: capC, transform: `translateY(${(1 - capC) * 20}px)` }}>
-        <div style={{ ...headStyle(96, INK) }}>头四天</div>
+        <div style={{ ...headStyle(96, INK) }}>开源之初</div>
         <div style={{ ...metaStyle(34, RAMP.green[8], 700), marginTop: 10 }}>11-13 → 11-16</div>
       </div>
     </AbsoluteFill>

@@ -245,7 +245,7 @@ export const Day1: React.FC = () => <DayTravel at={B.day1} from={-0.6} to={0} tr
 
 export const DAY2_FROM = beat(B.day2);
 export const DAY2_LEN = beat(B.recs + 1) - DAY2_FROM;
-// 接「头四天」：停在 11-16 结束时的 247，往前一天到 11-17
+// 接「开源之初」：停在 11-16 结束时的 247，往前一天到 11-17
 export const Day2: React.FC = () => <DayTravel at={B.day2} from={2.6} to={4} travel={1.6} count={totalBefore(4)} startCount={247} dl={[downloadsAt(4), downloadsAt(4)]} enter="wipe" />;
 
 export const DAY3_FROM = beat(B.day3);
