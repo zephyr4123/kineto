@@ -16,7 +16,7 @@ const NAMES = ["逐秒浏览", "原画面取帧", "声音图表", "语音转写"
 const ON = [235, 235.5, 236, 236.5, 237];
 const D = 340;
 
-const look = (b: number): SilkLook => ({ blend: 0.5 + 0.5 * Math.sin((b - 236) * 0.35), ink: b < 241 ? mix(0.95, 0.1, at(b, 239.6, 0.5, ease.in)) : mix(0.1, 0.95, at(b, 240.8, 2.6, ease.soft)), y: mix(0.5, -0.02, at(b, 240.6, 3.2, ease.inOut)), half: mix(0.62, 0.36, at(b, 240.6, 3.2, ease.inOut)), tilt: -0.16 + (b - 236) * 0.008, flow: b * 0.36, paper: PAPER });
+const look = (b: number): SilkLook => ({ blend: 0.5 + 0.5 * Math.sin((b - 236) * 0.35), ink: b < 241.6 ? mix(0.95, 0.1, at(b, 239.6, 0.5, ease.in)) : mix(0.1, 0.95, at(b, 242.2, 3, ease.soft)), y: mix(0.5, -0.02, at(b, 240.6, 3.2, ease.inOut)), half: mix(0.62, 0.36, at(b, 240.6, 3.2, ease.inOut)), tilt: -0.16 + (b - 236) * 0.008, flow: b * 0.36, paper: PAPER });
 
 const Window: React.FC<{ i: number; b: number }> = ({ i, b }) => {
   const t = b - ON[0];

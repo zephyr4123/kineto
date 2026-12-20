@@ -111,7 +111,7 @@ const Crop: React.FC<{ b: number }> = ({ b }) => {
   const drag = at(b, 67, 1.5, ease.inOut), lift = at(b, 68.9, 1.3, ease.inOut), back = at(b, B.run - 0.75, 0.75, ease.in);
   const x0 = CROP.x0 * W, y0 = CROP.y0 * H, x1 = mix(x0, CROP.x1 * W, drag), y1 = mix(y0, CROP.y1 * H, drag);
   const cw = (CROP.x1 - CROP.x0) * W, ch = (CROP.y1 - CROP.y0) * H, up = lift * (1 - back);
-  const k = mix(1, 2.5, up), cx = mix(x0 + cw / 2, W / 2, up), cy = mix(y0 + ch / 2, 500, up);
+  const k = mix(1, 2.42 + 0.05 * Math.max(0, b - 69.6), up), cx = mix(x0 + cw / 2, W / 2, up), cy = mix(y0 + ch / 2, 500, up);
   const enter = at(b, 66.1, 0.95, ease.soft), leave = at(b, 69.3, 1, ease.in);
   const mx = b < 67 ? mix(760, x0, enter) : x1 + leave * 260, my = b < 67 ? mix(1150, y0, enter) : y1 + leave * 620;
   const shade = Math.max(at(b, 67, 0.6) * 0.42, up * 0.72) * (1 - back);
