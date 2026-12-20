@@ -150,14 +150,14 @@ export const TIMELINE = {
 
 export const END = OUTRO_START_F + AGENTS_LEN + OUTRO_LEN; // 8696 f (~144.93s)
 
-/** 响度标定：前半段配乐轻稳约 -11 LUFS，案例原声约 -10.5 LUFS，尾段高潮推至全片最响约 -8.2 LUFS */
+/** 响度标定（按 ebur128 实测校准）：前半段 ~-11.1 LUFS，四幕案例齐平 -10.8~-13.2 LUFS，尾段高潮 ~-8.8 LUFS（全片最高且峰值 < -1 dBFS 零削波） */
 export const AUDIO_GAIN = {
   frontMusic: 0.56,
-  outroMusic: 0.84,
-  case1: 0.88,
-  case2: 0.86,
-  case3: 0.90,
-  case4: 0.92,
+  outroMusic: 0.66,
+  case1: 1.0,
+  case2: 0.84,
+  case3: 0.98,
+  case4: 1.08,
 } as const;
 
 // ───────────────────────── 动效与物理曲线工具 ─────────────────────────
