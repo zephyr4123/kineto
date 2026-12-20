@@ -4,7 +4,7 @@ import { assets } from "../assets.gen";
 import { MARK } from "../components/Brand";
 import { Cell } from "../components/Cell";
 import { Silk, PAPER, type SilkLook } from "../components/silk";
-import { C, KAI, MONO, SOFT } from "../theme";
+import { C, H, KAI, MONO, SOFT, W } from "../theme";
 
 // 封面：标志的五个圆装着影片画面，越往右上越实，最后一个是旗蓝。横版左字右图，竖版上图下字。
 
@@ -25,7 +25,10 @@ export const Cover: React.FC = () => {
   const left = tall ? (width - markW) / 2 : width - markW - 50, top = tall ? 90 : 44;
   return (
     <AbsoluteFill style={{ background: C.paper, overflow: "hidden" }}>
-      <Silk a="zj" b="br" look={tall ? port : land} from={0} />
+      {/* 绸面画布固定是 1920×1080，竖版等比放大到铺满高度，否则下沿会露出一道接缝 */}
+      <div style={{ position: "absolute", left: tall ? -420 : 0, top: 0, width: W, height: H, transform: `scale(${height / H})`, transformOrigin: "0 0" }}>
+        <Silk a="zj" b="br" look={tall ? port : land} from={0} />
+      </div>
       {MARK.dots.map(([x, y], i) => (
         <div key={i} style={{ position: "absolute", left: left + x * k - d / 2, top: top + y * k - d / 2, width: d, height: d, borderRadius: d / 2, overflow: "hidden", boxShadow: "0 30px 80px rgba(20,10,30,.45)", background: C.blue }}>
           {i < 4 ? <Cell {...FRAMES[i]} w={d} h={d} /> : null}
@@ -34,7 +37,7 @@ export const Cover: React.FC = () => {
       <div style={{ position: "absolute", left: 84, bottom: tall ? 96 : 84, color: C.ink }}>
         <div style={{ ...SOFT, fontSize: tall ? 250 : 260, lineHeight: 0.95, fontWeight: 660, letterSpacing: "-0.04em", marginLeft: -8 }}>vidoc</div>
         <div style={{ fontFamily: KAI, fontSize: tall ? 112 : 124, lineHeight: 1.25, whiteSpace: "nowrap" }}>视频理解基础设施</div>
-        <div style={{ fontFamily: KAI, fontSize: tall ? 60 : 64, lineHeight: 1.4, whiteSpace: "nowrap" }}>任意 Agent · 提示词逆向 · 开源免费</div>
+        <div style={{ fontFamily: KAI, fontSize: tall ? 56 : 64, lineHeight: 1.4, whiteSpace: "nowrap" }}>任意 Agent · 提示词逆向 · 开源免费</div>
         <div style={{ fontFamily: MONO, fontWeight: 640, fontSize: 34, marginTop: 14, color: C.blue }}>github.com/zephyr4123/vidoc</div>
       </div>
     </AbsoluteFill>
