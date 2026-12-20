@@ -1,0 +1,33 @@
+{
+  "id": "vidoc-promo",
+  "title": "vidoc 宣传片",
+  "description": "",
+  "status": "draft",
+  "tags": [],
+  "createdAt": "2026-12-20T13:15:00.290Z",
+  "updatedAt": "2026-12-20T14:30:34.369Z",
+  "assets": {
+    "music": "sha256:9f29682d922304b2e4897818e978c0bc6e47264f2ed2295e8cf9f8461b9c8544",
+    "fontFraunces": "sha256:177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+    "fontWenkai": "sha256:f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a",
+    "fontMona": "sha256:9d96bf1303b964cc9101ea2419de780204cb6ace16375b017b66d1fe98a3a435",
+    "fontMonaMono": "sha256:e1d0ba93b9abf682de1bd67d20b58d312fab5d0cbe8fe012e2b1ab7687b42219",
+    "fontJetbrains": "sha256:48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "case1": "sha256:96ad405bd7cd33be4eec810d2b5e1eb1d1b8de47e396433825fddcb51d668a66",
+    "bf1Main": "sha256:ee58002cef01b9424c3292555827321a21d90c47ba89f5f657d4c05fe37ced67",
+    "case2": "sha256:daeb6c0a7a32f3d4c1f776a0b18695ca8890a36aa4df7bcbf402653095370e79",
+    "bf1Audio": "sha256:e7d3432783abb7377fe46d3b18c02629a55d9abf881866de69812214cf408930",
+    "case3": "sha256:be6b9513abae555a15d78fdf466560c4f04a4b9e2e095eca360ae4ce5f994b3f",
+    "bf1Dreadnought": "sha256:f0e6580f1772540a75f9ea46890e72c27b71f6c06ab372221c4ddd3a84981383",
+    "case4": "sha256:6dc30f12bb2fd0cf9295b0b2c060731d353dc9558ec9bc593b268895797cb646",
+    "bf1Tank": "sha256:31452c10ac3ddb8e410afaf3c50e937fc5929f1f82030402c6a3bf46d366852d",
+    "sfxTick": "sha256:6e8c3e996d291afde8cbbfb8905914ffb403dd2c8993f45fa0e165a30c14e79e",
+    "sfxWhoosh": "sha256:5479e4fc926bdb1ca5079653a8f703f0b61d15de41230194c4b6465251fa7dea",
+    "bf1CropSub": "sha256:cdbe73b6f7248d68fa3aec52abde094516819a6c6f65227144ba3a20dc3b5a64",
+    "sfxType": "sha256:aff3b4cdede0ab03c849276f7e4ec551aeb8d1a28af646dbdaae5b9c29217f05",
+    "bf1Strip": "sha256:ed2c28789ba1a6203abcc4eae8721ec903520b6ddb40544efe5ec8c2b03105b4",
+    "sfxKey": "sha256:9426ba8b9887ad03f25324251e403d148d317e230b6c00f6a595b21925abad1c",
+    "sfxLock": "sha256:b87aae1debc3f594878dc7cbdb1f94f4fe78b434c06c22d5b5308bfc5d1139bf",
+    "sfxStar": "sha256:2b5efd7ea2894179aedd8c9c6cfaedf1ade3c8469ce8d2138e4c62441d5094a8"
+  }
+}
