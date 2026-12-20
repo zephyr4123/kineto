@@ -1,73 +1,19 @@
 import React, { useId } from "react";
-import { C4, FONT, FRAUNCES_SOFT, clamp01, EASE } from "../theme";
+import { C } from "../theme";
 
-// ───────────────────────── vidoc 官方五圆标志 ─────────────────────────
-// 源自 vidoc/docs/assets/logo.svg（viewBox 0 0 240 156），五枚斜排圆以阶梯透明度呈现“多帧叠印”的隐喻。
+/** vidoc 标志的五个圆（vidoc/docs/assets/logo.svg，viewBox 240×156）：越往右上越实，像一个动作的五帧叠印 */
+export const MARK = { w: 240, h: 156, r: 40, dots: [[44, 112, 0.1], [82, 95, 0.22], [120, 78, 0.38], [158, 61, 0.56], [196, 44, 1]] } as const;
 
-const CIRCLES = [
-  { cx: 44, cy: 112, op: 0.14 },
-  { cx: 82, cy: 95, op: 0.26 },
-  { cx: 120, cy: 78, op: 0.42 },
-  { cx: 158, cy: 61, op: 0.62 },
-  { cx: 196, cy: 44, op: 1.0 },
-] as const;
+export const Mark: React.FC<{ width: number; color?: string; style?: React.CSSProperties }> = ({ width, color = C.blue, style }) => (
+  <svg width={width} height={(width * MARK.h) / MARK.w} viewBox={`0 0 ${MARK.w} ${MARK.h}`} fill={color} style={{ display: "block", ...style }}>
+    {MARK.dots.map(([x, y, o]) => <circle key={x} cx={x} cy={y} r={MARK.r} fillOpacity={o} />)}
+  </svg>
+);
 
-export const VidocMark: React.FC<{
-  width?: number;
-  color?: string;
-  /** 0–1：五圆按阶梯错峰浮现（1 = 完整呈现） */
-  reveal?: number;
-  style?: React.CSSProperties;
-}> = ({ width = 120, color = C4.blue, reveal = 1, style }) => {
-  const height = (width * 156) / 240;
-  return (
-    <svg width={width} height={height} viewBox="0 0 240 156" fill={color} style={{ display: "block", ...style }}>
-      {CIRCLES.map((c, i) => {
-        const start = i * 0.12;
-        const p = EASE.out(clamp01((reveal - start) / 0.48));
-        const r = 40 * (0.65 + 0.35 * p);
-        const dy = (1 - p) * 14;
-        return <circle key={i} cx={c.cx} cy={c.cy + dy} r={r} fillOpacity={c.op * p} />;
-      })}
-    </svg>
-  );
-};
-
-export const VidocLockup: React.FC<{
-  size?: number;
-  tone?: "light" | "dark";
-  reveal?: number;
-  gap?: number;
-}> = ({ size = 64, tone = "light", reveal = 1, gap = 22 }) => {
-  const markColor = tone === "light" ? C4.blue : C4.blueDark;
-  const ink = tone === "light" ? C4.ink : C4.cinemaInk;
-  const markW = Math.round(size * 1.48);
-  return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap }}>
-      <VidocMark width={markW} color={markColor} reveal={reveal} />
-      <span
-        style={{
-          ...FRAUNCES_SOFT,
-          fontSize: size,
-          fontWeight: 650,
-          letterSpacing: "-0.03em",
-          lineHeight: 1,
-          color: ink,
-        }}
-      >
-        vidoc
-      </span>
-    </div>
-  );
-};
-
-// ───────────────────────── 四家 Agent 官方图标 ─────────────────────────
-// 源自 vidoc/docs/assets/agents.svg：Claude (Simple Icons CC0)、Codex & Antigravity (SVG Logos CC0)、Pi (pi.dev)。
-// 遵守规范：始终用品牌原色，名称以粗体放图标下方，不套方框或卡片外圈。
-
+// 四家 Agent 的图标与 vidoc/docs/assets/agents.svg 一致：Claude 取自 Simple Icons（CC0），Codex 与 Antigravity 取自 SVG Logos（CC0），Pi 为 pi.dev 官方
 export type AgentId = "claude" | "codex" | "antigravity" | "pi";
 
-export const AGENT_LABEL: Record<AgentId, string> = {
+export const AGENT_NAMES: Record<AgentId, string> = {
   claude: "Claude Code",
   codex: "Codex",
   antigravity: "Antigravity",
@@ -150,41 +96,5 @@ export const AgentGlyph: React.FC<{ id: AgentId; size?: number; onDark?: boolean
         <rect x="-2" y="-2" width="28" height="28" fill={`url(#${g3})`} />
       </g>
     </svg>
-  );
-};
-
-/** 图标 + 粗体名称组合（无外框，严格遵守图标规范） */
-export const AgentBadge: React.FC<{
-  id: AgentId;
-  iconSize?: number;
-  fontSize?: number;
-  tone?: "light" | "dark";
-  layout?: "column" | "row";
-}> = ({ id, iconSize = 54, fontSize = 26, tone = "light", layout = "column" }) => {
-  const onDark = tone === "dark";
-  const color = onDark ? C4.cinemaInk : C4.ink;
-  return (
-    <div
-      style={{
-        display: "inline-flex",
-        flexDirection: layout,
-        alignItems: "center",
-        gap: layout === "column" ? 12 : 12,
-      }}
-    >
-      <AgentGlyph id={id} size={iconSize} onDark={onDark} />
-      <span
-        style={{
-          fontFamily: FONT.ui,
-          fontSize,
-          fontWeight: 700,
-          letterSpacing: "-0.015em",
-          color,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {AGENT_LABEL[id]}
-      </span>
-    </div>
   );
 };

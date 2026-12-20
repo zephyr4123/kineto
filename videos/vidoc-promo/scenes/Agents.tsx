@@ -1,236 +1,72 @@
-// 尾段 1 · Agent 生态中枢与一行安装（尾拍 0–16，冲击点 2，472f = 7.87s）
-// 范式借鉴（Apache-2.0）：shot-library/upstream/demos/ui-entrance/integration-hub-map/IntegrationHubMap.tsx
-// 借鉴中枢连线生长与持续定向脉冲输送机制；视觉按 C4 + B2 + T3 象牙亮场 100% 原创重做。
-// 图标规范：四家 Agent 图标一律品牌原色、粗体名称居图标下方、无外框方格。
 import React from "react";
-import { AbsoluteFill, spring, useCurrentFrame } from "remotion";
-import { Backdrop } from "../components/Backdrop";
-import { AgentBadge, type AgentId, VidocMark } from "../components/Brand";
-import { C4, EASE, FONT, FPS, FRAUNCES_SOFT, TIMELINE, WENKAI_STYLE, clamp01, mix, ramp, softShadow } from "../theme";
+import { AbsoluteFill } from "remotion";
+import { AGENT_NAMES, AgentGlyph, type AgentId } from "../components/Brand";
+import { halfPlane, SplitLine, type Line } from "../components/Split";
+import { Silk, PAPER, type SilkLook } from "../components/silk";
+import { Rise } from "../components/type";
+import { useBeat } from "../components/useBeat";
+import { at, B, C, clamp01, ease, hit, KAI, mix, MONO, UI, W } from "../theme";
 
-const LEN = TIMELINE.agents.len; // 472f
+// 第 207–223 拍：分割线最后扫一次，揭开纸面。同一条命令，前面的 Agent 一拍一换；四家排开，装好即用。
 
-// 中枢中心 (960, 476)；四家 Agent 分落四角、对称平衡，无外框
-const CX = 960;
-const CY = 476;
+export const AGENTS_FROM = B.agents - 1.25;
+const LIST: readonly AgentId[] = ["claude", "codex", "antigravity", "pi"];
+/** 每一家在第几拍换上来 */
+const ON = [208, 210, 211, 212];
+const ROW = 213.4;
+const CX = [300, 740, 1180, 1620];
 
-type HubNode = {
-  id: AgentId;
-  x: number;
-  y: number;
-  cx1: number;
-  cy1: number;
-  cx2: number;
-  cy2: number;
-  color: string;
-};
+const look = (b: number): SilkLook => ({ blend: at(b, 214, 8, ease.soft), ink: 0.95, y: mix(0.06, 0.88, at(b, 212.6, 5, ease.inOut)), half: 0.32, tilt: mix(0.12, -0.1, at(b, 212.6, 5, ease.inOut)), flow: b * 0.3, paper: PAPER });
 
-const NODES: readonly HubNode[] = [
-  { id: "claude", x: 356, y: 318, cx1: 600, cy1: 318, cx2: 710, cy2: 446, color: "#D97757" },
-  { id: "codex", x: 1564, y: 318, cx1: 1320, cy1: 318, cx2: 1210, cy2: 446, color: "#141416" },
-  { id: "antigravity", x: 356, y: 634, cx1: 600, cy1: 634, cx2: 710, cy2: 506, color: "#3186FF" },
-  { id: "pi", x: 1564, y: 634, cx1: 1320, cy1: 634, cx2: 1210, cy2: 506, color: "#4D9ABF" },
-];
-
-const bezierPt = (n: HubNode, u: number) => {
-  const v = 1 - u;
-  const x0 = n.x < CX ? n.x + 110 : n.x - 110;
-  const x3 = n.x < CX ? CX - 148 : CX + 148;
-  return {
-    x: v * v * v * x0 + 3 * v * v * u * n.cx1 + 3 * v * u * u * n.cx2 + u * u * u * x3,
-    y: v * v * v * n.y + 3 * v * v * u * n.cy1 + 3 * v * u * u * n.cy2 + u * u * u * CY,
-  };
-};
-
-const conduitPath = (n: HubNode) => {
-  const x0 = n.x < CX ? n.x + 110 : n.x - 110;
-  const x3 = n.x < CX ? CX - 148 : CX + 148;
-  return `M ${x0} ${n.y} C ${n.cx1} ${n.cy1}, ${n.cx2} ${n.cy2}, ${x3} ${CY}`;
+const Step: React.FC<{ b: number; on: number; done: number; cmd: string; name: string; top: number }> = ({ b, on, done, cmd, name, top }) => {
+  const p = at(b, on, 1), n = Math.round(at(b, on + 0.2, 1.1, ease.line) * cmd.length), ok = at(b, done, 0.6, ease.back);
+  if (p <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: 330, width: 1260, top, height: 128, display: "flex", alignItems: "center", opacity: clamp01(p * 2), transform: `translateY(${(1 - p) * 40}px)` }}>
+      <span style={{ fontFamily: MONO, fontSize: 68, fontWeight: 700, color: C.blue, marginRight: 34 }}>❯</span>
+      <span style={{ fontFamily: MONO, fontSize: 68, fontWeight: 640, color: C.ink, whiteSpace: "pre" }}>{cmd.slice(0, n)}</span>
+      {n < cmd.length ? <span style={{ width: 32, height: 70, marginLeft: 8, background: C.ink }} /> : null}
+      <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 28, opacity: clamp01(ok * 1.5) }}>
+        <span style={{ fontFamily: KAI, fontSize: 64, color: C.ink }}>{name}</span>
+        <svg width={72} height={72} viewBox="0 0 72 72" style={{ transform: `scale(${ok})` }}><circle cx={36} cy={36} r={34} fill={C.blue} /><path d="M21 37 L32 48 L52 26" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={50} strokeDashoffset={50 * (1 - at(b, done + 0.15, 0.6))} /></svg>
+      </span>
+    </div>
+  );
 };
 
 export const Agents: React.FC = () => {
-  const frame = useCurrentFrame();
-
-  // 暗场 → 象牙亮场 10f 清透闪切（踩在 3:18.69 全曲峰值底鼓上）
-  const flashOut = 1 - ramp(frame, 0, 12, EASE.out);
-
-  const headIn = ramp(frame, 8, 22, EASE.out);
-  const hubSp = spring({ frame: Math.max(0, frame - 6), fps: FPS, config: { damping: 14, stiffness: 200, mass: 0.85 } });
-  // 四家 Agent 同拍略微错峰弹出
-  const iconsIn = spring({ frame: Math.max(0, frame - 22), fps: FPS, config: { damping: 13, stiffness: 220, mass: 0.78 } });
-  const lineDraw = ramp(frame, 36, 38, EASE.swift);
-  const installIn = ramp(frame, 92, 30, EASE.swift);
-
-  // 持续定向脉冲（Agent → vidoc 双向呼吸循环，保持全段动态鲜活）
-  const pulsePhase = ((frame - 68) / 72) % 1;
-  const stageCreep = mix(1.0, 1.02, ramp(frame, 40, LEN - 40, EASE.linear));
-
+  const b = useBeat(AGENTS_FROM);
+  const sweep = at(b, AGENTS_FROM, 1.25, ease.inOut);
+  const line: Line = { x: mix(W + 420, -420, sweep), y: 540, angle: 104, show: sweep < 1 ? 1 : 0 };
+  const row = at(b, ROW, 1.6, ease.inOut), up = at(b, 216.7, 1.3, ease.inOut);
   return (
     <AbsoluteFill>
-      <Backdrop tone="light" angle={-14} blueTint={1.15} crimsonTint={0.65} phase={3100} />
-
-      <AbsoluteFill style={{ transform: `scale(${stageCreep})` }}>
-        {/* 顶栏主标题：直接宣告基础设施格局 */}
-        <div
-          style={{
-            position: "absolute",
-            top: 64,
-            left: 96,
-            right: 96,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "baseline",
-            opacity: headIn,
-            transform: `translateY(${(1 - headIn) * 18}px)`,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "baseline", gap: 24 }}>
-            <span style={{ ...WENKAI_STYLE, fontSize: 60, color: C4.ink }}>面向任意 Agent</span>
-            <span style={{ ...WENKAI_STYLE, fontSize: 40, color: C4.blue }}>无需视频模型</span>
-          </div>
-          <span style={{ fontFamily: FONT.mono, fontSize: 22, color: C4.inkMuted, letterSpacing: "0.08em" }}>
-            MIT 开源免费 · 单一本地 CLI
-          </span>
-        </div>
-
-        {/* SVG 连线与持续定向光脉冲 */}
-        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-          {NODES.map((n, i) => {
-            const d = conduitPath(n);
-            const p = clamp01((lineDraw - i * 0.06) / 0.8);
-            if (p <= 0.01) return null;
-            return (
-              <g key={n.id}>
-                {/* 优雅细导线 */}
-                <path
-                  d={d}
-                  fill="none"
-                  stroke={C4.blue}
-                  strokeWidth={2.5}
-                  strokeOpacity={0.34}
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray={`${p} 1.05`}
-                />
-                {/* 流动脉冲彗尾 */}
-                {frame >= 68
-                  ? Array.from({ length: 6 }, (_, k) => {
-                      const u = (pulsePhase + i * 0.25 - k * 0.02 + 2) % 1;
-                      const pt = bezierPt(n, u);
-                      const r = mix(6.5, 2.2, k / 6);
-                      const edgeFade = Math.sin(u * Math.PI);
-                      return (
-                        <circle
-                          key={k}
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={r}
-                          fill={k === 0 ? C4.crimson : C4.blue}
-                          opacity={edgeFade * (1 - k / 6) * 0.9}
-                        />
-                      );
-                    })
-                  : null}
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* 中央 vidoc 基础设施核心 */}
-        <div
-          style={{
-            position: "absolute",
-            left: CX,
-            top: CY,
-            transform: `translate(-50%, -50%) scale(${mix(0.78, 1, hubSp)})`,
-            opacity: clamp01(hubSp * 1.5),
-          }}
-        >
-          <div
-            style={{
-              width: 288,
-              height: 224,
-              borderRadius: 28,
-              background: C4.paperSurface,
-              boxShadow: softShadow("lg"),
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 14,
-            }}
-          >
-            <VidocMark width={136} color={C4.blue} />
-            <span style={{ ...FRAUNCES_SOFT, fontSize: 48, fontWeight: 620, color: C4.ink, lineHeight: 1 }}>
-              vidoc
-            </span>
-          </div>
-        </div>
-
-        {/* 四家 Agent 图标（严格无方框外圈，品牌原色 + 下方粗体字） */}
-        {NODES.map((n) => (
-          <div
-            key={n.id}
-            style={{
-              position: "absolute",
-              left: n.x,
-              top: n.y,
-              transform: `translate(-50%, -50%) scale(${mix(0.72, 1, iconsIn)})`,
-              opacity: clamp01(iconsIn * 1.6),
-            }}
-          >
-            <AgentBadge id={n.id} iconSize={74} fontSize={30} tone="light" layout="column" />
-          </div>
-        ))}
-
-        {/* 底部极简安装与 Skill 挂载命令行条 */}
-        <div
-          style={{
-            position: "absolute",
-            left: 140,
-            right: 140,
-            bottom: 76,
-            opacity: installIn,
-            transform: `translateY(${(1 - installIn) * 32}px)`,
-          }}
-        >
-          <div
-            style={{
-              borderRadius: 16,
-              background: C4.termBg,
-              boxShadow: softShadow("lg"),
-              padding: "26px 38px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 32,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 40, fontFamily: FONT.mono }}>
-              <div style={{ fontSize: 25, color: C4.termInk }}>
-                <span style={{ color: C4.blueDark }}>$ </span>
-                sh install.sh
-              </div>
-              <span style={{ width: 1.5, height: 28, background: "rgba(255,255,255,0.16)" }} />
-              <div style={{ fontSize: 25, color: C4.termInk }}>
-                <span style={{ color: C4.crimsonBright }}>$ </span>
-                vidoc skill
-              </div>
+      <AbsoluteFill style={{ clipPath: sweep < 1 ? halfPlane(line) : undefined, background: C.paper }}>
+        <Silk a="dy" b="zj" look={look} from={AGENTS_FROM} />
+        {LIST.map((id, i) => {
+          const inn = at(b, ON[i] - 0.12, 0.75, ease.out), next = i < 3 ? at(b, ON[i + 1] - 0.12, 0.6, ease.out) : 0;
+          // 轮换时只露出当前一家；Pi 换上来之后滑去自己的位置，前三家从上方依次落回来
+          const last = i === 3, back = at(b, ROW + 0.75 + i * 0.14, 1.2, ease.out), home = last ? row : b > ROW ? 1 : 0;
+          const rowY = mix(470, 250, up);
+          const x = mix(560, CX[i], home), y = home === 1 && !last ? mix(-220, rowY, back) : mix(350 + (1 - inn) * 260 - next * 260, rowY, home);
+          const s = mix(1, mix(0.8, 0.6, up), home);
+          const alpha = b < ON[i] - 0.12 ? 0 : home === 1 ? 1 : clamp01(inn * 3) * (last ? 1 : 1 - clamp01(next * 2.2));
+          return (
+            <div key={id} style={{ position: "absolute", left: x, top: y, opacity: alpha }}>
+              <div style={{ position: "absolute", transform: `translate(-50%,-50%) scale(${s * (1 + 0.06 * hit(b, ON[i], 0.3))})` }}><AgentGlyph id={id} size={260} /></div>
+              <div style={{ position: "absolute", left: mix(200, 0, home), top: mix(0, mix(170, 124, up), home), transform: `translate(${mix(0, -50, home)}%, -50%)`, fontFamily: UI, fontWeight: 700, fontSize: mix(150, mix(56, 46, up), home), letterSpacing: "-0.02em", color: C.ink, whiteSpace: "nowrap" }}>{AGENT_NAMES[id]}</div>
             </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 22, fontFamily: FONT.ui, fontSize: 24, color: C4.cinemaSub }}>
-              <span>一行安装</span>
-              <span style={{ color: C4.blueDark }}>·</span>
-              <span>自动接入四家 Agent</span>
-            </div>
-          </div>
+          );
+        })}
+        <div style={{ position: "absolute", left: 430, top: 620, fontFamily: MONO, fontSize: 68, whiteSpace: "pre", opacity: at(b, 208.2, 0.8) * (1 - clamp01(row * 3)) }}>
+          <span style={{ color: C.blue, fontWeight: 700 }}>{"❯ "}</span><span style={{ fontWeight: 700 }}>vidoc</span><span style={{ fontWeight: 480 }}> browse zhandi1.mp4</span>
         </div>
+        <Step b={b} on={217.6} done={219} cmd="sh install.sh" name="安装" top={478} />
+        <Step b={b} on={219.6} done={221} cmd="vidoc skill" name="接入 Agent" top={640} />
+        <Rise text="任意 Agent" b={b} on={208.4} off={215} size={112} style={{ position: "absolute", left: 84, bottom: 42 }} />
+        <Rise text="无需视频多模态模型" b={b} on={215.8} off={222.3} size={112} style={{ position: "absolute", left: 84, bottom: 42 }} />
       </AbsoluteFill>
-
-      {/* 极短亮场过渡闪，把 04 冰与熔硬切无缝接进象牙高潮 */}
-      {flashOut > 0.01 ? (
-        <AbsoluteFill style={{ background: C4.paperTop, opacity: flashOut * 0.72, pointerEvents: "none" }} />
-      ) : null}
+      <SplitLine line={line} />
     </AbsoluteFill>
   );
 };
