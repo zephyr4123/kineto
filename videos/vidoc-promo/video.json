@@ -1,11 +1,11 @@
 {
   "id": "vidoc-promo",
   "title": "vidoc 宣传片",
-  "description": "",
-  "status": "draft",
+  "description": "vidoc 宣传片：Agent 视频精读。一支视频摊开成时间轴，读成提示词，再生成新画面；四支真实案例左右对照",
+  "status": "published",
   "tags": [],
   "createdAt": "2026-12-20T13:15:00.290Z",
-  "updatedAt": "2026-12-20T15:51:31.821Z",
+  "updatedAt": "2026-12-20T16:23:37.607Z",
   "assets": {
     "fontFraunces": "sha256:177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
     "fontWenkai": "sha256:f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a",
