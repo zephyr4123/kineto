@@ -9,6 +9,7 @@
 
 - **A1 项目名与仓库**：`vidoc`（video → doc），开源免费（MIT 协议），仓库 `github.com/zephyr4123/vidoc`，当前版本 `v1.1.1`（macOS，Python 3.13 自动安装）。
 - **A2 官方 Slogan**：`Make Video the Agents' Domain, Once Again.`（已定，不配副标语；含义：文字、代码、图片先后成为 Agent 的领域，这一次轮到视频）。
+- ⚠️ **2026-12-20 更正**：画面与封面的定位词改为「Agent 视频精读」。「视频理解基础设施」过于抽象，观众无从得知用途；「让 Agent 看懂视频」是动宾句，不宜作名称。封面卖点行改为「提示词逆向 · 无需视频模型 · 开源免费」。README 与仓库简介未改。
 - **A3 一句话定位**：面向任意 Agent 的视频理解基础设施——无需视频多模态模型，只要 Agent 能运行命令、读取图片，装上就能看懂本地视频与音频。
 - **A4 核心愿景**：编写代码已是 Agent 的本能；vidoc 让理解视频同样成为 Agent 的本能，安装即用。
 - **A5 适用对象**：不绑定任何一家模型或客户端，Claude Code、Codex、Antigravity、Pi 等任意支持命令与看图的 Agent 均可直接接入。

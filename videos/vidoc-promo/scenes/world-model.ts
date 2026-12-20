@@ -124,11 +124,13 @@ const wideY = (b: number) => mix(0, ROW_Y - 0.5 + ((baseAt(b) - H / 2) * TAN * 2
 
 const PX = colX(PICK), RX = colX(RUN);
 const STACK = new THREE.Vector3(RX, 1.0, 0.6);
-/** 翻到第几帧：每一帧都先停正、再翻过去 */
-export const runCursor = (b: number) => {
-  const v = 29 * at(b, B.run + 2.6, 4.9, ease.soft), n = Math.floor(v);
-  return Math.min(29, n + at(v - n, 0.45, 0.55, ease.inOut));
-};
+/** 播到第几帧：匀速往前流，只在起止处缓一下 */
+const steady = (t: number) => mix(t, t * t * (3 - 2 * t), 0.6);
+export const runCursor = (b: number) => 29 * at(b, B.run + 2.4, 5.2, steady);
+
+/** 时间轴上的格子放大多少倍正好把格缝盖住 */
+const SHUT = 0.07;
+const gridShut = (b: number) => 1 + SHUT * at(b, B.run, 0.35, ease.soft) * (1 - at(b, B.run + 1.1, 0.9, ease.soft));
 
 export const camAt = (b: number): Cam => {
   if (b < B.frame) {
@@ -209,7 +211,9 @@ export const tilesAt = (b: number): Tile[] => {
       const d = mix(FILL, 9.5, p) + (b - 16) * 0.05;
       out.push({ atlas: 6, cell: 0, x: mix(0, -2.6, p) * (1 + part), y: mix(0, 1.55, p) * (1 + part), z: 12 - d - part * 6, rx: 0.12 * p, ry: 0.5 * p, rz: -0.12 * p - (b - 16) * 0.004, w: 1.6, alpha: (1 - 0.6 * part) * (1 - at(b, B.browse, 0.8)), shadow: p, round: 0.04 * p, lift: 0 });
     }
-    const gone = at(b, B.run + 0.6, 1.5, ease.soft);
+    const gone = at(b, B.run + 0.8, 2.1, ease.inOut);
+    // 甩过去的一拍里格子并拢，免得格缝里的亮底一条条从眼前扫过，停稳了再分开
+    const shut = gridShut(b);
     const coarse = at(b, 23.8, 1, ease.soft) * (1 - at(b, 27.6, 0.8, ease.soft));
     for (const s of seeds) {
       const t = b - B.scatter;
@@ -243,26 +247,26 @@ export const tilesAt = (b: number): Tile[] => {
           if (b > B.run) alpha *= 1 - gone;
         }
       }
-      if (alpha > 0.004) out.push({ atlas: s.atlas, cell: s.cell, x, y, z, rx, ry, rz, w: s.w, alpha, shadow, round, lift, coarse });
+      if (alpha > 0.004) out.push({ atlas: s.atlas, cell: s.cell, x, y, z, rx, ry, rz, w: s.w * shut, alpha, shadow, round, lift, coarse });
     }
     // 原画面：镜头够近之后换成 4K 原图
     const hi = at(b, B.frame + 1.1, 0.6, ease.line) * (1 - at(b, B.run + 0.5, 0.5, ease.line));
-    if (hi > 0) out.push({ atlas: 5, cell: 0, x: PX, y: ROW_Y, z: 0.001, rx: 0, ry: 0, rz: 0, w: 1.6, alpha: hi, shadow: 0, round: 0, lift: 0 });
+    if (hi > 0) out.push({ atlas: 5, cell: 0, x: PX, y: ROW_Y, z: 0.001, rx: 0, ry: 0, rz: 0, w: 1.6 * gridShut(b), alpha: hi, shadow: 0, round: 0, lift: 0 });
   }
   if (b > B.run + 0.8 && b < B.fly + 2.5) {
-    // 一秒里的 30 帧排成一列翻过去：当前帧正对镜头，前后各帧侧身让开，斜劈就在正中一帧一帧张开
-    const open = at(b, B.run + 1.3, 1.9, ease.inOut), dive = at(b, B.fly - 1.2, 2.2, ease.in);
-    const cursor = runCursor(b);
+    // 一秒里的 30 帧：正中永远压着一张完整的画面，只在原位换帧；前后各帧从它背后匀速流向两侧。
+    // 正中不能有空当，否则换帧时亮底会一闪一闪地露出来
+    const open = at(b, B.run + 1.1, 2.1, ease.inOut), dive = at(b, B.fly - 1.2, 2.2, ease.in);
+    const cursor = runCursor(b), now = Math.round(cursor);
     for (let k = 0; k < 30; k++) {
-      const u = k - cursor, a = Math.max(-1, Math.min(1, u));
-      const s = a * (1.5 - 0.5 * a * a);
+      const u = k - cursor, r = clamp01((Math.abs(u) - 0.5) / 1.5), side = r * r * (3 - 2 * r), s = Math.sign(u) * side;
       const spread = 1 + dive * 2.2;
       out.push({
         atlas: 2, cell: k, crop: 0.124,
-        x: mix(RX, STACK.x + (s * 4.5 + u * 0.5) * spread, open), y: mix(ROW_Y, STACK.y, open),
-        z: mix(0.002 * (30 - Math.abs(u)), STACK.z + 2.2 * (1 - Math.abs(s)) - Math.abs(u) * 0.06, open) + dive * 9 * (Math.abs(s) < 0.5 ? 1 : 0.6),
+        x: mix(RX, STACK.x + (s * 4.6 + u * 0.5 * side) * spread, open), y: mix(ROW_Y, STACK.y, open),
+        z: mix(0.002 * (30 - Math.abs(u)), STACK.z + 2.2 * (1 - side) - (k === now ? 0 : 0.05 + Math.abs(u) * 0.06), open) + dive * 9 * mix(1, 0.6, side),
         rx: 0, ry: -s * 1.08 * open * (1 - dive * 0.3), rz: 0, w: mix(1.6, 7.4, open),
-        alpha: at(b, B.run + 0.8, 0.5) * (1 - at(b, B.fly + 0.1, 1.1, ease.line)) * clamp01((17 - Math.abs(u)) / 6), shadow: open * 0.7, round: 0.018, lift: 0,
+        alpha: at(b, B.run + 0.8, 0.5) * (1 - at(b, B.fly + 0.1, 1.1, ease.line)) * clamp01((17 - Math.abs(u)) / 6), shadow: open * 0.7 * (k === now ? 1 : side), round: 0.018, lift: 0,
       });
     }
   }

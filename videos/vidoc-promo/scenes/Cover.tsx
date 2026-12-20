@@ -36,8 +36,8 @@ export const Cover: React.FC = () => {
       ))}
       <div style={{ position: "absolute", left: 84, bottom: tall ? 96 : 84, color: C.ink }}>
         <div style={{ ...SOFT, fontSize: tall ? 250 : 260, lineHeight: 0.95, fontWeight: 660, letterSpacing: "-0.04em", marginLeft: -8 }}>vidoc</div>
-        <div style={{ fontFamily: KAI, fontSize: tall ? 112 : 124, lineHeight: 1.25, whiteSpace: "nowrap" }}>视频理解基础设施</div>
-        <div style={{ fontFamily: KAI, fontSize: tall ? 56 : 64, lineHeight: 1.4, whiteSpace: "nowrap" }}>任意 Agent · 提示词逆向 · 开源免费</div>
+        <div style={{ fontFamily: KAI, fontSize: tall ? 112 : 124, lineHeight: 1.25, whiteSpace: "nowrap" }}>Agent 视频精读</div>
+        <div style={{ fontFamily: KAI, fontSize: tall ? 53 : 64, lineHeight: 1.4, whiteSpace: "nowrap" }}>提示词逆向 · 无需视频模型 · 开源免费</div>
         <div style={{ fontFamily: MONO, fontWeight: 640, fontSize: 34, marginTop: 14, color: C.blue }}>github.com/zephyr4123/vidoc</div>
       </div>
     </AbsoluteFill>

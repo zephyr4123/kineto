@@ -52,7 +52,7 @@ const Logo: React.FC<{ b: number }> = ({ b }) => {
           <span key={i} style={{ ...SOFT, fontSize: 178, lineHeight: "178px", fontWeight: 640, letterSpacing: "-0.035em", color: C.ink, transform: `translateY(${(1 - at(b, 33.6 + i * 0.1, 1.3)) * 115}%)` }}>{ch}</span>
         ))}
       </div>
-      <div style={{ position: "absolute", top: 808, width: W, display: "flex", justifyContent: "center" }}><Rise text="视频理解基础设施" b={b} on={35.6} off={39.2} size={72} color={C.ink} /></div>
+      <div style={{ position: "absolute", top: 808, width: W, display: "flex", justifyContent: "center" }}><Rise text="Agent 视频精读" b={b} on={35.6} off={39.2} size={72} color={C.ink} /></div>
     </AbsoluteFill>
   );
 };

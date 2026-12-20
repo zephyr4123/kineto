@@ -86,7 +86,7 @@ export const Finale: React.FC = () => {
         })}
       </div>
       <div style={{ position: "absolute", top: 800, width: W, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 44, color: C.ink, opacity: at(b, 245.4, 1.2), height: H - 800 }}>
-        <span style={{ fontFamily: KAI, fontSize: 56 }}>视频理解基础设施</span>
+        <span style={{ fontFamily: KAI, fontSize: 56 }}>Agent 视频精读</span>
         <span style={{ fontFamily: MONO, fontWeight: 640, fontSize: 42, color: C.blue }}>github.com/zephyr4123/vidoc</span>
       </div>
     </AbsoluteFill>
