@@ -1,15 +1,15 @@
 <div align="center">
 
-<h1>kineto</h1>
+<h1>Kineto</h1>
 
 <p><b>An agent-first video studio built on <a href="https://www.remotion.dev">Remotion</a>.</b></p>
 <p>Describe a video in plain words. Claude Code or Codex builds it through one CLI,<br/>and every asset and render stays on record.</p>
 
 <a href="https://kineto.zephyrxiang.com/renders/kineto-promo/kineto-promo-714bded14437.mp4">
-  <img src=".github/assets/kineto-teaser.gif" width="820" alt="kineto promo preview: Clawd flies through rings on a rainbow trail, then a quill writes kineto">
+  <img src=".github/assets/kineto-teaser.gif" width="820" alt="Kineto promo preview: Clawd flies through rings on a rainbow trail, then a quill writes kineto">
 </a>
 
-<p><sub>▶ The preview loops without sound. <a href="https://kineto.zephyrxiang.com/renders/kineto-promo/kineto-promo-714bded14437.mp4">Watch the full 55-second promo</a>, made in this repository with kineto.</sub></p>
+<p><sub>▶ The preview loops without sound. <a href="https://kineto.zephyrxiang.com/renders/kineto-promo/kineto-promo-714bded14437.mp4">Watch the full 55-second promo</a>, made in this repository with Kineto.</sub></p>
 
 <p>
 <a href="https://github.com/zephyr4123/kineto/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zephyr4123/kineto/actions/workflows/ci.yml/badge.svg"></a>
@@ -23,11 +23,11 @@
 
 </div>
 
-## ✨ Why kineto
+## ✨ Why Kineto
 
 - AI-made videos are everywhere, yet the way they are made is rarely visible.
 - Coding agents already write Remotion code. Left alone, they guess outdated APIs, scatter files and lose track of what they rendered.
-- kineto gives the agent one CLI as the only way to change records. The creative work, scenes and timelines, stays in plain Remotion.
+- Kineto gives the agent one CLI as the only way to change records. The creative work, scenes and timelines, stays in plain Remotion.
 - You ask in natural language and get a real MP4. This is vibe coding applied to video.
 
 <table>
@@ -183,7 +183,7 @@ npm run ship      # land the current branch on main once CI is green
 
 ## 📄 License
 
-- kineto's own code is released under the [MIT License](LICENSE).
-- kineto is built with [Remotion](https://www.remotion.dev), which has its own license: free for individuals and companies of up to three people, a company license otherwise. See [remotion.pro/license](https://remotion.pro/license). These terms apply to anyone using kineto.
+- Kineto's own code is released under the [MIT License](LICENSE).
+- Kineto is built with [Remotion](https://www.remotion.dev), which has its own license: free for individuals and companies of up to three people, a company license otherwise. See [remotion.pro/license](https://remotion.pro/license). These terms apply to anyone using Kineto.
 - Each asset's license is recorded in `assets/manifest.jsonl`.
 - The shot cards in `shot-library/` come from [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) under the [Apache License 2.0](shot-library/LICENSE); see [shot-library/README.md](shot-library/README.md) for what was copied and what was rewritten.

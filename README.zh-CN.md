@@ -1,15 +1,15 @@
 <div align="center">
 
-<h1>kineto</h1>
+<h1>Kineto</h1>
 
 <p><b>为 coding agent 打造的视频工作室，基于 <a href="https://www.remotion.dev">Remotion</a>。</b></p>
 <p>用自然语言描述一条视频，由 Claude Code 或 Codex 通过一个 CLI 完成制作，<br/>每个素材、每次渲染都有据可查。</p>
 
 <a href="https://kineto.zephyrxiang.com/renders/kineto-promo/kineto-promo-714bded14437.mp4">
-  <img src=".github/assets/kineto-teaser.gif" width="820" alt="kineto 宣传片预览：Clawd 拖着彩虹尾迹穿过光环，随后羽毛笔写出 kineto">
+  <img src=".github/assets/kineto-teaser.gif" width="820" alt="Kineto 宣传片预览：Clawd 拖着彩虹尾迹穿过光环，随后羽毛笔写出 kineto">
 </a>
 
-<p><sub>▶ 预览为无声循环。<a href="https://kineto.zephyrxiang.com/renders/kineto-promo/kineto-promo-714bded14437.mp4">观看 55 秒完整宣传片</a>，该片在本仓库内使用 kineto 制作。</sub></p>
+<p><sub>▶ 预览为无声循环。<a href="https://kineto.zephyrxiang.com/renders/kineto-promo/kineto-promo-714bded14437.mp4">观看 55 秒完整宣传片</a>，该片在本仓库内使用 Kineto 制作。</sub></p>
 
 <p>
 <a href="https://github.com/zephyr4123/kineto/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/zephyr4123/kineto/actions/workflows/ci.yml/badge.svg"></a>
@@ -23,11 +23,11 @@
 
 </div>
 
-## ✨ 为什么做 kineto
+## ✨ 为什么做 Kineto
 
 - 网上用 AI 制作的视频越来越多，但制作过程很少公开。
 - coding agent 已经能编写 Remotion 代码，但缺少约束时会沿用过时的 API、随意放置文件，渲染结束后也不记录产物。
-- kineto 为 agent 提供一个 CLI，作为修改记录的唯一入口；场景与时间线等创作部分仍使用标准 Remotion 编写。
+- Kineto 为 agent 提供一个 CLI，作为修改记录的唯一入口；场景与时间线等创作部分仍使用标准 Remotion 编写。
 - 用自然语言提出需求，得到真实的 MP4，即视频领域的 vibe coding。
 
 <table>
@@ -183,7 +183,7 @@ npm run ship      # CI 通过后把当前分支合进 main
 
 ## 📄 许可证
 
-- kineto 自身的代码以 [MIT 许可证](LICENSE) 发布。
-- kineto 基于 [Remotion](https://www.remotion.dev) 构建。Remotion 有独立的许可证：个人及 3 人以内的公司免费，其他情况需购买公司许可，详见 [remotion.pro/license](https://remotion.pro/license)。使用 kineto 时同样适用这些条款。
+- Kineto 自身的代码以 [MIT 许可证](LICENSE) 发布。
+- Kineto 基于 [Remotion](https://www.remotion.dev) 构建。Remotion 有独立的许可证：个人及 3 人以内的公司免费，其他情况需购买公司许可，详见 [remotion.pro/license](https://remotion.pro/license)。使用 Kineto 时同样适用这些条款。
 - 每个素材的许可证均记录在 `assets/manifest.jsonl` 中。
 - `shot-library/` 中的镜头详情卡来自 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)，采用 [Apache License 2.0](shot-library/LICENSE)；哪些是原样复制、哪些是改写，见 [shot-library/README.md](shot-library/README.md)。
