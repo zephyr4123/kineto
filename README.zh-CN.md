@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/assets/logo.svg" width="112" alt="Kineto 标志">
+
 <h1>Kineto</h1>
 
 <p><b>为 coding agent 打造的视频工作室，基于 <a href="https://www.remotion.dev">Remotion</a>。</b></p>

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/assets/logo.svg" width="112" alt="Kineto logo">
+
 <h1>Kineto</h1>
 
 <p><b>An agent-first video studio built on <a href="https://www.remotion.dev">Remotion</a>.</b></p>
