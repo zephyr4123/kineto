@@ -11,6 +11,7 @@ metadata:
 - **主角是网站本身**：软件与影片作为内容补充，与主角配合出现，不能只有主角
 - **时长不设限**
 - **名字与软件的含义不约束主线**：它们始终是辅助项，不据此推导故事或画面对应
+- **画面与作品内容融为一体，信息密度要高**：影片、界面与数字长在画里；网站与影片均因两者脱节而重做（2026-12-23）
 - **审美与视觉张力优先**：重交互、抓眼；配乐为《DREAM FUNK (梦幻放克)》，整首使用
 - **配色与字体**：朱红对水蓝；Bodoni Moda 斜体配站酷小薇体
 - **画作的来源与取材均不说明**：片中、方案文档与提交信息都不写
@@ -21,3 +22,4 @@ metadata:
 - 不套用宣传片的卖点、钩子与数据做法（[[cover-selling-hooks]]、[[promo-play-to-strengths]]）；画面文字、停留时长与转场的要求照旧（[[video-caption-copy]]、[[video-pacing-lessons]]、[[video-transitions-motion]]）
 - 方案见 `videos/zephyr-monograph/` 的 `brief.md`、`story.md` 与 `storyboard.md`，以文档为准；分工见 [[creative-latitude]]
 - 画面组织参照 [[vidoc-promo-benchmark]]
+- 网站的画作会持续修正，重渲染前核对作品集仓库中画作的改动时间，影片素材须同步更换
