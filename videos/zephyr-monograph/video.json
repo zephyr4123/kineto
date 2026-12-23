@@ -2,10 +2,10 @@
   "id": "zephyr-monograph",
   "title": "Zephyr 作品集",
   "description": "",
-  "status": "review",
+  "status": "published",
   "tags": [],
   "createdAt": "2026-12-23T07:07:05.440Z",
-  "updatedAt": "2026-12-23T14:55:35.623Z",
+  "updatedAt": "2026-12-23T15:03:02.690Z",
   "assets": {
     "horsesPlate": "sha256:728429e50216357ca2b5bf881812ab0ac6ab6db2f6301be7b5d0e07361d3615b",
     "groundH": "sha256:de5510d4572de6fb02044531fa87872aeb00b81acc914c9dfb30dab9c30f0694",
