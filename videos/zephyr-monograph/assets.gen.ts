@@ -125,6 +125,8 @@ export const assets = {
   vSpeak4: "zephyr-monograph/vSpeak4.mp4",
   vTabTo: "zephyr-monograph/vTabTo.mp4",
   vVidoc: "zephyr-monograph/vVidoc.mp4",
+  vVisit: "zephyr-monograph/vVisit.mp4",
+  vVisitTall: "zephyr-monograph/vVisitTall.mp4",
   vZhandiB: "zephyr-monograph/vZhandiB.mp4",
   vZjcB: "zephyr-monograph/vZjcB.mp4",
   whoosh: "zephyr-monograph/whoosh.mp3",

@@ -2,10 +2,10 @@
   "id": "zephyr-monograph",
   "title": "Zephyr 作品集",
   "description": "",
-  "status": "published",
+  "status": "review",
   "tags": [],
   "createdAt": "2026-12-23T07:07:05.440Z",
-  "updatedAt": "2026-12-23T14:26:24.036Z",
+  "updatedAt": "2026-12-23T14:55:35.623Z",
   "assets": {
     "horsesPlate": "sha256:728429e50216357ca2b5bf881812ab0ac6ab6db2f6301be7b5d0e07361d3615b",
     "groundH": "sha256:de5510d4572de6fb02044531fa87872aeb00b81acc914c9dfb30dab9c30f0694",
@@ -136,6 +136,8 @@
     "wingsN": "sha256:4d247c903294a88ef0c3c7d17481b860c79e2f0c4e9a469424e24cd1bd2793b0",
     "vMac": "sha256:89d6dbb0955eb439119f52b335547d982149224176abcea0207d5b7bb1d4859e",
     "vDesk": "sha256:1165d06ab45ea0be5ace9fb861664c1f17b7eada98e871fe8c29ce9c53f71aac",
-    "vPhone": "sha256:3bb1fe689af6838acbcd6598c1c861a60437bc2f84a87ddaaa4960068df5aa7f"
+    "vPhone": "sha256:3bb1fe689af6838acbcd6598c1c861a60437bc2f84a87ddaaa4960068df5aa7f",
+    "vVisit": "sha256:d78857335c5051481553f42a02a05e326fcc0fe1edd041cb9969dd93a2b0cf78",
+    "vVisitTall": "sha256:6aca74da438ee364aeb124007142feaae5bc54e1bc836a78c06cdb2ee3ba9be5"
   }
 }
