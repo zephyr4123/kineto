@@ -110,9 +110,9 @@ export const ribbon: SceneDef = {
       const grab = clamp01((b - 67.05) / 0.2) * (1 - at(b, 70.4, 0.4));
       dab.set(mix(17, a.x, inn), mix(-7, a.y, inn), a.z + 0.25 + (1 - grab) * 1.1, { press: Math.max(pressAt(b, 67.2), grab * 0.55), since: b - 67.2, size: 1.15, lean: [0.3 * pull * (1 - at(b, 70, 0.4)), 0], show: inn * (1 - at(b, 70.5, 0.5)) });
 
-      const x = track(b, [[64, -3.6], [67, 1.4, ease.inOut], [70.4, 2.2], [71.2, 3.4], [76.2, 17.5, ease.line], [78.2, 14, ease.soft], [80, 13.5]]);
+      const x = track(b, [[64, -3.6], [67, 1.9, ease.inOut], [70.4, 2.4], [71.2, 3.4], [76.2, 17.5, ease.line], [78.2, 14, ease.soft], [80, 13.5]]);
       const y = track(b, [[64, 1.7], [67, 0.6, ease.inOut], [71, -1.15], [77, -1.15], [79.2, 0, ease.inOut]]);
-      const z = track(b, [[64, 12.5], [67, 24.5, ease.inOut], [70, 24.5], [72, 21], [77, 21], [80, 20, ease.soft]]);
+      const z = track(b, [[64, 12.5], [67, 26.6, ease.inOut], [70, 26], [72, 21], [77, 21], [80, 20, ease.soft]]);
       cam.set([x, y, z - kick * 0.22], [x + track(b, [[64, 0.6], [70, 0], [72, 0.6], [77, 0.6], [79, 0]]), y, 0], track(b, [[64, -0.05], [67, 0.02], [72, -0.025], [77, -0.025], [79.2, 0]]), 30);
       key.position.set(x - 8, 10, 14);
       key.target.position.set(x, 0, 0);

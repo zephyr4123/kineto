@@ -17,7 +17,8 @@ export const prisms: SceneDef = {
   from: B.prisms,
   to: B.temple,
   images: ["groundH", "groundN", "stoneA", "stoneB", "stoneMap", "stoneN"],
-  clips: [{ key: "vKineto", from: 37.5, to: 48, start: 0 }],
+  // 放慢一点，正好在这一场里放完、不循环；片中那次闪白藏在翻面的时候
+  clips: [{ key: "vKineto", from: 37.5, to: 48, start: 1.1, rate: 0.78 }],
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30);
     const { key } = lights(scene, { span: 15, key: 2.3, fill: 1.5, from: [-8, 7, 15] });

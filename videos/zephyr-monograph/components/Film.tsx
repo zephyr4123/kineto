@@ -62,7 +62,7 @@ class Projector {
     const now = toBeat(frame), defs = this.active(frame);
     await Promise.all([
       ...defs.map((d) => this.stage.ready(d)),
-      ...defs.flatMap((d) => d.clips.filter((c) => now >= c.from - 0.2 && now < c.to + 0.2).map((c) => this.stage.clip(c.key).seek((c.start ?? 0) + Math.max(0, now - c.from) * BEAT_S * (c.rate ?? 1)))),
+      ...defs.flatMap((d) => d.clips.filter((c) => now >= c.from - (c.hold ?? 0.2) && now < c.to + 0.2).map((c) => this.stage.clip(c.key).seek((c.start ?? 0) + Math.max(0, now - c.from) * BEAT_S * (c.rate ?? 1)))),
     ]);
     if (!getRemotionEnvironment().isRendering && this.latest !== frame) return;
     const r = this.stage.r;

@@ -14,8 +14,8 @@ export type SceneDef = {
   from: number;
   to: number;
   images: readonly Asset[];
-  /** 哪几拍用到哪支影片，start 是影片从第几秒起放 */
-  clips: readonly { key: Asset; from: number; to: number; start?: number; rate?: number }[];
+  /** 哪几拍用到哪支影片，start 是影片从第几秒起放；hold 是开播前先停在第一帧多少拍 */
+  clips: readonly { key: Asset; from: number; to: number; start?: number; rate?: number; hold?: number }[];
   /** 第 from 拍起要取另一场的画面，提前载入 */
   peeks?: { id: string; from: number };
   build: (s: Stage) => Draw;

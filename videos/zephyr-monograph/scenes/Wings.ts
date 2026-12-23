@@ -105,7 +105,7 @@ export const wings: SceneDef = {
       });
 
       band.position.set(0, -4.05, 4.7);
-      band.grow(at(b, 112.75, 0.8, ease.soft) * (1 - at(b, 116.5, 0.5, ease.in)));
+      band.grow(at(b, 112.95, 0.7, ease.soft) * (1 - at(b, 116.5, 0.5, ease.in)));
 
       dust.at(b - 111.95, (i, t, o) => {
         if (t < 0) return false;

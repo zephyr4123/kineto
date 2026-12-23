@@ -15,12 +15,12 @@ const every = (n: number, f: (i: number) => Cue) => Array.from({ length: n }, (_
 
 const CUES: Cue[] = [
   // 颜料：触点落下，一笔一笔
-  dab(0.75, 0.5),
-  { src: assets.brushLong, at: 1, peak: 0, gain: 0.34 },
-  ...[4, 6].map((at) => ({ src: assets.brushMid, at, peak: 0, gain: 0.3 })),
-  ...[8, 9, 10, 11].map((at) => ({ src: assets.brushShort, at, peak: 0, gain: 0.26 })),
-  ...[12, 12.5, 13, 13.5, 14, 14.5].map((at) => ({ src: assets.brushShort, at, peak: 0, gain: 0.22 })),
-  { src: assets.brushWide, at: 15.05, peak: 0, gain: 0.4 },
+  dab(0.75, 0.36),
+  { src: assets.brushLong, at: 1, peak: 0, gain: 0.28 },
+  ...[4, 6].map((at) => ({ src: assets.brushMid, at, peak: 0, gain: 0.21 })),
+  ...[8, 9, 10, 11].map((at) => ({ src: assets.brushShort, at, peak: 0, gain: 0.17 })),
+  ...[12, 12.5, 13, 13.5, 14, 14.5].map((at) => ({ src: assets.brushShort, at, peak: 0, gain: 0.15 })),
+  { src: assets.brushWide, at: 15.05, peak: 0, gain: 0.32 },
   // 天马：三次按下，钻进字母
   ...[24, 26, 28].map((at) => dab(at, 0.34)),
   whoosh(31.4, 0.34),
@@ -36,8 +36,8 @@ const CUES: Cue[] = [
   dab(67.2, 0.4),
   whoosh(69.1, 0.34),
   // 水面
-  { src: assets.drop, at: 82, peak: 0.016, gain: 0.34 },
-  { src: assets.drop, at: 83.5, peak: 0.016, gain: 0.26 },
+  { src: assets.drop, at: 82, peak: 0.016, gain: 0.17 },
+  { src: assets.drop, at: 83.5, peak: 0.016, gain: 0.14 },
   { src: assets.whooshLong, at: 89.7, peak: 0.946, gain: 0.5 },
   { src: assets.drop, at: 95.67, peak: 0.016, gain: 0.4 },
   // 网站：五次翻页，六部手机

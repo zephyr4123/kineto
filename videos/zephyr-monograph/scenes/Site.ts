@@ -38,7 +38,7 @@ export const site: SceneDef = {
   to: B.wings,
   images: ["groundH", "groundN"],
   clips: [
-    ...PAGES.map((p, i) => ({ key: `siteDesk${p}` as const, from: when(i) - 0.75, to: 109, start: START[i] })),
+    ...PAGES.map((p, i) => ({ key: `siteDesk${p}` as const, from: when(i) - 0.75, to: 109, start: START[i], hold: 3.4 })),
     ...PAGES.map((p, i) => ({ key: `sitePhone${p}` as const, from: PHONES - 0.1, to: 112.3, start: START[i] * 0.8, rate: 0.8 })),
   ],
   build: (s) => {
