@@ -119,8 +119,9 @@ export const swatch = (s: Stage, w: number, h: number, thin = "#3C0E21", thick =
     uniforms: { uGrow: { value: 0 } },
     head: "uniform float uGrow;",
     color: `float n = texture2D(uGH, vP.xy * vec2(.05, .5) + .2).r - .5, n2 = texture2D(uGH, vP.xy * vec2(.4, .06) + .6).r - .5;
-      float len = vP.x - (uGrow * 1.14 - .05) * ${w.toFixed(3)}, e = min(min(vP.y, ${h.toFixed(3)} - vP.y) + n2 * ${(h * 0.2).toFixed(3)}, vP.x + n * 1.1);
-      if (e < .02 || len + n * 2.2 > 0. || vP.x > ${w.toFixed(3)} + n * 1.2 - .5) discard;`,
+      // 毛边与生长的参差都按牌高算，小牌的字才不会压在边上
+      float len = vP.x - uGrow * ${(w + h * 1.2).toFixed(3)} + ${(h * 0.3).toFixed(3)}, e = min(min(vP.y, ${h.toFixed(3)} - vP.y) + n2 * ${(h * 0.2).toFixed(3)}, vP.x + n * ${(h * 0.6).toFixed(3)});
+      if (e < .02 || len + n * ${(h * 1.2).toFixed(3)} > 0. || vP.x > ${(w - h * 0.2).toFixed(3)} + n * ${(h * 0.6).toFixed(3)}) discard;`,
   });
   m.side = THREE.DoubleSide;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);

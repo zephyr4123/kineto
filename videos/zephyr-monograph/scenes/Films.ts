@@ -85,7 +85,7 @@ export const films: SceneDef = {
         return m as ArtMesh;
       });
       const label = tag(s, `${f.title} ${f.time}`, 0.5);
-      label.position.set(-w / 2 + 0.25, l.tall ? -2.7 : -h / 2 + 0.08, l.tall ? 1.5 : 2.3);
+      label.position.set(-w / 2 + 0.25, l.tall ? -2.32 : -h / 2 + 0.42, l.tall ? 1.5 : 2.3);
       g.add(painting, film, label);
       g.position.set(Math.sin(i * STEP) * FAR, 0, -Math.cos(i * STEP) * FAR);
       g.rotation.y = -i * STEP;
