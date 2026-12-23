@@ -127,5 +127,5 @@ export const assets = {
   vZjcB: "zephyr-monograph/vZjcB.mp4",
   whoosh: "zephyr-monograph/whoosh.mp3",
   whooshLong: "zephyr-monograph/whooshLong.mp3",
-  whooshShort: "zephyr-monograph/whooshShort.mp3",
+  whooshShort: "zephyr-monograph/whooshShort.wav",
 } as const;
