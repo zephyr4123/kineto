@@ -14,6 +14,7 @@ import { Compositions as V_speakmore_promo_2 } from "../videos/speakmore-promo-2
 import { Compositions as V_speakmore_promo_3 } from "../videos/speakmore-promo-3/compositions";
 import { Compositions as V_speakmore_promo_4 } from "../videos/speakmore-promo-4/compositions";
 import { Compositions as V_vidoc_promo } from "../videos/vidoc-promo/compositions";
+import { Compositions as V_zephyr_monograph } from "../videos/zephyr-monograph/compositions";
 
 export const Registry: React.FC = () => {
   return (
@@ -59,6 +60,9 @@ export const Registry: React.FC = () => {
       </Folder>
       <Folder name="vidoc-promo">
         <V_vidoc_promo />
+      </Folder>
+      <Folder name="zephyr-monograph">
+        <V_zephyr_monograph />
       </Folder>
     </>
   );
