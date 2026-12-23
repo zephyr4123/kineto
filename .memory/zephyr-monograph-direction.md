@@ -10,11 +10,13 @@ metadata:
 - **为自己而做、给自己看**：没有甲方与推广目的，以自己的审美为准，当作艺术品打磨
 - **主角是网站本身**：软件与影片作为内容补充，与主角配合出现，不能只有主角
 - **时长不设限**
+- **名字与软件的含义不约束主线**：它们始终是辅助项，不据此推导故事或画面对应
+- **审美与视觉张力优先**：重交互、抓眼；配乐为《DREAM FUNK (梦幻放克)》，整首使用
 - **画作的来源与取材均不说明**：片中、方案文档与提交信息都不写
 
 **Why:** 网站本身即为自己而做；四件软件各自已有宣传片，再讲功能是重复。
 
 **How to apply:**
 - 不套用宣传片的卖点、钩子与数据做法（[[cover-selling-hooks]]、[[promo-play-to-strengths]]）；画面文字、停留时长与转场的要求照旧（[[video-caption-copy]]、[[video-pacing-lessons]]、[[video-transitions-motion]]）
-- 方案见 `videos/zephyr-monograph/` 的 `brief.md` 与 `story.md`，以文档为准；流程见 [[align-before-build]]
+- 方案见 `videos/zephyr-monograph/` 的 `brief.md` 与 `story.md`，以文档为准；分工见 [[creative-latitude]]
 - 画面组织参照 [[vidoc-promo-benchmark]]
