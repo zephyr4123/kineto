@@ -70,7 +70,7 @@ export const paint = (s: Stage, o: PaintOptions) => {
 };
 
 /** 两色大底：若干条斜边把朱红与水蓝切开，边沿被笔触啃出毛茬。
- *  uCut：每条边 (法线角, 位移, 是否启用, 毛茬宽)；uTap：从一点漾开的换色圆 (x, y, 半径, 启用) */
+ *  uCut：每条边 (法线角, 位移, 是否启用, 毛茬宽)；uTap：从一点漾开的换色圆 (x, y, 半径, 启用)；uOnly：只露出这个圆以内的底 */
 export const ground = (s: Stage, o: { width?: number; height?: number; scale?: number; depth?: number } = {}) => {
   const uniforms = {
     uA0: { value: lin(C.redDeep) },
@@ -79,6 +79,7 @@ export const ground = (s: Stage, o: { width?: number; height?: number; scale?: n
     uB1: { value: lin(C.blue) },
     uCut: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
     uTap: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) },
+    uOnly: { value: new THREE.Vector4(0, 0, 0, 0) },
     uDim: { value: 1.16 },
     uRing: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) },
   };
@@ -90,9 +91,10 @@ export const ground = (s: Stage, o: { width?: number; height?: number; scale?: n
     depth: o.depth ?? 0.85,
     rough: 0.46,
     uniforms,
-    head: `uniform vec3 uA0, uA1, uB0, uB1; uniform vec4 uCut[2]; uniform vec4 uTap[3]; uniform float uDim; uniform vec4 uRing[6];`,
+    head: `uniform vec3 uA0, uA1, uB0, uB1; uniform vec4 uCut[2]; uniform vec4 uTap[3]; uniform vec4 uOnly; uniform float uDim; uniform vec4 uRing[6];`,
     color: `
       float bris = texture2D(uGH, pUV * vec2(.9, 3.1) + .37).r - .5;
+      if (uOnly.w > .5 && uOnly.z - length(vP.xy - uOnly.xy) + bris * min(1.6, uOnly.z * .5) < 0.) discard;
       float side = 0.;
       for (int i = 0; i < 2; i++) { vec4 c = uCut[i]; if (c.z > .5) { float d = dot(vP.xy, vec2(cos(c.x), sin(c.x))) - c.y; side = mix(side, 1. - side, smoothstep(-.03, .03, d + bris * c.w)); } }
       for (int i = 0; i < 3; i++) { vec4 c = uTap[i]; if (c.w > .5) { float d = c.z - length(vP.xy - c.xy); side = mix(side, 1. - side, smoothstep(-.03, .03, d + bris * min(1.6, c.z * .5))); } }
@@ -106,7 +108,7 @@ export const ground = (s: Stage, o: { width?: number; height?: number; scale?: n
 };
 
 /** 一笔颜料：垫在小字底下，从左往右抹出来（uGrow 0→1），边沿带毛茬 */
-export const swatch = (s: Stage, w: number, h: number, thin: string = "#3C0E21", thick: string = "#5E1734") => {
+export const swatch = (s: Stage, w: number, h: number, thin = "#3C0E21", thick = "#5E1734") => {
   const m = paint(s, {
     thin,
     thick,

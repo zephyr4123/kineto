@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef } from "react";
 import { getRemotionEnvironment, useCurrentFrame, useDelayRender } from "remotion";
 import * as THREE from "three";
 import { BEAT_S, H, toBeat, W } from "../theme";
-import { SCENES, TRANSITIONS } from "../scenes";
+import { SCENES } from "../scenes";
 import { pass, Stage, target } from "./core";
 
 // 全片一块画布：每一帧先取齐用到的影片画面，再把快门打开的那一小段时间拆成几份各画一次、叠成一帧，
@@ -15,8 +15,6 @@ const SLICES = getRemotionEnvironment().isRendering ? 14 : 1;
 class Projector {
   private stage: Stage;
   private raw = target(4);
-  private a = target(4);
-  private b = target(4);
   private side = target(4);
   private sum = target(0);
   private queue: Promise<void> = Promise.resolve();
@@ -41,21 +39,13 @@ class Projector {
   }
 
   private active(frame: number) {
-    const b0 = toBeat(frame), b1 = toBeat(frame + 1), t = TRANSITIONS.find((x) => b1 >= x.from && b0 < x.to);
-    const cur = SCENES.filter((s) => b1 >= s.from && b0 < s.to);
-    return SCENES.filter((s) => cur.includes(s) || t?.scenes.includes(s.id) || cur.some((c) => c.peeks?.id === s.id && b1 >= c.peeks.from));
+    const b0 = toBeat(frame), b1 = toBeat(frame + 1), cur = SCENES.filter((s) => b1 >= s.from && b0 < s.to);
+    return SCENES.filter((s) => cur.includes(s) || cur.some((c) => c.peeks?.id === s.id && b1 >= c.peeks.from));
   }
 
   private compose(b: number) {
-    const s = this.stage, t = TRANSITIONS.find((x) => b >= x.from && b < x.to);
-    if (t) {
-      s.draw(t.scenes[0])(b, this.a);
-      s.draw(t.scenes[1])(b, this.b);
-      t.mix(s, b, this.a.texture, this.b.texture, this.raw);
-      return;
-    }
     const cur = SCENES.find((x) => b >= x.from && b < x.to) ?? SCENES[SCENES.length - 1];
-    s.draw(cur.id)(b, this.raw);
+    this.stage.draw(cur.id)(b, this.raw);
   }
 
   private async paint(frame: number) {

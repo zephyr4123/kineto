@@ -10,15 +10,15 @@ const len = (from: number, to: number) => Math.min(END, beat(to)) - beat(from);
 export const Compositions: React.FC = () => (
   <>
     <Composition id="zephyr-monograph" component={ZephyrMonograph} durationInFrames={END} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-paint" component={Film} defaultProps={{ from: beat(B.paint) }} durationInFrames={len(B.paint, B.horses)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-horses" component={Film} defaultProps={{ from: beat(B.horses) }} durationInFrames={len(B.horses, B.prisms)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-prisms" component={Film} defaultProps={{ from: beat(B.prisms) }} durationInFrames={len(B.prisms, B.temple)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-temple" component={Film} defaultProps={{ from: beat(B.temple) }} durationInFrames={len(B.temple, B.ribbon)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-ribbon" component={Film} defaultProps={{ from: beat(B.ribbon) }} durationInFrames={len(B.ribbon, B.water)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-water" component={Film} defaultProps={{ from: beat(B.water) }} durationInFrames={len(B.water, B.site)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-site" component={Film} defaultProps={{ from: beat(B.site) }} durationInFrames={len(B.site, B.wings)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-wings" component={Film} defaultProps={{ from: beat(B.wings) }} durationInFrames={len(B.wings, B.letters)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-letters" component={Film} defaultProps={{ from: beat(B.letters) }} durationInFrames={len(B.letters, B.garden)} fps={FPS} width={W} height={H} />
-    <Composition id="zephyr-monograph-garden" component={Film} defaultProps={{ from: beat(B.garden) }} durationInFrames={len(B.garden, B.end)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-eye" component={Film} defaultProps={{ from: beat(B.eye) }} durationInFrames={len(B.eye, B.title)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-title" component={Film} defaultProps={{ from: beat(B.title) }} durationInFrames={len(B.title, B.kineto)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-kineto" component={Film} defaultProps={{ from: beat(B.kineto) }} durationInFrames={len(B.kineto, B.snug)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-snug" component={Film} defaultProps={{ from: beat(B.snug) }} durationInFrames={len(B.snug, B.speakmore)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-speakmore" component={Film} defaultProps={{ from: beat(B.speakmore) }} durationInFrames={len(B.speakmore, B.vidoc)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-vidoc" component={Film} defaultProps={{ from: beat(B.vidoc) }} durationInFrames={len(B.vidoc, B.site)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-site" component={Film} defaultProps={{ from: beat(B.site) }} durationInFrames={len(B.site, B.films)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-films" component={Film} defaultProps={{ from: beat(B.films) }} durationInFrames={len(B.films, B.crowd)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-crowd" component={Film} defaultProps={{ from: beat(B.crowd) }} durationInFrames={len(B.crowd, B.close)} fps={FPS} width={W} height={H} />
+    <Composition id="zephyr-monograph-close" component={Film} defaultProps={{ from: beat(B.close) }} durationInFrames={len(B.close, B.end)} fps={FPS} width={W} height={H} />
   </>
 );

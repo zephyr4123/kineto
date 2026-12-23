@@ -32,16 +32,16 @@ export const toBeat = (f: number) => (f / FPS - LEAD) / BEAT_S;
 export const secBeat = (s: number) => (s - LEAD) / BEAT_S;
 
 export const B = {
-  paint: 0, // 厚颜料被一笔笔拨开
-  horses: 16, // 落拍：天马与片名
-  prisms: 32, // 翻面墙：石像、活人、影片（Kineto）
-  temple: 48, // 神殿（Snug）
-  ribbon: 64, // 退段：飘带（Speakmore）
-  water: 80, // 水面（Vidoc）
-  site: 96, // 第二次落拍：网站本身
-  wings: 112, // 影片作羽
-  letters: 128, // 六个字母，六幅画
-  garden: 144, // 花园，落版
+  eye: 0, // 睁眼：瞳孔成为触点，虹膜里映出十六支影片
+  title: 16, // 落拍：天马、片名与五个数字
+  kineto: 32, // 石像活过来，胶片拉出画外
+  snug: 48, // 屏幕立成神殿，手机不动、天地更换
+  speakmore: 64, // 退段：口述的碎布缝成一句
+  vidoc: 80, // 水面两侧，原片与复刻
+  site: 96, // 第二次落拍：网站，一屏套一屏
+  films: 112, // 十六支影片围成一圈
+  crowd: 128, // 画中人物汇聚，四个名字
+  close: 144, // 闭眼，落版
   end: 162.45,
 } as const;
 

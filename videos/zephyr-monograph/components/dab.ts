@@ -18,14 +18,14 @@ export const makeDab = (s: Stage, radius = 0.42, color = { thin: "#4A0F2A", thic
   // 边缘不是正圆：像刮刀点下去的一团
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), a = Math.atan2(y, x), k = 1 + 0.05 * Math.sin(a * 3 + 1) + 0.018 * Math.sin(a * 7);
+    const x = p.getX(i), y = p.getY(i), a = Math.atan2(y, x), k = 1 + 0.022 * Math.sin(a * 3 + 1) + 0.008 * Math.sin(a * 7);
     p.setXY(i, x * k, y * k);
   }
   geo.computeVertexNormals();
-  const body = new THREE.Mesh(geo, paint(s, { ...color, scale: 0.2, depth: 0.22, rough: 0.14, envMapIntensity: 1.7, side: THREE.DoubleSide }));
+  const body = new THREE.Mesh(geo, paint(s, { ...color, scale: 0.2, depth: 0.1, rough: 0.1, envMapIntensity: 1.7, side: THREE.DoubleSide }));
   body.castShadow = true;
   const ringMat = new THREE.MeshStandardMaterial({ color: C.cream, transparent: true, roughness: 0.4, envMap: s.env, envMapIntensity: 0.6 });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 10, 80), ringMat);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.032, 10, 90), ringMat);
   const g = new THREE.Group() as Dab;
   g.add(body, ring);
   g.set = (x, y, z, o = {}) => {

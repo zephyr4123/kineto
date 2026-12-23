@@ -66,29 +66,47 @@ export const word = (text: string, face: Face, o: LetterStyle, front: THREE.Mate
   return group as unknown as Word;
 };
 
-/** 名牌：大字是软件名，下面一行小字垫在一笔颜料上。进场在 on 拍，离场在 off 拍 */
+export type Tag = THREE.Group & { set: (b: number, on: number, off: number) => void; width: number };
+type Tone = { ink?: [string, string]; back?: [string, string] };
+
+/** 标签：一行字垫在一笔颜料上，原点在字的左下。颜料先抹开，字随后逐个落下 */
+export const tag = (s: Stage, text: string, size: number, tone: Tone = {}): Tag => {
+  const [thin, thick] = tone.ink ?? ["#F6DCCB", "#FFF6EE"], line = word(text, "han", { size, depth: 0.09 * size, track: 0.06 }, paint(s, { thin, thick, scale: 0.2, depth: 0.7, rough: 0.42 }), paint(s, { thin: "#7A1A2C", thick: "#A32B3C", scale: 0.2, depth: 0.6 }));
+  const back = swatch(s, line.userData.width + size * 1.5, size * 1.75, ...(tone.back ?? [])), g = new THREE.Group() as Tag;
+  line.position.z = 0.19 * size;
+  back.position.set(line.userData.width / 2 - 0.03 * size, 0.38 * size, 0);
+  g.add(line, back);
+  g.width = line.userData.width;
+  g.set = (b, on, off) => {
+    g.visible = b > on && b < off + 0.55;
+    if (!g.visible) return;
+    back.grow(at(b, on, 0.4, ease.soft) * (1 - at(b, off, 0.5, ease.in)));
+    line.userData.letters.forEach((l, i) => {
+      const from = on + 0.1 + i * Math.min(0.05, 0.3 / line.userData.letters.length), t = spring(b, from, 1.1, 6);
+      l.position.set(l.userData.x, mix(0.5 * size, 0, t), mix(2.2 * size, 0, t));
+      l.scale.setScalar(Math.max(0.001, Math.min(1, t * 1.4)) * (1 - at(b, off, 0.4, ease.in)));
+      l.visible = b > from && b < off + 0.4;
+    });
+  };
+  return g;
+};
+
+/** 名牌：大字是软件名，下面一行标签写它是什么。进场在 on 拍，离场在 off 拍 */
 export const nameplate = (s: Stage, name: string, note: string, o: { size?: number; note?: number } = {}) => {
-  const size = o.size ?? 3.3, k = o.note ?? 1.02, front = paint(s, { thin: "#F6DCCB", thick: "#FFF6EE", scale: 0.2, depth: 0.7, rough: 0.42 }), side = paint(s, { thin: "#7A1A2C", thick: "#A32B3C", scale: 0.2, depth: 0.6 });
-  const big = word(name, "latin", { size, depth: size * 0.15 }, front, side), small = word(note, "han", { size: k, depth: 0.1, track: 0.06 }, front, side);
-  const back = swatch(s, small.userData.width + k * 1.5, k * 1.75), g = new THREE.Group();
-  small.position.set(0.05, -k * 1.95, 0.25);
-  back.position.set(small.userData.width / 2 + 0.02, -k * 1.57, 0.06);
-  g.add(big, small, back);
+  const size = o.size ?? 3.3, k = o.note ?? 1.02, big = word(name, "latin", { size, depth: size * 0.15 }, paint(s, { thin: "#F6DCCB", thick: "#FFF6EE", scale: 0.2, depth: 0.7, rough: 0.42 }), paint(s, { thin: "#7A1A2C", thick: "#A32B3C", scale: 0.2, depth: 0.6 }));
+  const small = tag(s, note, k), g = new THREE.Group();
+  small.position.set(0.05, -k * 1.95, 0.06);
+  g.add(big, small);
   const set = (b: number, on: number, off: number) => {
     g.visible = b > on && b < off + 1.6;
+    if (!g.visible) return;
     big.userData.letters.forEach((l, i) => {
       const t = spring(b, on + i * 0.085, 0.9, 3.6), out = at(b, off + i * 0.05, 0.85, ease.in);
       l.position.set(l.userData.x, mix(-9, 0, t) + out * 13, 0);
       l.rotation.set(mix(-1.2, 0, t), 0, mix(0.5, 0, t));
       l.visible = b > on + i * 0.085;
     });
-    back.grow(at(b, on + 0.7, 0.7, ease.soft) * (1 - at(b, off, 0.5, ease.in)));
-    small.userData.letters.forEach((l, i) => {
-      const t = spring(b, on + 0.95 + i * 0.045, 0.9, 4.4);
-      l.position.set(l.userData.x, mix(0.5, 0, t), mix(2.4, 0, t));
-      l.scale.setScalar(Math.max(0.001, Math.min(1, t * 1.4)) * (1 - at(b, off, 0.4, ease.in)));
-      l.visible = b > on + 0.95 + i * 0.045 && b < off + 0.4;
-    });
+    small.set(b, on + 0.7, off);
   };
-  return Object.assign(g, { set, width: Math.max(big.userData.width, small.userData.width) });
+  return Object.assign(g, { set, width: Math.max(big.userData.width, small.width) });
 };
