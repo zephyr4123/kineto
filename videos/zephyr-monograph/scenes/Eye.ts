@@ -19,7 +19,7 @@ export const eye: SceneDef = {
   from: B.eye,
   to: B.title,
   images: ["groundH", "groundN", "coverByrA", "coverByrB"],
-  clips: [{ key: "vAll", from: 7.9, to: 16, start: 0.4 }],
+  clips: [{ key: "vAll", from: 7.9, to: 16, start: 0.4, rate: 0.9 }],
   peeks: { id: "title", from: 14.6 },
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30);

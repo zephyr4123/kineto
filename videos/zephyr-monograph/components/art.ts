@@ -26,6 +26,8 @@ export type ArtOptions = {
   /** 画布毛边有多宽（单位长度），0 为齐边 */
   rag?: number;
   geometry?: THREE.BufferGeometry;
+  /** 取样前先挪动 q（水面晃动用） */
+  warp?: string;
   /** 附加的着色器：可改 P（画面颜色）与 shot（屏幕画面），q 是整幅画里的位置 */
   head?: string;
   color?: string;
@@ -65,16 +67,18 @@ export const art = (s: Stage, map: THREE.Texture, height: number, o: ArtOptions 
     ...(o.into ? { uInto: { value: o.into.map }, uOrder: { value: o.into.order } } : {}),
     ...o.uniforms,
   };
+  // 同一支影片只占一个贴图位
+  const shots = [...new Set(panes.map((p) => p.map))], pick = panes.map((p) => shots.indexOf(p.map));
+  shots.forEach((t, i) => (u[`uShot${i}`] = { value: t }));
   panes.forEach((p, i) => {
     u[`uQuad${i}`] = { value: project(p.quad) };
-    u[`uShot${i}`] = { value: p.map };
     u[`uWin${i}`] = { value: new THREE.Vector4(...(p.window ?? [0, 0, 1, 1])) };
   });
   const body = `
-    vec2 q = uBox.xy + vMapUv * uBox.zw; vec3 P = diffuseColor.rgb, shot = vec3(0.); float screen = 0.;
+    vec2 q = uBox.xy + vMapUv * uBox.zw; ${o.warp ?? ""} vec3 P = ${o.warp ? "texture2D(map, (q - uBox.xy) / uBox.zw).rgb" : "diffuseColor.rgb"}, shot = vec3(0.); float screen = 0.;
     ${o.into ? "{ float ord = texture2D(uOrder, q).r; P = mix(P, texture2D(uInto, vMapUv).rgb, smoothstep(ord, ord + .06, uLife * 1.07)); }" : ""}
     float ink = lumaOf(P);
-    ${panes.map((_, i) => `{ vec3 h = uQuad${i} * vec3(q, 1.); vec2 w = h.xy / h.z; if (h.z > 0. && w.x > -.02 && w.x < 1.02 && w.y > -.02 && w.y < 1.02) { screen = smoothstep(.26, .1, ink); shot = texture2D(uShot${i}, uWin${i}.xy + clamp(w, .002, .998) * uWin${i}.zw).rgb * screen * uOn[${i}]; } }`).join("\n")}
+    ${panes.map((_, i) => `{ vec3 h = uQuad${i} * vec3(q, 1.); vec2 w = h.xy / h.z; if (h.z > 0. && w.x > -.02 && w.x < 1.02 && w.y > -.02 && w.y < 1.02) { screen = smoothstep(.26, .1, ink); shot = texture2D(uShot${pick[i]}, uWin${i}.xy + clamp(w, .002, .998) * uWin${i}.zw).rgb * screen * uOn[${i}]; } }`).join("\n")}
     ${o.color ?? ""}
     ${o.rag ? `{ vec2 z = vMapUv * vec2(${width.toFixed(3)}, ${height.toFixed(3)}); float e1 = texture2D(uGH, z * vec2(.03, .16)).r - .5, e2 = texture2D(uGH, z.yx * vec2(.03, .16) + .4).r - .5; if (min(min(z.x, ${width.toFixed(3)} - z.x) + e1 * ${(o.rag * 2).toFixed(3)}, min(z.y, ${height.toFixed(3)} - z.y) + e2 * ${(o.rag * 2).toFixed(3)}) < ${(o.rag * 0.6).toFixed(3)}) discard; }` : ""}
     P *= uTint; diffuseColor.rgb = P * uLit; diffuseColor.a *= uFade;`;
@@ -89,7 +93,8 @@ export const art = (s: Stage, map: THREE.Texture, height: number, o: ArtOptions 
         `#include <common>
         uniform vec4 uBox; uniform vec2 uTexel; uniform float uLit, uRelief, uLife, uWave, uFade; uniform float uOn[${MAX}]; uniform vec3 uTint; uniform sampler2D uGH;
         ${o.into ? "uniform sampler2D uInto, uOrder;" : ""}
-        ${panes.map((_, i) => `uniform mat3 uQuad${i}; uniform sampler2D uShot${i}; uniform vec4 uWin${i};`).join(" ")}
+        ${panes.map((_, i) => `uniform mat3 uQuad${i}; uniform vec4 uWin${i};`).join(" ")}
+        ${shots.map((_, i) => `uniform sampler2D uShot${i};`).join(" ")}
         float lumaOf(vec3 c){ return dot(pow(max(c, 0.), vec3(.4545)), vec3(.299, .587, .114)); }
         ${o.head ?? ""}`,
       )
@@ -101,7 +106,7 @@ export const art = (s: Stage, map: THREE.Texture, height: number, o: ArtOptions 
       )
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = P * (1. - uLit) + shot * uTint;");
   };
-  m.customProgramCacheKey = () => ["art", panes.length, !!o.into, o.rag ? [o.rag, width, height] : 0, o.head, o.color].join("|");
+  m.customProgramCacheKey = () => ["art", pick.join(), !!o.into, o.rag ? [o.rag, width, height] : 0, o.head, o.warp, o.color].join("|");
   const mesh = new THREE.Mesh(o.geometry ?? new THREE.PlaneGeometry(width, height, o.sway ? 24 : 1, o.sway ? 24 : 1), m) as unknown as ArtMesh;
   mesh.castShadow = o.cast ?? true;
   mesh.receiveShadow = true;

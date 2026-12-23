@@ -91,6 +91,21 @@ export class Stage {
     this.images.set(key, t);
   }
 
+  /** 放完的场景收起来：场景与只有它用到的贴图都释放，往回跳时会重新载入 */
+  keep(defs: readonly SceneDef[], all: readonly SceneDef[]) {
+    const stay = new Set(defs.map((d) => d.id)), used = new Set(defs.flatMap((d) => d.images));
+    for (const d of all) {
+      if (stay.has(d.id) || !this.draws.has(d.id)) continue;
+      this.draws.delete(d.id);
+      this.waiting.delete(d.id);
+      for (const k of d.images) {
+        if (used.has(k)) continue;
+        this.images.get(k)?.dispose();
+        this.images.delete(k);
+      }
+    }
+  }
+
   /** 在画好的画面上再叠一层，不受前面的遮挡影响（名牌用） */
   overlay(out: THREE.WebGLRenderTarget, scene: THREE.Scene, camera: THREE.Camera) {
     this.r.autoClear = false;

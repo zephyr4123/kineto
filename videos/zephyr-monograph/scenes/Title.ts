@@ -38,12 +38,15 @@ const star = () => {
   return new THREE.ExtrudeGeometry(p, { depth: 0.22, bevelEnabled: true, bevelSize: 0.13, bevelThickness: 0.13, bevelSegments: 3 });
 };
 
+/** 四个人各握一根绳：[左 0 右 1, 绳头在这组人里的位置] */
+const GRIPS = [[0, -0.19, 2.06], [0, 1.27, 2.06], [1, -1.08, 2], [1, 0.14, 2]] as const;
+
 export const title: SceneDef = {
   id: "title",
   from: B.title,
   to: B.kineto,
   images: ["groundH", "groundN", "horsesPlate", "cutCoral", "cutGrey", "cutCream", "cutLilac", "coverByrA", "coverByrB", "cutStarman", "cutKeystone", "cutPullL", "cutPullR", "logoKineto", "logoSnug", "logoSpeakmore", "logoVidoc"],
-  clips: [{ key: "vAll", from: 23, to: 32, start: 0.6, hold: 1 }],
+  clips: [{ key: "vAll", from: 23, to: 32, start: 0.6, rate: 0.75, hold: 1 }],
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30);
     const { key } = lights(scene, { span: 15, key: 2.5, fill: 1.5, from: [-9, 10, 15] });
@@ -101,9 +104,9 @@ export const title: SceneDef = {
     stars.castShadow = true;
     stars.frustumCulled = false;
     scene.add(stars);
-    const stone = art(s, s.tex("cutKeystone"), 4.6, { relief: 1.4 }), left = art(s, s.tex("cutPullL"), 5.4), right = art(s, s.tex("cutPullR"), 5.2);
+    const stone = art(s, s.tex("cutKeystone"), 4.6, { relief: 1.4 }), left = art(s, s.tex("cutPullL"), 4.3), right = art(s, s.tex("cutPullR"), 4.2);
     scene.add(stone, left, right);
-    const cord = paint(s, { thin: "#8A5A34", thick: "#D9A66A", scale: 0.4, depth: 0.8 }), ropes = [0, 1].map(() => {
+    const cord = paint(s, { thin: "#8A5A34", thick: "#D9A66A", scale: 0.4, depth: 0.8 }), ropes = GRIPS.map(() => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1, 8), cord);
       m.castShadow = true;
       scene.add(m);
@@ -220,13 +223,14 @@ export const title: SceneDef = {
         stone.position.set(0.1, mix(10.5, 4.9, Math.min(1, pull * 0.45 + drop * 0.55)) + rest + lift * 9, 0.3);
         stone.rotation.z = 0.05 * Math.sin(b * 5) * (1 - drop) + 0.02 * hit(b, TLOAD + 1, 0.5);
         const lean = drop * (1 - at(b, TLOAD + 1, 0.5)) * 0.1;
-        left.position.set(mix(-17, -8.1, pull) - lift * 14, -3.6, 1.9);
-        right.position.set(mix(17, 8.3, pull) + lift * 14, -3.7, 2.1);
+        left.position.set(mix(-16, -6.5, pull) - lift * 14, -3.1, 1.9);
+        right.position.set(mix(16, 6.6, pull) + lift * 14, -3.15, 2.1);
         left.rotation.z = 0.04 + lean;
         right.rotation.z = -0.04 - lean;
         p1.copy(stone.position).add(p0.set(0, 2, 0));
-        rope(ropes[0], p0.set(left.position.x + 1.9, left.position.y + 2.5, 1.9), p1);
-        rope(ropes[1], p0.set(right.position.x - 2.2, right.position.y + 2.4, 2.1), p1);
+        left.updateMatrixWorld();
+        right.updateMatrixWorld();
+        GRIPS.forEach(([n, x, y], i) => rope(ropes[i], (n ? right : left).localToWorld(p0.set(x, y, 0)), p1));
       }
 
       // 22 万视频浏览：满屏的眼睛睁开，眼里都是影片

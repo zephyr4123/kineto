@@ -12,8 +12,8 @@ export type Eyeball = ArtMesh & {
   /** 虹膜半径 */
   iris: number;
   heat: (base: number, x: number, y: number, reach: number, rim: number) => void;
-  /** 映出第 n 支影片，grow 是从瞳孔往外换到多大，show 是映得多清楚 */
-  film: (n: number, grow: number, show: number) => void;
+  /** 映出第 n 支影片，grow 是从瞳孔往外换到多大，show 是映得多清楚，past 是换之前那支 */
+  film: (n: number, grow: number, show: number, past?: number) => void;
 };
 
 /** full 是整幅画的高；原点在虹膜中心。socket 表示只留眼形，眼皮由 uLid（0 合 1 睁）开合 */
@@ -77,9 +77,9 @@ export const eyeball = (s: Stage, full: number, o: { socket?: boolean; lit?: num
     u.uHeat.value = base;
     u.uTap.value.set(x, y, reach, rim);
   };
-  m.film = (n, grow, show) => {
+  m.film = (n, grow, show, past = Math.max(0, n - 1)) => {
     u.uNow.value.set(...cell(n));
-    u.uPast.value.set(...cell(Math.max(0, n - 1)));
+    u.uPast.value.set(...cell(past));
     u.uGrow.value = grow;
     u.uFilm.value = show;
   };

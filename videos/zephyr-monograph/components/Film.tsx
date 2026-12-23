@@ -3,7 +3,7 @@ import { getRemotionEnvironment, useCurrentFrame, useDelayRender } from "remotio
 import * as THREE from "three";
 import { BEAT_S, H, toBeat, W } from "../theme";
 import { SCENES } from "../scenes";
-import { pass, Stage, target } from "./core";
+import { type Asset, pass, Stage, target } from "./core";
 
 // 全片一块画布：每一帧先取齐用到的影片画面，再把快门打开的那一小段时间拆成几份各画一次、叠成一帧，
 // 快动作因此有真实的拖影，边缘也更平滑。
@@ -44,15 +44,20 @@ class Projector {
   }
 
   private compose(b: number) {
-    const cur = SCENES.find((x) => b >= x.from && b < x.to) ?? SCENES[SCENES.length - 1];
+    const cur = SCENES.find((x) => b < x.to) ?? SCENES[SCENES.length - 1];
     this.stage.draw(cur.id)(b, this.raw);
   }
 
   private async paint(frame: number) {
     const now = toBeat(frame), defs = this.active(frame);
+    // 前后两拍里会用到的都留着，免得换场处来回载入
+    this.stage.keep(SCENES.filter((s) => defs.includes(s) || (now > s.from - 2 && now < s.to + 2)), SCENES);
+    // 交接处两场可能同时用到一支影片：先合并，同一支只取一个时刻
+    const want = new Map<Asset, number>();
+    for (const c of defs.flatMap((d) => d.clips)) if (now >= c.from - (c.hold ?? 0.2) && now < c.to + 0.2) want.set(c.key, (c.start ?? 0) + Math.max(0, now - c.from) * BEAT_S * (c.rate ?? 1));
     await Promise.all([
       ...defs.map((d) => this.stage.ready(d)),
-      ...defs.flatMap((d) => d.clips.filter((c) => now >= c.from - (c.hold ?? 0.2) && now < c.to + 0.2).map((c) => this.stage.clip(c.key).seek((c.start ?? 0) + Math.max(0, now - c.from) * BEAT_S * (c.rate ?? 1)))),
+      ...[...want].map(([key, t]) => this.stage.clip(key).seek(t)),
     ]);
     if (!getRemotionEnvironment().isRendering && this.latest !== frame) return;
     const r = this.stage.r;

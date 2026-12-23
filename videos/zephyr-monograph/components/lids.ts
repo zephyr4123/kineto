@@ -9,7 +9,7 @@ const NX = 150, NY = 26;
 
 export type Lids = THREE.Group & { set: (open: number, b: number, o?: { x?: number; y?: number; w?: number; h?: number; tilt?: number }) => void; seam: (x: number, b: number) => number };
 
-export const makeLids = (s: Stage, o: { half?: number; reach?: number; lashes?: number } = {}): Lids => {
+export const makeLids = (s: Stage, o: { half?: number; reach?: number; lashes?: number; /** 上眼皮的薄厚两色，垫字时用深一些的 */ red?: readonly [string, string] } = {}): Lids => {
   const half = o.half ?? 17, reach = o.reach ?? 15, g = new THREE.Group() as Lids;
   const seam = (x: number, b: number) => 0.85 * Math.sin(x * 0.17 + 0.5 + b * 0.02) + 0.22 * Math.sin(x * 0.46 + 1.3);
   g.seam = seam;
@@ -25,7 +25,7 @@ export const makeLids = (s: Stage, o: { half?: number; reach?: number; lashes?: 
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     geo.setIndex(idx);
-    const tone = dir > 0 ? { thin: "#C23424", thick: "#FA6E50" } : { thin: "#2A7FB2", thick: "#66C2E8" };
+    const tone = dir > 0 ? { thin: o.red?.[0] ?? "#C23424", thick: o.red?.[1] ?? "#FA6E50" } : { thin: "#2A7FB2", thick: "#66C2E8" };
     const mesh = new THREE.Mesh(geo, paint(s, { ...tone, space: "uv", span: [half * 2, reach], scale: 0.062, depth: 1.15, rough: 0.4, side: THREE.DoubleSide }));
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.frustumCulled = false;
@@ -93,12 +93,13 @@ export const makeLids = (s: Stage, o: { half?: number; reach?: number; lashes?: 
     for (const [dir, m] of [[1, upper], [-1, lower]] as const) {
       for (let i = 0; i < count; i++) {
         const t = ((i + 0.5 + 0.7 * (rnd(i, dir + 5) - 0.5)) / count) * 2 - 1, x = cx + t * w * (1.02 + over), y = edge(x, dir), long = 0.62 + 0.55 * rnd(i, dir + 9);
-        const len = dir > 0 ? long * mix(1, 0.85, k) : long * 0.62 * clamp01(k * 2.4);
+        /** 下睫毛等眼睛睁开些才长，粗细与长短一起，不留短茬 */
+        const grown = dir > 0 ? 1 : clamp01((k - 0.2) / 0.3), len = long * (dir > 0 ? mix(1, 0.85, k) : 0.62 * grown);
         d.position.set(x, y + dir * mix(0.05, 0.3, k), mix(0.55, 1.2, k));
         // 合上时垂在下眼皮上，睁开后整排翻上去
         d.rotation.order = "ZXY";
         d.rotation.set(dir > 0 ? mix(0.1, -2.55, k) + 0.05 * Math.sin(b * 1.4 + i) : 0.05, 0, (dir > 0 ? mix(1, -1, k) : 1) * t * 0.62 + (rnd(i, dir + 14) - 0.5) * 0.26);
-        d.scale.set(mix(0.8, 1.1, rnd(i, 3)), len, Math.max(0.01, len));
+        d.scale.set(mix(0.8, 1.1, rnd(i, 3)) * Math.max(0.001, grown), Math.max(0.001, len), Math.max(0.01, len));
         d.updateMatrix();
         m[i < count / 2 ? 0 : 1].setMatrixAt(i % (count / 2), d.matrix);
       }

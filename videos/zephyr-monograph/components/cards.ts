@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { clamp01 } from "../theme";
 import { type Stage } from "./core";
 
 // 画与影片的载体：抠出来的画中人物、带厚度的画板。
@@ -70,40 +69,6 @@ export const panel = (s: Stage, map: THREE.Texture, w: number, h: number, o: { r
   };
   const mesh = new THREE.Mesh(o.geometry ?? new THREE.PlaneGeometry(w, h, o.bend ? 24 : 1, o.bend ? 8 : 1), m) as unknown as Panel;
   mesh.castShadow = o.shadow ?? true;
-  mesh.u = u;
-  return mesh;
-};
-
-/** 活的画：a 变成 b，由 life 与触点推着走，笔触先后按次序图 */
-export const LIVING_HEAD = `uniform sampler2D uTa, uTb, uTm; uniform float uLife; uniform vec4 uBox; uniform vec2 uTouch; uniform float uReach;
-vec3 living(vec2 q){ vec3 m = texture2D(uTm, q).rgb; float ord = clamp(m.ORDER, 0., 1.);
-  float k = smoothstep(ord, ord + .07, uLife * 1.08); float n = texture2D(uGH, q * vec2(1.6, 3.2)).r - .5;
-  float near = 1. - smoothstep(uReach - .12, uReach, length((q - uTouch) * vec2(1.5, 1.)) + n * .14); k = max(k, near);
-  return mix(texture2D(uTa, q).rgb, texture2D(uTb, q).rgb, k); }`;
-
-/** 等比铺满：画面 iw×ih 铺进 w×h 时取的贴图窗口；focus 是取景中心，zoom>1 拉近 */
-export const cover = (iw: number, ih: number, w: number, h: number, focus: [number, number] = [0.5, 0.5], zoom = 1): [number, number, number, number] => {
-  const k = Math.min(iw / w, ih / h) / zoom, sx = (w * k) / iw, sy = (h * k) / ih;
-  return [clamp01(Math.min(1 - sx, Math.max(0, focus[0] - sx / 2))), clamp01(Math.min(1 - sy, Math.max(0, focus[1] - sy / 2))), sx, sy];
-};
-
-export type Living = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> & { u: Record<string, THREE.IUniform> };
-/** 会变的画：触点碰到的地方先变，life 走到 1 时整幅变完。order 取次序图的哪一路，reverse 表示从大到小 */
-export const livingPanel = (s: Stage, k: { a: THREE.Texture; b: THREE.Texture; map: THREE.Texture; n?: THREE.Texture; order?: "r" | "b" }, w: number, h: number, crop: [number, number, number, number], geometry?: THREE.BufferGeometry): Living => {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.55, envMap: s.env, envMapIntensity: 0.25, side: THREE.DoubleSide });
-  const u: Record<string, THREE.IUniform> = { uTa: { value: k.a }, uTb: { value: k.b }, uTm: { value: k.map }, uTn: { value: k.n ?? s.tex("groundN") }, uGH: { value: s.tex("groundH") }, uLife: { value: 0 }, uTouch: { value: new THREE.Vector2(0.5, 0.5) }, uReach: { value: -0.2 }, uCrop: { value: new THREE.Vector4(...crop) }, uLit: { value: 0.5 } };
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vQ; uniform vec4 uCrop;").replace("#include <begin_vertex>", "#include <begin_vertex>\n vQ = uCrop.xy + uv * uCrop.zw;");
-    sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec2 vQ; uniform sampler2D uGH, uTn; uniform float uLit;\n${LIVING_HEAD.replace("ORDER", k.order ?? "r").replace(" uniform vec4 uBox;", "")}`)
-      .replace("#include <map_fragment>", "vec3 L = living(vQ); if (!gl_FrontFacing) L = vec3(1., .9, .83) * .8; diffuseColor.rgb = L * uLit;")
-      .replace("#include <normal_fragment_maps>", "{ vec3 pn = texture2D(uTn, vQ).xyz * 2. - 1.; normal = normalize(normal + (viewMatrix * vec4(pn.xy * .5, 0., 0.)).xyz); }")
-      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = L * (1. - uLit);");
-  };
-  m.customProgramCacheKey = () => `living-${k.order ?? "r"}`;
-  const mesh = new THREE.Mesh(geometry ?? new THREE.PlaneGeometry(w, h), m) as unknown as Living;
-  mesh.castShadow = mesh.receiveShadow = true;
   mesh.u = u;
   return mesh;
 };
