@@ -14,5 +14,6 @@ metadata:
 - 可以写约束（不画真实企业标志、合作方图标不置灰等）与原则（[[see-without-reading]]、明暗交替 [[video-transitions-motion]]），作为选卡依据
 - 开工后按镜头库 skill 的步骤选镜头：读文字概述给出候选，用户在看板上确定，再读详情卡与源码实现
 - 仅适用于用户指定参考库的片子；未指定时仍在方案中列出衔接表
+- 不写画面不等于不写主线：方案须先定下贯穿全片的主线与镜间关系，再挑镜头；缺少这一步时逐镜拼装，观感如同 PPT（vidoc-promo 第 1 版，2026-12-20，见 [[vidoc-promo-benchmark]]）
 
 相关：[[snug-todesk-direction]]、[[align-before-build]]

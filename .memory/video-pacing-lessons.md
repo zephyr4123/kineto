@@ -1,19 +1,19 @@
 ---
 name: video-pacing-lessons
-description: 对照 shotcraft 审美准则复盘 Snug × ToDesk 片所得的差距，供下一支宣传片在方案、制作与交付前落实
+description: 对照审美准则复盘 Snug × ToDesk 与 vidoc 两支片所得的差距，供下一支宣传片在方案、制作与交付前落实
 metadata:
   type: feedback
 ---
 
-Snug × ToDesk 片已发布，不再修改；以下差距在下一支宣传片中落实（2026-12-12 确定）。
+以下差距由 Snug × ToDesk 片复盘得出（2026-12-12）。vidoc-promo 复查结果（2026-12-22）：结尾响度为全片最高，已落实；停留时长与网址字号仍未落实。两支片均已发布，不再修改，留待下一支片。
 
-- **停留**：关键数字与字卡停稳后不少于 1 秒再切换。该片「50 亿+」「40 万+」仅停约 0.65 秒。
-- **信息密度**：增加条目时同步加时长或删减其他条目。该片四项免费、七项限免各仅 1.7 秒。
+- **停留**：关键数字与字卡停稳后不少于 1 秒再切换。ToDesk 片「50 亿+」「40 万+」仅停约 0.65 秒；vidoc-promo 有七处题停稳不足 1 秒，最短约 0.5 秒。写时间线时按「收走时刻 − 入场结束时刻」计算，不按出现总时长计算。
+- **信息密度**：增加条目时同步加时长或删减其他条目。ToDesk 片四项免费、七项限免各仅 1.7 秒。
 - **成批动作**：间隔逐渐加快，音效音量有轻重变化，不使用等间隔、等音量。
 - **音效**：在含配乐的成片中实测音量，确认未被音乐掩盖。
 - **结尾**：画面与音乐的能量为全片最高，合影包含每个已展示的功能，图形到齐后不空等。
-- **字号**：竖版 1080 宽时，落版网址等行动信息不按小字下限（32 像素）处理。
+- **字号**：落版网址等行动信息按主字幕处理，短边 1080 时不小于 56 像素（ToDesk 片 32 像素，vidoc-promo 42 像素，均不足）。
 - **交付前检查**：逐帧查看文字与图形是否重叠；实录画面中是否出现其他合作方名称，或与片中数字矛盾的内容。
 
 **Why:** 制作时已参考准则，上述问题仍未在交付前发现；多数可以测量，不应依赖观感判断。
-**How to apply:** 写方案时核对时长与条目数，渲染后按 `shot-library/rules/delivery.md` 的清单实测，并在汇报中给出结果。各项量测数据见 `shot-library/usage/snug-todesk/final.md`。相关：[[video-transitions-motion]]、[[see-without-reading]]、[[promo-play-to-strengths]]。
+**How to apply:** 写方案时核对时长与条目数，渲染后按 `shot-library/rules/delivery.md` 的清单实测，并在汇报中给出结果。各项量测数据见 `shot-library/usage/` 下 snug-todesk 与 vidoc-promo 的 `final.md`。相关：[[video-transitions-motion]]、[[see-without-reading]]、[[promo-play-to-strengths]]。

@@ -40,8 +40,9 @@
 - [logo 配产品名](logo-needs-name.md) — 正下方一行加粗名称，作补充信息；修改时全片逐处检查
 - [点按须有结果](tap-needs-feedback.md) — 落点、按下状态与可见变化三层反馈
 - [Antigravity 沿用原 pane](agy-reuse-pane.md) — 同一任务发送至已打开的 pane，不新开
-- [宣传片节奏与交付检查](video-pacing-lessons.md) — 停留不少于 1 秒、加条目须加时长、音效实测、结尾能量最高、逐帧查重叠与穿帮；下一支片落实
-- [镜头库](shot-library.md) — 由用户触发；读概述给候选、用户看看板定、再读源码；只借范式，外观按色彩令牌重新设计，不满意就自己设计；每版一份使用记录；原仓固定版本
+- [宣传片节奏与交付检查](video-pacing-lessons.md) — 停稳后不少于 1 秒、网址不小于 56 像素、加条目须加时长、音效实测、结尾能量最高、逐帧查重叠与穿帮
+- [镜头库](shot-library.md) — 由用户触发，仅作辅助，先有主线再挑；读概述给候选、用户看看板定、再读源码；只借范式，样片界面一律弃用；每版一份使用记录；原仓固定版本
+- [vidoc-promo 审美参照](vidoc-promo-benchmark.md) — 第 2 版为后续片子的参照：先定主线、画面自行设计；镜头库逐镜拼装的第 1 版如同 PPT
 - [开源项目片的素材收集](github-materials-collection.md) — GraphQL 取全参与者头像昵称、无头 Chrome 截 GitHub、X 走 fxtwitter 与嵌入卡片；哪些站截不到
 - [全量呈现，分轻重](complete-with-weight.md) — 不抽样；主角、配角、全量三层；分类先总后分，每件事只归一处
 - [截图要有证据](proof-screenshots.md) — 推荐截图须含本项目内容；参考与下游项目与写着本项目的原文成对出现
