@@ -23,6 +23,8 @@ export type PaintOptions = {
   uniforms?: Record<string, THREE.IUniform>;
   side?: THREE.Side;
   envMapIntensity?: number;
+  /** 笔触的细长程度：默认 2.2 是横向长笔，越接近 1 越圆厚 */
+  slender?: number;
 };
 
 export const paint = (s: Stage, o: PaintOptions) => {
@@ -49,7 +51,7 @@ export const paint = (s: Stage, o: PaintOptions) => {
         varying vec3 vP; varying vec3 vAxis;
         uniform sampler2D uGH, uGN; uniform vec3 uThin, uThick; uniform float uPS, uPD; uniform vec2 uShift;
         ${o.head ?? ""}
-        vec2 paintUV(){ vec2 q = vAxis.z > .6 ? vP.xy : (vAxis.x > vAxis.y ? vP.zy : vP.xz); return q * uPS * vec2(1., 2.2) + uShift; }`,
+        vec2 paintUV(){ vec2 q = vAxis.z > .6 ? vP.xy : (vAxis.x > vAxis.y ? vP.zy : vP.xz); return q * uPS * vec2(1., ${(o.slender ?? 2.2).toFixed(2)}) + uShift; }`,
       )
       .replace(
         "#include <map_fragment>",
@@ -65,7 +67,7 @@ export const paint = (s: Stage, o: PaintOptions) => {
         normal = normalize(normal + (viewMatrix * vec4(ax, 0.)).xyz);`,
       );
   };
-  m.customProgramCacheKey = () => JSON.stringify([o.space, o.span, o.color, o.head]);
+  m.customProgramCacheKey = () => JSON.stringify([o.space, o.span, o.color, o.head, o.slender]);
   return Object.assign(m, { u });
 };
 

@@ -5,7 +5,7 @@ import { makeDab, pressAt } from "../components/dab";
 import { eyeball, saccade } from "../components/eyeball";
 import { flakes } from "../components/flakes";
 import { word } from "../components/letters";
-import { makeLids } from "../components/lids";
+import { FRAME, makeLids } from "../components/lids";
 import { lights, paint, swatch } from "../components/paint";
 import { at, B, clamp01, ease, hit, mix, spring, track } from "../theme";
 
@@ -54,13 +54,11 @@ export const close: SceneDef = {
       if (b < 145.6) u.uNext.value = s.peek("crowd", b);
       u.uPupil.value = mix(3.7, 0.224, back) - 0.07 * hit(b, 146, 0.3) - 0.05 * hit(b, 147, 0.3);
 
-      // 合上之后偶尔掀开一道缝，看一眼网址里的点
-      const peep = at(b, 156, 0.5, ease.inOut) * (1 - at(b, 157.4, 0.4, ease.inOut));
-      const open = track(b, [[144, 3.2], [145.6, 1.5, ease.out], [147, 1.12], [147.35, 0.2, ease.in], [147.8, 1.08, ease.out], [148.4, 1], [SHUT, 0, ease.in]]) + 0.13 * peep + 0.02 * hit(b, 153, 0.3);
-      lids.set(open, b, { tilt: 0.02 * Math.sin(b * 0.4) });
+      // 合上就不再掀开；缝上的水波跟着合眼、落点与片名的一跳走
+      const open = track(b, [[144, 3.2], [145.4, 1.04, ease.out], [147, 1], [147.35, 0.2, ease.in], [147.8, 1.03, ease.out], [148.4, 1], [SHUT, 0, ease.in]]);
+      lids.set(open, b, { ...FRAME, tilt: 0.02 * Math.sin(b * 0.4), waves: [[0, SHUT, 0.6], [spot.x, DOT, 0.6], [-7, 156, 0.5]] });
       const half = Math.min(LAST.length - 1, Math.max(0, Math.floor((b - 145.5) * 2))), gaze = saccade(b, 145.5, 0.5, 4);
-      const look = peep;
-      u.uGaze.value.set(mix(gaze[0], 0.0, look) * at(b, 145.5, 0.3), mix(gaze[1], -0.2, look) * at(b, 145.5, 0.3));
+      u.uGaze.value.set(gaze[0] * at(b, 145.5, 0.3), gaze[1] * at(b, 145.5, 0.3));
       ball.heat(1, 0, 0, at(b, 146, 1.6, ease.soft) * 4.6, 1 - at(b, 146.9, 0.8));
       ball.film(LAST[half], at(b, 145.5 + half / 2, 0.3, ease.out) * 1.5, at(b, 145.4, 0.3) * (1 - at(b, 149.4, 0.2)), LAST[Math.max(0, half - 1)]);
 

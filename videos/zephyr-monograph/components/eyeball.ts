@@ -63,7 +63,7 @@ export const eyeball = (s: Stage, full: number, o: { socket?: boolean; lit?: num
       if (uDoor > 0.) { float door = 1. - smoothstep(uPupil * .9, uPupil, r + n * .02); shot = mix(shot, texture2D(uNext, gl_FragCoord.xy / vec2(1920., 1080.)).rgb, door * uDoor); P *= 1. - door * uDoor; screen = max(screen, door); }
       ${
         o.socket
-          ? `{ vec2 e = g0 / vec2(1.5, 1.32); float arch = pow(max(0., 1. - e.x * e.x), .8); float rag = n * .07, lid = arch * uLid;
+          ? `{ vec2 e = g0 / vec2(1.5, 1.32); float arch = pow(max(0., 1. - e.x * e.x), .8); float rag = n * .07, lid = uLid * (.76 * (e.y > 0. ? pow(arch, 1.7) : arch) + .1) - .1;
              float shape = arch + .1 - abs(e.y) + rag * 1.6; if (shape < 0. || abs(e.x) > 1.03) discard;
              float cover = smoothstep(-.02, .02, abs(e.y) - lid + rag); float t = smoothstep(.2, .8, texture2D(uGH, q * vec2(1.2, 2.6) + .3).r);
              vec3 up = mix(vec3(.62, .05, .03), vec3(.93, .17, .08), t), dn = mix(vec3(.03, .22, .45), vec3(.10, .48, .76), t);

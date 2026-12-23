@@ -4,7 +4,7 @@ import { rnd, type SceneDef } from "../components/core";
 import { makeDab, pressAt } from "../components/dab";
 import { eyeball, saccade } from "../components/eyeball";
 import { flakes } from "../components/flakes";
-import { makeLids } from "../components/lids";
+import { FRAME, makeLids } from "../components/lids";
 import { lights } from "../components/paint";
 import { at, B, clamp01, ease, hit, mix, spring, track } from "../theme";
 
@@ -38,10 +38,9 @@ export const eye: SceneDef = {
     return (b, out) => {
       const door = at(b, 15.02, 1.02, ease.in);
       if (b > 14.6) u.uNext.value = s.peek("title", b);
-      // 眼皮：先颤一下，漏一道缝，第 5 拍节奏进来时全睁
-      const twitch = 0.045 * hit(b, 1, 0.3) + 0.06 * hit(b, 2, 0.35);
-      const open = track(b, [[2.6, 0], [3.4, 0.16, ease.out], [4.45, 0.13], [5.02, 1.12, ease.inOut], [5.8, 1], [6.2, 1.04], [7.6, 1.3], [12, 1.34], [15.1, 1.5], [15.9, 2.6, ease.in]]) + twitch - 0.22 * hit(b, 5.5, 0.08);
-      lids.set(open, b, { tilt: 0.035 * Math.sin(b * 0.4) });
+      // 眼皮：缝上先走两道水波，漏出一线风景，第 5 拍节奏进来时全睁；睁开后停在画里的睫毛以内
+      const open = track(b, [[2.6, 0], [3.4, 0.16, ease.out], [4.45, 0.13], [5.02, 1, ease.inOut], [15.1, 1], [15.9, 2.6, ease.in]]);
+      lids.set(open, b, { ...FRAME, tilt: 0.035 * Math.sin(b * 0.4), waves: [[-3, 1, 0.55], [3, 2, 0.75]] });
       lids.position.z = -0.35;
 
       // 眼珠：每拍扫一下；触点落处发生冷热交换
@@ -53,9 +52,9 @@ export const eye: SceneDef = {
       if (half >= 0) ball.film(half, at(b, 8 + half / 2, 0.3, ease.out) * 1.5, clamp01((b - 8) / 0.2) * (1 - at(b, 15.75, 0.25)));
       else ball.film(0, 0, 0);
 
-      // 瞳孔：见光一缩；跳走后收拢成一点；最后张开成门
+      // 瞳孔：眼睛全睁后才长出来，缝里只见风景；跳走后收拢成一点；最后张开成门
       const leave = at(b, 6, 0.3, ease.out), home = at(b, 14.62, 0.42, ease.in);
-      u.uPupil.value = b < 6 ? 0.224 + 0.12 * (1 - at(b, 4.6, 0.7)) - 0.09 * at(b, 5.05, 0.25) * (1 - at(b, 5.7, 0.3, ease.in)) : Math.max(0.012, mix(0.224, 0.03, leave) + home * 0.2 + door * 3.4);
+      u.uPupil.value = b < 6 ? Math.max(0.012, 0.224 * spring(b, 5, 1.1, 5)) : Math.max(0.012, mix(0.224, 0.03, leave) + home * 0.2 + door * 3.4);
       u.uDoor.value = b > 15.02 ? 1 : 0;
 
       // 触点：从瞳孔里跳出来，逐处落下，最后回到瞳孔
