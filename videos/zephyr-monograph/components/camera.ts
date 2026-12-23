@@ -5,8 +5,8 @@ const spin = new THREE.Quaternion(), tilt = new THREE.Euler();
 const eye = new THREE.Vector3(), aim = new THREE.Vector3();
 
 /** 每一刻把机位、看向哪里、横滚与视角一次给定 */
-export const makeCamera = (fov = 30) => {
-  const c = new THREE.PerspectiveCamera(fov, W / H, 0.05, 260);
+export const makeCamera = (fov = 30, aspect = W / H) => {
+  const c = new THREE.PerspectiveCamera(fov, aspect, 0.05, 260);
   const set = (p: readonly [number, number, number], t: readonly [number, number, number], roll = 0, f = fov) => {
     c.position.copy(eye.set(...p));
     c.up.set(0, 1, 0);

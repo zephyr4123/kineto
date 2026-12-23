@@ -1,9 +1,9 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { getRemotionEnvironment, useCurrentFrame, useDelayRender } from "remotion";
-import * as THREE from "three";
+import type * as THREE from "three";
 import { BEAT_S, H, toBeat, W } from "../theme";
 import { SCENES } from "../scenes";
-import { type Asset, pass, Stage, target } from "./core";
+import { type Asset, darkroom, Stage, target } from "./core";
 
 // 全片一块画布：每一帧先取齐用到的影片画面，再把快门打开的那一小段时间拆成几份各画一次、叠成一帧，
 // 快动作因此有真实的拖影，边缘也更平滑。
@@ -14,21 +14,10 @@ const SLICES = getRemotionEnvironment().isRendering ? 14 : 1;
 
 class Projector {
   private stage: Stage;
-  private raw = target(4);
   private side = target(4);
-  private sum = target(0);
+  private print = darkroom();
   private queue: Promise<void> = Promise.resolve();
   latest = 0;
-  private add = pass("uniform sampler2D t; uniform float k; void main(){ gl_FragColor = vec4(texture2D(t, v).rgb * k, 1.); }", { t: { value: null }, k: { value: 1 } }, THREE.CustomBlending);
-  private out = pass(
-    `uniform sampler2D t; uniform float seed;
-     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
-     void main(){ vec3 c = max(texture2D(t, v).rgb, 0.);
-       c = mix(c, c * c * (3. - 2. * min(c, 1.)), .12);
-       c = mix(12.92 * c, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
-       gl_FragColor = vec4(c + (h(gl_FragCoord.xy) - .5) / 110., 1.); }`,
-    { t: { value: null }, seed: { value: 0 } },
-  );
 
   constructor(canvas: HTMLCanvasElement) {
     this.stage = new Stage(canvas);
@@ -45,9 +34,9 @@ class Projector {
     return SCENES.filter((s) => cur.includes(s) || cur.some((c) => c.peeks?.id === s.id && b1 >= c.peeks.from));
   }
 
-  private compose(b: number) {
+  private compose(b: number, out: THREE.WebGLRenderTarget) {
     const cur = SCENES.find((x) => b < x.to) ?? SCENES[SCENES.length - 1];
-    this.stage.draw(cur.id)(b, this.raw);
+    this.stage.draw(cur.id)(b, out);
   }
 
   private async paint(frame: number) {
@@ -62,19 +51,7 @@ class Projector {
       ...[...want].map(([key, t]) => this.stage.clip(key).seek(t)),
     ]);
     if (!getRemotionEnvironment().isRendering && this.latest !== frame) return;
-    const r = this.stage.r;
-    r.setRenderTarget(this.sum);
-    r.setClearColor(0x000000, 1);
-    r.clear();
-    for (let i = 0; i < SLICES; i++) {
-      this.compose(toBeat(frame + ((i + 0.5) / SLICES - 0.5) * (SLICES > 1 ? SHUTTER : 0)));
-      this.add.u.t.value = this.raw.texture;
-      this.add.u.k.value = 1 / SLICES;
-      this.add.run(r, this.sum, false);
-    }
-    this.out.u.t.value = this.sum.texture;
-    this.out.u.seed.value = (frame % 61) * 0.37;
-    this.out.run(r, null);
+    this.print(this.stage.r, SLICES, (frame % 61) * 0.37, (i, raw) => this.compose(toBeat(frame + ((i + 0.5) / SLICES - 0.5) * (SLICES > 1 ? SHUTTER : 0)), raw));
   }
 
   show(frame: number) {

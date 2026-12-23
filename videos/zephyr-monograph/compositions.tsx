@@ -1,6 +1,7 @@
 import React from "react";
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
 import { Film } from "./components/Film";
+import { Cover } from "./scenes/Cover";
 import { B, beat, END, FPS, H, W } from "./theme";
 import { ZephyrMonograph } from "./Video";
 
@@ -20,5 +21,7 @@ export const Compositions: React.FC = () => (
     <Composition id="zephyr-monograph-films" component={Film} defaultProps={{ from: beat(B.films) }} durationInFrames={len(B.films, B.crowd)} fps={FPS} width={W} height={H} />
     <Composition id="zephyr-monograph-crowd" component={Film} defaultProps={{ from: beat(B.crowd) }} durationInFrames={len(B.crowd, B.close)} fps={FPS} width={W} height={H} />
     <Composition id="zephyr-monograph-close" component={Film} defaultProps={{ from: beat(B.close) }} durationInFrames={len(B.close, B.end)} fps={FPS} width={W} height={H} />
+    <Still id="zephyr-monograph-cover" component={Cover} width={W} height={H} />
+    <Still id="zephyr-monograph-cover-portrait" component={Cover} width={H} height={W} />
   </>
 );

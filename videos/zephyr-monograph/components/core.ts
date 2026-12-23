@@ -37,10 +37,10 @@ export class Stage {
     throw new Error("画面还没有编排");
   };
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, w = W, h = H) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     this.r.setPixelRatio(1);
-    this.r.setSize(W, H, false);
+    this.r.setSize(w, h, false);
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.r.shadowMap.enabled = true;
     this.r.shadowMap.type = THREE.PCFShadowMap;
@@ -64,7 +64,7 @@ export class Stage {
   ready(def: SceneDef) {
     let p = this.waiting.get(def.id);
     if (!p) {
-      p = Promise.all(def.images.map((k) => this.load(k))).then(() => {
+      p = this.load(def.images).then(() => {
         this.draws.set(def.id, def.build(this));
       });
       this.waiting.set(def.id, p);
@@ -78,7 +78,11 @@ export class Stage {
     return d;
   }
 
-  private async load(key: Asset) {
+  load(keys: readonly Asset[]) {
+    return Promise.all(keys.map((k) => this.fetch(k)));
+  }
+
+  private async fetch(key: Asset) {
     if (this.images.has(key)) return;
     const img = new Image();
     img.src = staticFile(assets[key]);
@@ -172,6 +176,33 @@ export const pass = (fragment: string, uniforms: Record<string, THREE.IUniform>,
       r.render(scene, quadCam);
       r.autoClear = keep;
     },
+  };
+};
+
+/** 冲印：同一帧画几份叠成一张，再转成屏幕颜色 */
+export const darkroom = (w = W, h = H) => {
+  const raw = target(4, w, h), sum = target(0, w, h);
+  const add = pass("uniform sampler2D t; uniform float k; void main(){ gl_FragColor = vec4(texture2D(t, v).rgb * k, 1.); }", { t: { value: raw.texture }, k: { value: 1 } }, THREE.CustomBlending);
+  const out = pass(
+    `uniform sampler2D t; uniform float seed;
+     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
+     void main(){ vec3 c = max(texture2D(t, v).rgb, 0.);
+       c = mix(c, c * c * (3. - 2. * min(c, 1.)), .12);
+       c = mix(12.92 * c, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
+       gl_FragColor = vec4(c + (h(gl_FragCoord.xy) - .5) / 110., 1.); }`,
+    { t: { value: sum.texture }, seed: { value: 0 } },
+  );
+  return (r: THREE.WebGLRenderer, n: number, seed: number, draw: (i: number, raw: THREE.WebGLRenderTarget) => void) => {
+    r.setRenderTarget(sum);
+    r.setClearColor(0x000000, 1);
+    r.clear();
+    add.u.k.value = 1 / n;
+    for (let i = 0; i < n; i++) {
+      draw(i, raw);
+      add.run(r, sum, false);
+    }
+    out.u.seed.value = seed;
+    out.run(r, null);
   };
 };
 
