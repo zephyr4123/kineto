@@ -3,12 +3,13 @@ import type { Art, Quad } from "../data/art";
 import type { Stage } from "./core";
 
 // 画作：整幅或抠出的一层。画里的屏幕涂纯黑，按明暗把真实影片填进去，压在屏幕前的手与边框因此自然挡在前面。
+// 影片一律保持自己的比例铺满屏幕，多出来的裁掉，不拉伸也不压扁。
 // 亮处当作颜料厚处，光扫过时有起伏。
 
 export type Pane = {
   quad: Quad;
   map: THREE.Texture;
-  /** 取影片画面的哪一块：左、下、宽、高 */
+  /** 取影片画面的哪一块：左、下、宽、高。比例与屏幕不同时，再居中裁成屏幕的比例 */
   window?: readonly [number, number, number, number];
 };
 
@@ -46,6 +47,12 @@ export const project = (quad: Quad) => {
   return new THREE.Matrix3().set(b[0] - a[0] + g * b[0], d[0] - a[0] + h * d[0], a[0], b[1] - a[1] + g * b[1], d[1] - a[1] + h * d[1], a[1], g, h, 1).invert();
 };
 
+/** 屏幕在画里实际的宽高比；画的尺寸以像素计 */
+const ratio = (quad: Quad, [w, h]: readonly [number, number]) => {
+  const side = (i: number, j: number) => Math.hypot((quad[i][0] - quad[j][0]) * w, (quad[i][1] - quad[j][1]) * h);
+  return (side(0, 1) + side(3, 2)) / (side(0, 3) + side(1, 2));
+};
+
 const MAX = 14;
 
 export const art = (s: Stage, map: THREE.Texture, height: number, o: ArtOptions = {}): ArtMesh => {
@@ -72,8 +79,15 @@ export const art = (s: Stage, map: THREE.Texture, height: number, o: ArtOptions 
   shots.forEach((t, i) => (u[`uShot${i}`] = { value: t }));
   panes.forEach((p, i) => {
     u[`uQuad${i}`] = { value: project(p.quad) };
-    u[`uWin${i}`] = { value: new THREE.Vector4(...(p.window ?? [0, 0, 1, 1])) };
+    u[`uWin${i}`] = { value: new THREE.Vector4() };
   });
+  const shapes = panes.map((p) => ratio(p.quad, o.meta?.size ?? [img.width, img.height]));
+  /** 影片的尺寸要等第一帧解出来才知道，因此每次画之前算一遍 */
+  const fit = () =>
+    panes.forEach((p, i) => {
+      const [x, y, w, h] = p.window ?? [0, 0, 1, 1], film = p.map.image as { width: number; height: number }, k = (film.width * w) / (film.height * h) / shapes[i], kw = Math.min(1, 1 / k), kh = Math.min(1, k);
+      (u[`uWin${i}`].value as THREE.Vector4).set(x + (w * (1 - kw)) / 2, y + (h * (1 - kh)) / 2, w * kw, h * kh);
+    });
   const body = `
     vec2 q = uBox.xy + vMapUv * uBox.zw; ${o.warp ?? ""} vec3 P = ${o.warp ? "texture2D(map, (q - uBox.xy) / uBox.zw).rgb" : "diffuseColor.rgb"}, shot = vec3(0.); float screen = 0.;
     ${o.into ? "{ float ord = texture2D(uOrder, q).r; P = mix(P, texture2D(uInto, vMapUv).rgb, smoothstep(ord, ord + .06, uLife * 1.07)); }" : ""}
@@ -108,6 +122,7 @@ export const art = (s: Stage, map: THREE.Texture, height: number, o: ArtOptions 
   };
   m.customProgramCacheKey = () => ["art", pick.join(), !!o.into, o.rag ? [o.rag, width, height] : 0, o.head, o.warp, o.color].join("|");
   const mesh = new THREE.Mesh(o.geometry ?? new THREE.PlaneGeometry(width, height, o.sway ? 24 : 1, o.sway ? 24 : 1), m) as unknown as ArtMesh;
+  if (panes.length) mesh.onBeforeRender = fit;
   mesh.castShadow = o.cast ?? true;
   mesh.receiveShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });

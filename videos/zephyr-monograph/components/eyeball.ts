@@ -3,7 +3,7 @@ import { at, clamp01, ease } from "../theme";
 import { art, type ArtMesh, cell } from "./art";
 import { rnd, type Stage } from "./core";
 
-// 眼睛：冰蓝与熔岩两幅画叠在一起，触点落处交换冷热；虹膜里能映出影片，瞳孔能张开成门。
+// 眼睛：冰蓝与熔岩两幅画叠在一起，蝴蝶经过处交换冷热；虹膜里能映出影片，瞳孔能张开成门。
 
 /** 虹膜中心在画里的位置（左上为原点）与半径占画宽的比例 */
 const C = { x: 0.487, y: 0.463, r: 0.25 };
@@ -41,7 +41,7 @@ export const eyeball = (s: Stage, full: number, o: { socket?: boolean; lit?: num
     relief: 1.3,
     uniforms: u,
     head: `uniform float uHeat, uPupil, uFilm, uGrow, uDoor, uLid; uniform vec4 uTap, uNow, uPast; uniform vec2 uGaze; uniform sampler2D uAll, uHot, uNext;
-      vec3 filmAt(vec4 w, vec2 p){ float k = dot(p, p); vec2 q = p * (.40 + .1 * k); q.y *= 1.12; return texture2D(uAll, w.xy + clamp(q + .5, .01, .99) * w.zw).rgb; }`,
+      vec3 filmAt(vec4 w, vec2 p){ float k = dot(p, p); vec2 q = p * (.44 + .06 * k) * vec2(.5625, 1.); return texture2D(uAll, w.xy + clamp(q + .5, .01, .99) * w.zw).rgb; }`,
     color: `
       vec2 c = vec2(${C.x}, 1. - ${C.y}), asp = vec2(1.5, 1.) / ${(C.r * 1.5).toFixed(4)};
       vec2 p = (q - c) * asp, g0 = p; float reach = 1. - smoothstep(.95, 1.7, length(p));
