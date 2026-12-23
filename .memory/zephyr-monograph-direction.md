@@ -1,0 +1,20 @@
+---
+name: zephyr-monograph-direction
+description: 作品集网站一片为自己而做、按艺术品打磨；网站是主角，作品作补充；时长不限，不套用宣传片的做法
+metadata:
+  type: project
+---
+
+以个人作品集网站（monograph.zephyrxiang.com）为题的片子，2026-12-23 确定以下前提：
+
+- **为自己而做、给自己看**：没有甲方与推广目的，以自己的审美为准，当作艺术品打磨
+- **主角是网站本身**：软件与影片作为内容补充，与主角配合出现，不能只有主角
+- **时长不设限**
+- **画作的来源与取材均不说明**：片中、方案文档与提交信息都不写
+
+**Why:** 网站本身即为自己而做；四件软件各自已有宣传片，再讲功能是重复。
+
+**How to apply:**
+- 不套用宣传片的卖点、钩子与数据做法（[[cover-selling-hooks]]、[[promo-play-to-strengths]]）；画面文字、停留时长与转场的要求照旧（[[video-caption-copy]]、[[video-pacing-lessons]]、[[video-transitions-motion]]）
+- 方案见 `videos/zephyr-monograph/` 的 `brief.md` 与 `story.md`，以文档为准；流程见 [[align-before-build]]
+- 画面组织参照 [[vidoc-promo-benchmark]]
