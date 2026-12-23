@@ -58,6 +58,7 @@ export const ease = {
   out: Easing.bezier(0.16, 1, 0.3, 1),
   inOut: Easing.bezier(0.72, 0, 0.18, 1),
   soft: Easing.bezier(0.45, 0, 0.2, 1),
+  even: Easing.bezier(0.4, 0, 0.5, 1),
   in: Easing.bezier(0.6, 0, 0.9, 0.35),
   back: Easing.out(Easing.back(1.7)),
   line: (t: number) => t,

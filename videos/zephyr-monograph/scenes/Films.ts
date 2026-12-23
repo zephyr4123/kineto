@@ -141,11 +141,16 @@ export const films: SceneDef = {
         return { j, m };
       };
       const path: Flight = (t) => {
+        // 从树环里飞进来，落在第一幅上
+        if (t < TURN[0]) {
+          const [x, y] = aim(0), e = ease.soft(clamp01((t - 110.9) / (TURN[0] - 110.9)));
+          return [x * e, y * e + 0.5 * Math.sin(e * Math.PI), -(NEAR - 2.3) - 0.8 * (1 - e)];
+        }
         const { j, m } = step(t), [ax, ay] = aim(j), [bx, by] = j + 1 < TURN.length ? aim(j + 1) : [7, 6], e = ease.soft(m), w = Math.sin(m * Math.PI);
         return [mix(ax, bx, e), mix(ay, by, e) + 1.5 * w, -(NEAR - 2.3) + 0.9 * w];
       };
       ring.rotation.y = -Math.max(0, turn) * STEP;
-      fly.fly(b, path, { press: Math.max(pressAt(b, TURN[n]), n + 1 < TURN.length ? pressAt(b, TURN[n + 1]) : 0), since: b < OUT ? b - TURN[n] : 9, rush: Math.sin(step(b).m * Math.PI) ** 0.7, show: at(b, 111.3, 0.4) * (1 - at(b, OUT + 0.3, 0.3)), turn: n % 2 ? 0.35 : -0.35 });
+      fly.fly(b, path, { press: Math.max(pressAt(b, TURN[n]), n + 1 < TURN.length ? pressAt(b, TURN[n + 1]) : 0), since: b < OUT ? b - TURN[n] : 9, rush: Math.sin(step(b).m * Math.PI) ** 0.7, show: at(b, 110.85, 0.3) * (1 - at(b, OUT + 0.3, 0.3)), turn: n % 2 ? 0.35 : -0.35 });
 
       chips.at(b, (k, time, o) => {
         const w = Math.floor(k / 15), v = time - TURN[w];
@@ -159,7 +164,7 @@ export const films: SceneDef = {
 
       // 镜头：站在圈心 → 升到圈外俯看 → 扎进圈底的天空
       const thump = hits(b, TURN, 0.2) * (1 - rise), fx = Math.sin(yaw), fz = -Math.cos(yaw), back = 41 * rise * (1 - dive), high = mix(18 * rise, 12, dive);
-      cam.set([-fx * back - fx * 0.25 * -thump, high + 0.05 * Math.sin(b), -fz * back - fz * 0.25 * -thump], [fx * 10 * (1 - rise) + fx * 2.5 * dive, mix(-1.5 * rise, -22, dive), fz * 10 * (1 - rise) + fz * 2.5 * dive], 0.05 * Math.sin((b - 112) * 0.9) * (1 - rise), mix(30, 42, rise));
+      cam.set([-fx * back - fx * 0.25 * -thump, high + 0.05 * Math.sin(b), -fz * back - fz * 0.25 * -thump], [fx * 10 * (1 - rise) + fx * 2.5 * dive, mix(-1.5 * rise, -22, dive), fz * 10 * (1 - rise) + fz * 2.5 * dive], 0.05 * Math.sin((b - 112) * 0.9) * (1 - rise), (Math.atan(Math.tan((mix(30, 42, rise) * Math.PI) / 360) * s.wide) * 360) / Math.PI);
       const lx = Math.cos(yaw), lz = Math.sin(yaw);
       key.position.set(-lx * 7 - fx * 4, 9, -lz * 7 - fz * 4);
       key.target.position.set(fx * 13, 0, fz * 13);

@@ -30,8 +30,10 @@ export class Stage {
   private clips = new Map<Asset, Clip>();
   private waiting = new Map<string, Promise<void>>();
   private draws = new Map<string, Draw>();
+  /** 被另一场取画面时，要比平常多看多宽（1 为原样）；镜头还没走到时四周也有真东西 */
+  wide = 1;
   /** 取另一场在同一刻的画面（镜头穿过去时用） */
-  peek: (id: string, b: number) => THREE.Texture = () => {
+  peek: (id: string, b: number, wide?: number) => THREE.Texture = () => {
     throw new Error("画面还没有编排");
   };
 

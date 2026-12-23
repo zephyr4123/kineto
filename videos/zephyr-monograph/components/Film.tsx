@@ -32,8 +32,10 @@ class Projector {
 
   constructor(canvas: HTMLCanvasElement) {
     this.stage = new Stage(canvas);
-    this.stage.peek = (id, b) => {
+    this.stage.peek = (id, b, wide = 1) => {
+      this.stage.wide = wide;
       this.stage.draw(id)(b, this.side);
+      this.stage.wide = 1;
       return this.side.texture;
     };
   }
