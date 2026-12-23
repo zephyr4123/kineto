@@ -15,6 +15,7 @@ metadata:
 - **审美与视觉张力优先**：重交互、抓眼；配乐为《DREAM FUNK (梦幻放克)》，整首使用
 - **配色与字体**：朱红对水蓝；Bodoni Moda 斜体配站酷小薇体
 - **眼睛特写不得吓人**：不画睫毛，不用细密的丝状笔触，窄缝中不露瞳孔（2026-12-23 反馈）
+- **贯穿全片的主角为蝴蝶**：由瞳孔化成的圆点因形似眼珠、难以辨认且不美观而弃用；落点触发变化的交互予以保留（2026-12-23 反馈）
 - **画作的来源与取材均不说明**：片中、方案文档与提交信息都不写
 
 **Why:** 网站本身即为自己而做；四件软件各自已有宣传片，再讲功能是重复。
@@ -23,4 +24,4 @@ metadata:
 - 不套用宣传片的卖点、钩子与数据做法（[[cover-selling-hooks]]、[[promo-play-to-strengths]]）；画面文字、停留时长与转场的要求照旧（[[video-caption-copy]]、[[video-pacing-lessons]]、[[video-transitions-motion]]）
 - 方案见 `videos/zephyr-monograph/` 的 `brief.md`、`story.md` 与 `storyboard.md`，以文档为准；分工见 [[creative-latitude]]
 - 画面组织参照 [[vidoc-promo-benchmark]]
-- 网站的画作会持续修正，重渲染前核对作品集仓库中画作的改动时间，影片素材须同步更换
+- 网站的画作已由作者确认为最终版（2026-12-23）；此后如再改动，影片素材须同步更换
