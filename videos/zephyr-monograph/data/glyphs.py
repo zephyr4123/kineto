@@ -8,7 +8,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from pathops import Path,op,PathOp,simplify
 import pathops
 L=['Zephyr','Kineto','Snug','Speakmore','Vidoc','monograph.zephyrxiang.com','0123456789.KStar:','The clouds over the sea are rose this evening.','Ce soir, les nuages sur la mer sont roses.','Esta tarde, las nubes del mar son rosas.']
-C=['作品集','件软件','支影片','下载','视频浏览','万','Agent 影片制作','远程 Mac 的显示与操作增强','语音输入','语音翻译','划词翻译','离线识别','Agent 视频精读','统一入口','素材溯源','渲染留档','存储可换','专属屏幕','两种模式','App 资源库','六家远控','款手机','款平板','官方适配','逐秒拼图','原画面取帧','声音图表','语音转写','中文口述','外文写入','嗯','那个','就是','今天傍晚','海上的云是橘色','哦不对','玫瑰色的','今天傍晚，海上的云是玫瑰色的。','海边手记','原片','复刻','参考片','新作','一方禁行X','超级无敌权限大王','大贤者贝利萨留考尔','一帧宇宙','紫禁城','战地 1','大远征','冰与熔','宣传片','三屏实录','向日葵版','连连控版','向日葵','连连控','ToDesk 版','2000 Star','一二三四','0123456789:.,@·','KinetoSnugSpeakmoreVidoc']
+C=['作品集','件软件','支影片','下载','视频浏览','万','Agent 影片制作','远程 Mac 的显示与操作增强','语音输入','语音翻译','划词翻译','离线识别','Agent 视频精读','统一入口','素材溯源','渲染留档','存储可换','专属屏幕','两种模式','App 资源库','六家远控','款手机','款平板','官方适配','逐秒拼图','原画面取帧','声音图表','语音转写','中文口述','外文写入','嗯','那个','就是','今天傍晚','海上的云是橘色','哦不对','玫瑰色的','今天傍晚，海上的云是玫瑰色的。','海边手记','原片','复刻','参考片','新作','一方禁行X','超级无敌权限大王','大贤者贝利萨留考尔','一帧宇宙','紫禁城','战地 1','大远征','冰与熔','宣传片','三屏实录','向日葵版','连连控版','向日葵','连连控','ToDesk 版','2000 Star','一二三四','0123456789:.,@·','KinetoSnugSpeakmoreVidoc','打开网站']
 bo=instantiateVariableFont(TTFont('.kineto/tmp/zephyr-monograph/fonts/bodoni-i.ttf'),{'opsz':20,'wght':700}); xw=TTFont('.kineto/tmp/zephyr-monograph/fonts/xiaowei.ttf')
 def outline(font,ch):
     gs=font.getGlyphSet(); n=font.getBestCmap().get(ord(ch))

@@ -36,8 +36,10 @@ const CUES: Cue[] = [
   ...Array.from({ length: 12 }, (_, i) => dab(112 + i, 0.26)), ...Array.from({ length: 4 }, (_, i) => dab(124 + i * 0.5, 0.26)), whoosh(126.5, 0.32), sweep(127.95, 0.46),
   // 点着字母往前飞，聚拢
   ...Array.from({ length: 12 }, (_, i) => dab(129 + i, 0.3)), whoosh(140.75, 0.32), swish(141.6, 0.2),
-  // 缩进瞳孔，眨一下，合眼；蝴蝶抹出网址，落在缝上
-  thump(144, 0.3), sweep(144.75, 0.5), flick(147.2, 0.2), broad(148.75, 0.22), stroke(149.8, 0.2), swish(151.5, 0.16), drop(152.6, 0.18), flick(156.05, 0.1),
+  // 缩进瞳孔，合眼；抹出地址条，弹出按钮，按下，眼皮睁开
+  thump(144, 0.3), sweep(144.75, 0.5), broad(146.75, 0.22), stroke(147.15, 0.2), dab(148.1, 0.2), dab(149.5, 0.32), whoosh(149.95, 0.3),
+  // 网站往下滚，点开影片；退成笔记本，举起手机，拨一下，地址条回来；落在按钮上，网站回到首页
+  swish(150.95, 0.16), dab(152.25, 0.26), sweep(154.1, 0.32), swish(154.6, 0.16), stroke(155.05, 0.12), dab(155.6, 0.18), flick(155.7, 0.14), dab(157.5, 0.2), drop(157.52, 0.18), swish(158.95, 0.08), drop(160.25, 0.1),
 ];
 
 export const SOUNDS = CUES.map((c) => ({ src: c.src, gain: c.gain, from: Math.max(0, beat(c.at) - Math.round(c.peak * FPS)) }));
