@@ -2,10 +2,10 @@
   "id": "speakmore-promo-4",
   "title": "SpeakMore 宣传片 · 第四支",
   "description": "",
-  "status": "draft",
+  "status": "published",
   "tags": [],
   "createdAt": "2026-11-09T11:00:09.093Z",
-  "updatedAt": "2026-11-09T12:29:25.129Z",
+  "updatedAt": "2026-12-23T02:53:42.487Z",
   "assets": {
     "song": "sha256:e364ad393e773f5e2e15f6854e09ce06e6197f754b2e46af9aa8ba1f198a12b3",
     "fontNum": "sha256:413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682",
