@@ -18,7 +18,7 @@
 <a href="https://github.com/zephyr4123/kineto/releases"><img alt="Release" src="https://img.shields.io/github/v/release/zephyr4123/kineto"></a>
 <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
 <img alt="Node" src="https://img.shields.io/badge/node-22.18%2B%20%7C%2023.6%2B-339933?logo=node.js&logoColor=white">
-<img alt="Remotion" src="https://img.shields.io/badge/remotion-4.0.532-0B84F3">
+<img alt="Remotion" src="https://img.shields.io/badge/remotion-4.0.551-0B84F3">
 </p>
 
 <p><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>

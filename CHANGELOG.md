@@ -6,6 +6,11 @@ as a GitHub release; tags with a hyphen (`v1.1.0-rc.1`) become prereleases.
 
 ## [Unreleased]
 
+### Changed
+
+- Remotion 4.0.551 (from 4.0.540) and `mediabunny` 1.66.8, with the agent skills to match: run `./kineto setup --update` after pulling.
+- `shot-library`: picking now starts from the film's main line, before any shot is chosen, and the look of the samples is no longer a starting point. Both come from `vidoc-promo`, whose first version was assembled shot by shot and had to be redone.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added
