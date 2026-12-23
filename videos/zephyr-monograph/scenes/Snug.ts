@@ -94,10 +94,15 @@ export const snug: SceneDef = {
     put(groups[0], held, w0);
     const bloom = layer(s, s.tex("cutSunflowers"), w1.full, { meta: CUTS.cutSunflowers, panes: [{ quad: CUTS.cutSunflowers.panes[0], map: s.clip("vPhSun").texture }], relief: 1.4 });
     put(groups[1], bloom, w1);
-    const touch = layer(s, s.tex("cutPhone"), w2.full, { meta: CUTS.cutPhone, panes: [{ quad: CUTS.cutPhone.panes[0], map: s.clip("vPhAsk").texture }], relief: 1.2 }), handUp = layer(s, s.tex("cutHandUp"), w2.full, { meta: CUTS.cutHandUp }), handDown = layer(s, s.tex("cutHandDown"), w2.full, { meta: CUTS.cutHandDown });
+    const touch = layer(s, s.tex("cutPhone"), w2.full, { meta: CUTS.cutPhone, panes: [{ quad: CUTS.cutPhone.panes[0], map: s.clip("vPhAsk").texture }], relief: 1.2 }), handUp = layer(s, s.tex("cutHandUp"), w2.full, { meta: CUTS.cutHandUp, sway: 0.002, cast: false }), handDown = layer(s, s.tex("cutHandDown"), w2.full, { meta: CUTS.cutHandDown });
     put(groups[2], touch, w2);
     put(groups[2], handUp, w2, 0.9);
     put(groups[2], handDown, w2, 0.9);
+    // 上面这只手的衣袖在画里被画边切断：绕指尖转成自上而下，切口留在画面以外
+    const TURNED = 0.85, tip2 = spot(CUTS.cutHandUp, w2.full, 0.6503, 0.2838);
+    handUp.rotation.z = TURNED;
+    handUp.scale.setScalar(1.25);
+    const hung = w2.off.clone().add(tip2).sub(tip2.clone().multiplyScalar(1.25).applyAxisAngle(new THREE.Vector3(0, 0, 1), TURNED)).add(new THREE.Vector3(-0.45, -0.5, 0));
     const small = 0.74, tableTop = layer(s, s.tex("cutCloth"), w3.full * small, { meta: CUTS.cutCloth, sway: 0.002 }), tabletM = layer(s, s.tex("cutTablet"), w3.full * small, { meta: CUTS.cutTablet, panes: [{ quad: CUTS.cutTablet.panes[0], map: s.clip("vTabTo").texture }] }), phoneT = layer(s, s.tex("cutPhoneT"), w3.full * small, { meta: CUTS.cutPhoneT, panes: [{ quad: CUTS.cutPhoneT.panes[0], map: s.clip("vPhTo").texture }] });
     const w3s = { full: w3.full * small, off: spot(CUTS.cutPhoneT, w3.full * small, 0.6, 0.5).multiplyScalar(-1) };
     w3s.off.y -= 1.35;
@@ -162,7 +167,7 @@ export const snug: SceneDef = {
       });
       // 两只手探向手机，指尖同时碰到；手机落下时各自沿来路收回
       const reach = spring(b, 59.35, 0.8, 4.2), knock = hit(b, 60, 0.25) * 0.35, away = at(b, TURN[3], 0.55, ease.in);
-      handUp.position.set(w2.off.x + (1 - reach) * 7 + knock * 0.4 + away * 14, w2.off.y + (1 - reach) * 6 + knock * 0.4 + away * 27, 0.9);
+      handUp.position.set(hung.x + (1 - reach) * 1.5, hung.y + (1 - reach) * 9 + knock * 0.6 + away * 30, 0.9);
       handDown.position.set(w2.off.x - (1 - reach) * 7 - knock * 0.4 - away * 12, w2.off.y - (1 - reach) * 6 - knock * 0.4, 0.9);
       // 红布被一把抽走，掀向镜头
       const yank = at(b, 63.05, 1.03, ease.in);

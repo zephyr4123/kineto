@@ -87,7 +87,7 @@ export const films: SceneDef = {
       const pw = l.tall ? 3.24 : 7.5, ph = l.tall ? 5.76 : pw * 0.5625, film = panel(s, s.clip(l.film).texture, pw, ph, { rag: 0.1, lit: 0.12 });
       film.position.set(l.tall ? 3.85 : 0, l.tall ? 0 : 0.1, 0.5);
       const heroes = l.heroes.map((k) => {
-        const c = CUTS[k] as (typeof CUTS)[Hero] & { panes?: readonly Quad[] }, m = layer(s, s.tex(k), h, { meta: c, panes: fill(k, c.panes), relief: 1.4, sway: 0.004 });
+        const c = CUTS[k] as (typeof CUTS)[Hero] & { panes?: readonly Quad[] }, m = layer(s, s.tex(k), h, { meta: c, panes: fill(k, c.panes), relief: 1.4, sway: 0.004, /** 手臂在画里伸到了画外，切口改成笔触毛边 */ rag: k.startsWith("cutHand") ? 0.16 : 0 });
         g.add(m);
         return m as ArtMesh;
       });

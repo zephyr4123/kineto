@@ -21,7 +21,7 @@ const SIZE = 6.6;
 const TROOPS: readonly { name: string; x: number; home: readonly [number, number]; steps: readonly number[]; cast: readonly Actor[] }[] = [
   { name: "Kineto", x: 0, home: [-14.6, 6.4], steps: [0, 2, 5], cast: [["cutPygB", 10.6, 0.6, 1.5, -2.2, 0], ["cutCannon", 4.2, -10.2, -2.2, 1.6, 0], ["cutRobot", 3.6, -5.6, 5, 1.2, 1], ["cutStarman", 6.4, 9.4, 1.6, -1.2, 2]] },
   { name: "Snug", x: 25, home: [15.4, 6.6], steps: [0, 2, 3], cast: [["cutTemple", 11.4, 0, 3, -2.6, 0, "vPhone"], ["cutSunflowers", 8, -9.8, 0.2, -1, 1, "vPhSun"], ["cutPhone", 6.4, 9.6, 1.2, -1, 2, "vPhAsk"], ["cutHandPhone", 6.6, 6.4, -2.6, 2.4, 2, "vPhTo"]] },
-  { name: "Speakmore", x: 54, home: [-11.9, -7.8], steps: [0, 4, 7], cast: [["cutHer", 10.4, -11.2, 1.8, -1.8, 0], ["cutParrots", 8.2, 1.6, 3.4, -1.8, 1, 9], ["cutShell", 5, 9.6, 2.7, -1.2, 2], ["cutKeystone", 2.6, 13.2, 3.4, 0.2, 2]] },
+  { name: "Speakmore", x: 54, home: [-11.9, -7.8], steps: [0, 4, 7], cast: [["cutHer", 10.4, -12.3, 1.8, -1.8, 0], ["cutParrots", 8.2, 1.6, 3.4, -1.8, 1, 9], ["cutShell", 5, 9.6, 2.7, -1.2, 2], ["cutKeystone", 2.6, 13.2, 3.4, 0.2, 2]] },
   { name: "Vidoc", x: 83, home: [16.9, -7.6], steps: [0, 2, 4], cast: [["cutRiderB", 9, -9.6, 0.2, 1, 0], ["cutReader", 3, 1.6, 3.2, 0.3, 1], ["cutZepB", 7.4, 4.4, 6.6, -5, 1], ["cutSwordB", 7, -5.4, 5.4, 1.8, 2], ["cutLady", 8.4, 9.6, 0, 0.8, 2]] },
 ];
 /** 第 n 组的第 k 下落在哪一拍 */
