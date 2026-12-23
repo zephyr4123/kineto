@@ -9,7 +9,7 @@ Snug 2.11.0（2026-11-30）起支持连连控（AskLink，官网 asklink.com，�
 
 **定位与口径**
 - 主题为 Snug 与连连控的联动适配，并介绍连连控；不重复介绍 Snug，不以其口号为主角
-- 榜单两项并列，「远控第一」在前、「商务免费榜 Top 5」在后（2026-11-30 查证 Apple 榜单接口：商务免费榜第 5，远控类第一）。名次每日变动，发片当天须重查
+- 榜单两项并列，「远控第一」在前、「商务免费榜 Top 5」在后（2026-11-30 查证 Apple 榜单接口：商务免费榜第 5，远控类第一）。名次每日变动，其他片子引用前须重查
 - 合作方产品按完整形态介绍，不区分免费版限制；差异不上画面（[[promo-play-to-strengths]]）
 - 合作背景不进入片子
 
@@ -26,7 +26,7 @@ Snug 2.11.0（2026-11-30）起支持连连控（AskLink，官网 asklink.com，�
 - 配色为「极光」（瓷白底，流动的蓝、紫、薄荷绿色晕）；配乐为 ADTurnUp《Late Night Drive》，节拍写于 `theme.ts`
 - 榜单页面按 Mac App Store 应用内的排行榜高仿（[[video-ui-fidelity]]），连连控图标不置灰（[[partner-icon-always-normal]]），封面加入「免费」「4K」（[[cover-selling-hooks]]）
 
-**遗留事项：** `video.json` 状态仍为 draft，发布后改为 published；未制作投稿页 `publish.html`。
+**状态：** 已发布；成片、封面与投稿页位于 `out/snug-asklink/`。
 
 **Why:** 方案第二稿先连续介绍连连控再转入适配，结构割裂，改为使用路径后定案。
 
