@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { art, layer, project, spot } from "../components/art";
 import { makeCamera } from "../components/camera";
 import type { Asset, SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { type Flight, makeButterfly, pressAt, route, type Stop, WINGS } from "../components/butterfly";
 import { nameplate, tag } from "../components/letters";
 import { ground, lights, paint, swatch } from "../components/paint";
 import { CUTS, PAINTINGS, WAVE } from "../data/art";
 import { at, B, C, clamp01, ease, hits, KICKS, mix, spring, track } from "../theme";
 
-// 第 80–96 拍：从水里的倒影倒着进场，翻过身来才看见岸上是原片、水中是复刻，两边同步放着；指尖每碰一下水面换一对。
+// 第 80–96 拍：从水里的倒影倒着进场，翻过身来才看见岸上是原片、水中是复刻，两边同步放着；蝴蝶每点一下指尖下的水面换一对。
 // 随后岸上那支按秒剥成四十五张，摊成一墙；抽出一张看原画面；再排成一条，底下是它的声音。镜头沿这条走到头，进入网站。
 
 const FULL = 18.6;
@@ -28,7 +28,7 @@ export const vidoc: SceneDef = {
   id: "vidoc",
   from: B.vidoc,
   to: B.site,
-  images: ["groundH", "groundN", "artVidoc", "sheetSeconds", "cutLady"],
+  images: ["groundH", "groundN", "artVidoc", "sheetSeconds", "cutLady", ...WINGS],
   clips: PAIRS.flatMap((p, i) => [p.a, p.b].map((key) => ({ key, from: p.on, to: (PAIRS[i + 1]?.on ?? PEEL) + 1, start: 0.3, hold: 1 }))),
   peeks: { id: "site", from: 93.4 },
   build: (s) => {
@@ -64,7 +64,7 @@ export const vidoc: SceneDef = {
       color: `{ float n = texture2D(uGH, q * vec2(2.2, 4.)).r - .5, d = length((q - uTip) * vec2(1.5, 1.2)) + n * .12, k = d < uWipe ? uNow : max(0., uNow - 1.); bool water = q.y < .452;
         vec3 h = (water ? uLow : uTop) * vec3(q, 1.); vec2 w = h.xy / h.z;
         if (w.x > -.02 && w.x < 1.02 && w.y > -.02 && w.y < 1.02) { screen = smoothstep(.26, .1, ink); vec2 c = clamp(w, .002, .998);
-          shot = (water ? filmB(k, vec2(c.x, 1. - c.y)) * .93 : filmA(k, c)) * screen; P *= 1. - screen; }
+          shot = (water ? filmB(k, vec2(c.x, .5 + (.5 - c.y) * .8387)) * .93 : filmA(k, c)) * screen; P *= 1. - screen; }
         P += vec3(1., .85, .75) * exp(-pow((d - uWipe) / .012, 2.)) * .5 * step(uWipe, 2.);
         if (water) for (int i = 0; i < 4; i++) if (uRip[i] > 0.) { float r = length((q - uTip) * vec2(1.5, 2.4)); P += vec3(.5) * exp(-pow((r - uRip[i] * .42) / .012, 2.)) * exp(-uRip[i] * 1.3); } }`,
     });
@@ -122,8 +122,24 @@ export const vidoc: SceneDef = {
     door.position.copy(doorAt);
     lady.position.set(doorAt.x + (DOOR * 1.7778) / 2 - hold.x - 0.5, doorAt.y - hold.y - 0.3, doorAt.z + 0.25);
     scene.add(lady, door, frame);
-    const dab = makeDab(s, 0.5);
-    scene.add(dab);
+    const fly = makeButterfly(s, 1.25);
+    scene.add(fly);
+    /** 时间线走到哪一秒 */
+    const second = (b: number) => track(b, [[ROW, CHOSEN + 0.5], [ROW + 1.1, CHOSEN + 3.2, ease.line], [94.75, N + 0.2, ease.inOut], [96, N + 1]]);
+    // 停在指尖，每换一对点一下水；飞到岸上那块屏；躲开抽出的那张；末了沿着时间线飞，走到哪儿柱子染到哪儿
+    const TOUCH = [82.54, ...PAIRS.slice(1).map((x) => x.on)], shore = route([
+      [81.4, finger.x + 9, finger.y + 7, 6],
+      ...TOUCH.flatMap((t, i): Stop[] => [[t, finger.x + 0.1, finger.y + 0.1, 0.9, 0.5], ...(i < 3 ? ([[t + 1.05, finger.x + (i % 2 ? -1.3 : 1.6), finger.y + 2.1, 2.2]] as const) : [])]),
+      [PEEL, paneAt.x, paneAt.y, 1.5, 0.12],
+      [PEEL + 0.9, paneAt.x + 5.2, paneAt.y - 2.4, 4.4],
+      [PICK, paneAt.x + 0.9, paneAt.y - 1.9, 2.4, 0.05],
+      [PICK + 0.7, paneAt.x + 5.4, paneAt.y - 1.6, 8.6],
+      [ROW, paneAt.x + 1.25, paneAt.y - 0.6, 3.4, 0],
+    ]);
+    const path: Flight = (b) => {
+      const p0 = shore(b), read = at(b, ROW + 0.05, 0.85, ease.soft);
+      return [mix(p0[0], baseX + second(b) * SEC + 0.5, read), mix(p0[1], paneAt.y - 1.05 + 0.35 * Math.sin(b * 3.1), read), mix(p0[2], 2.6, read)];
+    };
 
     const o = new THREE.Object3D(), p = new THREE.Vector3();
     return (b, out) => {
@@ -170,7 +186,7 @@ export const vidoc: SceneDef = {
       }
 
       // 时间线：走到哪一秒，柱子染到哪一秒
-      const go = track(b, [[ROW, CHOSEN + 0.5], [ROW + 1.1, CHOSEN + 3.2, ease.line], [94.75, N + 0.2, ease.inOut], [96, N + 1]]), head = baseX + go * SEC;
+      const go = second(b), head = baseX + go * SEC;
       bars.visible = b > ROW;
       if (bars.visible) {
         for (let i = 0; i < BARS; i++) {
@@ -201,11 +217,8 @@ export const vidoc: SceneDef = {
       lady.visible = door.visible = frame.visible = portal;
       if (portal) (door.material as THREE.MeshBasicMaterial).map = s.peek("site", Math.max(b, B.site));
 
-      // 触点：指尖碰水 → 点岸上那块屏 → 抽出一张 → 点回去 → 成为时间线上的读头
-      const taps = [82.54, ...PAIRS.slice(1).map((x) => x.on), PEEL, PICK, ROW], pr = Math.max(...taps.map((t) => pressAt(b, t))), last = taps.filter((t) => b >= t).pop() ?? 60;
-      const up = at(b, 87.9, 0.8, ease.soft), read = at(b, ROW + 0.15, 0.7, ease.soft);
-      const aside = at(b, PICK + 0.15, 0.6, ease.soft) * (1 - at(b, ROW - 0.55, 0.5, ease.soft));
-      dab.set(mix(mix(finger.x, paneAt.x, up) + aside * 3.2, head, read), mix(mix(finger.y - 0.15, paneAt.y, up) - 1.57 * at(b, PEEL + 0.5, 0.8, ease.soft) * (1 - at(b, PICK + 0.1, 0.5)) - aside * 2.5, paneAt.y - 3, read), mix(mix(0.55, 1.6, up) + (1 - pr) * 0.6 + (b > PICK - 0.5 && b < ROW + 0.3 ? 6.4 * at(b, PICK, 0.5) : 0), 1.8, read), { press: pr, since: b - last, size: b < 88 ? 1.15 : 1, show: at(b, 82, 0.35) * (1 - at(b, 94.5, 0.4)) });
+      const taps = [...TOUCH, PEEL, PICK, ROW], last = taps.filter((t) => b >= t).pop() ?? 60;
+      fly.fly(b, path, { press: Math.max(...taps.map((t) => pressAt(b, t))), since: b - last, show: b > 81.4 ? 1 - at(b, 94.7, 0.35) : 0, turn: 0.4, pitch: b < PEEL ? -0.7 : -0.2 });
 
       // 镜头：倒着看倒影 → 翻身退远 → 推向岸上的屏 → 沿时间线走 → 进门
       const land = at(b, 80, 0.75, ease.out), flip = at(b, 81.1, 1.45, ease.inOut), lean = at(b, 87.9, 1.1, ease.inOut), line = at(b, ROW, 1, ease.inOut), enter = at(b, 94.55, 1.45, ease.inOut), k = hits(b, KICKS, 0.2);

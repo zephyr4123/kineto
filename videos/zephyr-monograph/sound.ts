@@ -11,14 +11,14 @@ type Cue = { src: string; at: number; peak: number; gain: number };
 const cue = (src: string, peak: number, normal: number, trim = 1) => (at: number, gain = normal): Cue => ({ src, at, peak, gain: gain * trim });
 /** 笔刷与短掠是沙沙的噪声，配乐高频稀薄处很刺耳：素材已削去高频，这里再整体压低 */
 const HUSH = 0.42;
-/** 触点按下、掠过、长掠、颜料由短到宽的一笔、水滴、重物落地 */
+/** 蝴蝶落下、掠过、长掠、颜料由短到宽的一笔、水滴、重物落地 */
 const dab = cue(assets.dab, 0.01, 0.3), whoosh = cue(assets.whoosh, 0.216, 0.28, 0.65), swish = cue(assets.whooshShort, 0.204, 0.18, 0.6), sweep = cue(assets.whooshLong, 0.946, 0.46, 0.7);
 const flick = cue(assets.brushShort, 0, 0.17, HUSH), stroke = cue(assets.brushMid, 0, 0.22, HUSH), long = cue(assets.brushLong, 0, 0.26, HUSH), broad = cue(assets.brushWide, 0, 0.32, HUSH), drop = cue(assets.drop, 0.016, 0.2), thump = cue(assets.thump, 0.19, 0.3);
 const K = KICKS;
 
 const CUES: Cue[] = [
-  // 睁眼：缝上两道水波，全睁，瞳孔跳出来，五次换冰与火，钻进去
-  flick(1, 0.06), flick(2, 0.08), broad(4.55, 0.34), swish(6.05, 0.1),
+  // 睁眼：缝上两道水波，蝴蝶起飞，眼睛全睁，五次换冰与火，飞进去
+  flick(1, 0.06), flick(2, 0.08), broad(4.55, 0.34), swish(2.8, 0.1),
   ...[7, 8, 10, 12, 14].map((t) => dab(t, 0.2)), sweep(15.85, 0.6),
   // 天马与五个数字
   whoosh(16.6, 0.3), ...[20, 23, 25, 27, 29].map((t) => dab(t, 0.34)), thump(28, 0.34), broad(31.45, 0.3),
@@ -30,13 +30,13 @@ const CUES: Cue[] = [
   ...[K[0], K[0] + 0.38, K[1], K[2], K[3], K[4], K[5]].map((t) => flick(t, 0.34)), dab(70.95, 0.22), dab(71.21, 0.22), swish(71.4, 0.2), dab(71.5, 0.24), dab(71.62, 0.24), dab(K[7], 0.36), stroke(K[7] + 0.1, 0.24), long(K[10] + 0.1, 0.24), ...[K[12], K[13], K[14]].map((t) => stroke(t, 0.24)), sweep(80, 0.36),
   // Vidoc：翻出水面，指尖四次碰水，剥成一墙，抽出一张，排成一条，走进网站
   whoosh(81.9, 0.16), ...[K[21], K[23], K[25], K[27]].map((t) => drop(t, 0.3)), dab(K[29], 0.36), broad(K[29] + 0.05, 0.3), dab(K[31], 0.34), swish(K[31] + 0.2, 0.2), dab(K[33], 0.34), whoosh(K[33] + 0.45, 0.2), sweep(95.4, 0.46),
-  // 网站：上推两下，七次点进去
+  // 网站：上推两下，七次飞进屏里
   flick(96.4, 0.34), ...[99, 101, 103, 105, 107, 109, 110.75].flatMap((t) => [dab(t, 0.3), whoosh(t + 0.6, 0.3)]),
-  // 影片环：一拍一碰，升到圈外，扎进天空
+  // 影片环：一拍落一幅，升到圈外，扎进天空
   ...Array.from({ length: 12 }, (_, i) => dab(112 + i, 0.26)), ...Array.from({ length: 4 }, (_, i) => dab(124 + i * 0.5, 0.26)), whoosh(126.5, 0.32), sweep(127.95, 0.46),
-  // 踩字母，聚拢
+  // 点着字母往前飞，聚拢
   ...Array.from({ length: 12 }, (_, i) => dab(129 + i, 0.3)), whoosh(140.75, 0.32), swish(141.6, 0.2),
-  // 缩进瞳孔，眨一下，合眼；触点落成网址里的点
+  // 缩进瞳孔，眨一下，合眼；蝴蝶抹出网址，落在缝上
   thump(144, 0.3), sweep(144.75, 0.5), flick(147.2, 0.2), broad(148.75, 0.22), stroke(149.8, 0.2), swish(151.5, 0.16), drop(152.6, 0.18), flick(156.05, 0.1),
 ];
 

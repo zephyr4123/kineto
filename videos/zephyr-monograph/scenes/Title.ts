@@ -3,7 +3,7 @@ import { art, cell, layer } from "../components/art";
 import { makeCamera } from "../components/camera";
 import { cutout, panel } from "../components/cards";
 import { rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { makeButterfly, pressAt, route, WINGS } from "../components/butterfly";
 import { blink, eyeball, saccade } from "../components/eyeball";
 import { flakes } from "../components/flakes";
 import { tag, word } from "../components/letters";
@@ -12,7 +12,7 @@ import { ground, lights, paint } from "../components/paint";
 import { CUTS } from "../data/art";
 import { at, B, C, ease, hit, mix, spring, track } from "../theme";
 
-// 第 16–32 拍：落拍，四匹天马从片名两侧冲出来。第 20 拍起触点一下下落下，一圈颜料漫开，换一个数字：
+// 第 16–32 拍：落拍，四匹天马从片名两侧冲出来。第 20 拍起蝴蝶一处处落下，一圈颜料从它脚下漫开，换一个数字：
 // 四件软件、十六支影片、2.3K Star、9.4K 下载、22 万视频浏览。最后满屏的眼睛一齐合上。
 
 const SIZE = 5.3;
@@ -22,8 +22,8 @@ const HERD = [
   { key: "cutCream", h: 6.6, x: -8.1, y: -3.4, z: 2.1, dir: 1, on: 17, hinge: [0.44, 0.5, -1, 1] },
   { key: "cutLilac", h: 6.4, x: 8.6, y: -3.5, z: 2.3, dir: -1, on: 17.5, hinge: [0.55, 0.55, 1, 1] },
 ] as const;
-/** 触点落处：拍、位置；从这里漫开下一种颜色 */
-const TAPS = [[20, 0.2, -3.6], [23, 5.6, 1.9], [25, -5.4, -2.6], [27, 6.8, 3.2], [29, 0, 3.1]] as const;
+/** 蝴蝶落处：拍、位置；从这里漫开下一种颜色 */
+const TAPS = [[20, 0.2, -3.6], [23, 5.6, 1.9], [25, -6.4, 3.5], [27, 6.8, 3.2], [29, 0, 3.1]] as const;
 const [T4, T16, TSTAR, TLOAD, TVIEW] = TAPS.map(([t]) => t);
 const LOGOS = [["logoKineto", "Kineto"], ["logoSnug", "Snug"], ["logoSpeakmore", "Speakmore"], ["logoVidoc", "Vidoc"]] as const;
 const EYES = [[-7.6, 3.9, 4.6], [7.7, 4.1, 4.8], [-10.3, -1.6, 4.6], [10.4, -1.4, 4.4], [0.2, 5.2, 3.8], [-6.2, -5.4, 3.9], [6.6, -5.3, 4.1]] as const;
@@ -45,7 +45,7 @@ export const title: SceneDef = {
   id: "title",
   from: B.title,
   to: B.kineto,
-  images: ["groundH", "groundN", "horsesPlate", "cutCoral", "cutGrey", "cutCream", "cutLilac", "coverByrA", "coverByrB", "cutStarman", "cutKeystone", "cutPullL", "cutPullR", "logoKineto", "logoSnug", "logoSpeakmore", "logoVidoc"],
+  images: ["groundH", "groundN", "horsesPlate", "cutCoral", "cutGrey", "cutCream", "cutLilac", "coverByrA", "coverByrB", "cutStarman", "cutKeystone", "cutPullL", "cutPullR", "logoKineto", "logoSnug", "logoSpeakmore", "logoVidoc", ...WINGS],
   clips: [{ key: "vAll", from: 23, to: 32, start: 0.6, rate: 0.75, hold: 1 }],
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30);
@@ -119,8 +119,8 @@ export const title: SceneDef = {
       return m;
     });
     const burst = flakes(s, 260, [C.red, C.redDeep, C.blue, C.cream, "#FFC9B4", C.blueDeep], 0.26);
-    const dab = makeDab(s, 0.52), lids = makeLids(s, { half: 14, reach: 12 });
-    scene.add(burst, dab, lids);
+    const fly = makeButterfly(s, 1.12), path = route([[18.5, 15, 7, 6], ...TAPS.map(([t, x, y], i) => [t, x, y, 2, i === 3 || i === 0 ? 0.8 : 0.55] as const), [30.6, -15, 8, 7]]), lids = makeLids(s, { half: 14, reach: 12 });
+    scene.add(burst, fly, lids);
     const p0 = new THREE.Vector3(), p1 = new THREE.Vector3(), dir = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     const rope = (m: THREE.Mesh, a: THREE.Vector3, c: THREE.Vector3) => {
       dir.subVectors(c, a);
@@ -130,7 +130,7 @@ export const title: SceneDef = {
     };
 
     return (b, out) => {
-      // 底：触点落处漫开，朱红与水蓝轮换
+      // 底：从蝴蝶落处漫开，朱红与水蓝轮换
       const only = wall.u.uOnly.value as THREE.Vector4, taps = wall.u.uTap.value as THREE.Vector4[], cut = wall.u.uCut.value as THREE.Vector4[];
       const now = TAPS.filter(([t]) => b >= t).length - 1;
       wall.mesh.visible = now >= 0;
@@ -252,26 +252,15 @@ export const title: SceneDef = {
         const n = i % 6, on = n === 0 ? 15.95 : TAPS[n - 1][0], v0 = t - on;
         if (v0 < 0 || v0 > 2.4) return false;
         const a = rnd(i, 7) * Math.PI * 2, v = 5 + 17 * rnd(i, 8), k = (1 - Math.exp(-v0 * 1.7)) / 1.7, [x, y] = n === 0 ? [0, 0] : [TAPS[n - 1][1], TAPS[n - 1][2]];
-        o.position.set(x + Math.cos(a) * v * k * 1.4, y + Math.sin(a) * v * k - 1.3 * v0 * v0, -1 + (rnd(i, 9) * 14 - 1) * k);
+        o.position.set(x + Math.cos(a) * (0.9 + v * k * 1.4), y + Math.sin(a) * (0.9 + v * k) - 1.3 * v0 * v0, -1 + (rnd(i, 9) * 14 - 1) * k);
         o.rotation.set(v0 * 5 * rnd(i, 10), v0 * 6 * rnd(i, 11), a + v0 * 2);
         o.scale.multiplyScalar(1 - v0 / 2.6);
         return true;
       });
 
-      // 触点
-      let x = 13, y = -8, press = 0, since = 9;
-      TAPS.forEach(([t, tx, ty], i) => {
-        const a = i ? TAPS[i - 1][0] + 0.75 : 18.7;
-        if (b < a) return;
-        const k = at(b, a, t - 0.12 - a, ease.soft), [fx, fy] = i ? [TAPS[i - 1][1], TAPS[i - 1][2]] : [13, -8];
-        x = mix(fx, tx, k);
-        y = mix(fy, ty, k) + Math.sin(k * Math.PI) * 1.3;
-      });
-      TAPS.forEach(([t]) => {
-        press = Math.max(press, pressAt(b, t));
-        if (b >= t) since = b - t;
-      });
-      dab.set(x, y, 3.2 - press * 1.5, { press, since, show: at(b, 18.7, 0.3) * (1 - at(b, 30, 0.4)) });
+      // 蝴蝶
+      const last = TAPS.filter(([t]) => b >= t).pop();
+      fly.fly(b, path, { press: Math.max(...TAPS.map(([t]) => pressAt(b, t))), since: last ? b - last[0] : 9, show: b > 18.5 && b < 30.7 ? 1 : 0, turn: now % 2 ? -0.3 : 0.3, pitch: -0.25 });
 
       const shake = hit(b, 16, 0.5) + hit(b, TLOAD + 1, 0.3) * 0.7, kick = TAPS.reduce((m, [t]) => m + hit(b, t, 0.3), 0), t = b - 16;
       const z = track(b, [[14, 34], [16, 27, ease.in], [17.4, 21.6, ease.out], [20, 23.6, ease.line], [32, 22.4, ease.line]]);

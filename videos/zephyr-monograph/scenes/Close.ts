@@ -1,27 +1,27 @@
 import * as THREE from "three";
 import { makeCamera } from "../components/camera";
 import { rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
-import { eyeball, saccade } from "../components/eyeball";
+import { makeButterfly, pressAt, route, WINGS } from "../components/butterfly";
+import { eyeball } from "../components/eyeball";
 import { flakes } from "../components/flakes";
 import { word } from "../components/letters";
-import { FRAME, makeLids } from "../components/lids";
+import { FRAME, makeLids, seam } from "../components/lids";
 import { lights, paint, swatch } from "../components/paint";
-import { at, B, clamp01, ease, hit, mix, spring, track } from "../theme";
+import { at, B, ease, hit, mix, spring, track } from "../theme";
 
-// 第 144–162 拍：全家福缩进瞳孔，还是开头那只眼睛；虹膜里又过了几支影片，眼皮合上，成为落版的两色底。
-// 触点从瞳孔跳出来，落在网址里，就是那个点。
+// 第 144–162 拍：全家福缩进瞳孔，还是开头那只眼睛；蝴蝶从瞳孔深处飞出来，目光跟着它走，虹膜里又过了几支影片，眼皮合上，成为落版的两色底。
+// 蝴蝶飞回来，贴着纸条抹出网址，落在缝上，与开头同一个地方，翅膀一张一合直到片尾。
 
 const URL = "monograph.zephyrxiang.com";
 /** 虹膜里最后映出的几支，由亮到暗，合眼时正好最暗 */
 const LAST = [3, 1, 5, 12, 11, 14, 15] as const;
-const SHUT = 149.05, NAME = 149.7, LINK = 151, DOT = 152.6;
+const SHUT = 149.05, NAME = 149.7, LINK = 151, HOME = 152.6;
 
 export const close: SceneDef = {
   id: "close",
   from: B.close,
   to: B.end + 1,
-  images: ["groundH", "groundN", "coverByrA", "coverByrB"],
+  images: ["groundH", "groundN", "coverByrA", "coverByrB", ...WINGS],
   // 与全家福同一条时间线，瞳孔内外的画面接得上
   clips: [{ key: "vAll", from: 128, to: 149.4, start: 0, rate: 0.38 }],
   peeks: { id: "crowd", from: 144 },
@@ -42,11 +42,20 @@ export const close: SceneDef = {
     link.position.set(-link.userData.width / 2, -3.98, 2.16);
     strip.position.set(0, -3.7, 1.95);
     scene.add(name, han, link, strip);
-    const dot = link.userData.letters[URL.indexOf(".")];
-    dot.geometry.computeBoundingBox();
-    const box = dot.geometry.boundingBox!, spot = new THREE.Vector3(link.position.x + dot.userData.x + (box.min.x + box.max.x) / 2, link.position.y + (box.min.y + box.max.y) / 2 + 0.05, 2.2);
-    const dab = makeDab(s, 1, { thin: "#7E1236", thick: "#C62F55" }), chips = flakes(s, 120, ["#FFF3E9", "#F2644A", "#FFC27A", "#58B4DC", "#CFEBF7"], 0.16);
-    scene.add(dab, chips);
+    const chips = flakes(s, 120, ["#FFF3E9", "#F2644A", "#FFC27A", "#58B4DC", "#CFEBF7"], 0.16), fly = makeButterfly(s, 1.25), wide = strip.geometry.parameters.width / 2, rest = [0, seam(0, HOME) - 0.42] as const;
+    const path = route([
+      [145, 0, 0, 0.5],
+      [145.9, 3.6, 1.7, 2.6],
+      [147, -3.2, 0.9, 3],
+      [148.1, 1.5, 3.4, 3.4],
+      [149.2, 14, 7, 6],
+      [150.2, -15, -1, 6],
+      [LINK + 0.05, -wide - 0.4, strip.position.y + 0.35, 3],
+      [LINK + 0.75, wide - 0.6, strip.position.y + 0.3, 3],
+      [LINK + 1.15, 5.2, -1.4, 3.4],
+      [HOME, rest[0], rest[1], 1.8, 20],
+    ]);
+    scene.add(chips, fly);
 
     return (b, out) => {
       const back = at(b, 144, 1.5, ease.out);
@@ -54,11 +63,11 @@ export const close: SceneDef = {
       if (b < 145.6) u.uNext.value = s.peek("crowd", b);
       u.uPupil.value = mix(3.7, 0.224, back) - 0.07 * hit(b, 146, 0.3) - 0.05 * hit(b, 147, 0.3);
 
-      // 合上就不再掀开；缝上的水波跟着合眼、落点与片名的一跳走
+      // 合上就不再掀开；缝上的水波跟着合眼、蝴蝶落下与片名的一跳走
       const open = track(b, [[144, 3.2], [145.4, 1.04, ease.out], [147, 1], [147.35, 0.2, ease.in], [147.8, 1.03, ease.out], [148.4, 1], [SHUT, 0, ease.in]]);
-      lids.set(open, b, { ...FRAME, tilt: 0.02 * Math.sin(b * 0.4), waves: [[0, SHUT, 0.6], [spot.x, DOT, 0.6], [-7, 156, 0.5]] });
-      const half = Math.min(LAST.length - 1, Math.max(0, Math.floor((b - 145.5) * 2))), gaze = saccade(b, 145.5, 0.5, 4);
-      u.uGaze.value.set(gaze[0] * at(b, 145.5, 0.3), gaze[1] * at(b, 145.5, 0.3));
+      lids.set(open, b, { ...FRAME, tilt: 0.02 * Math.sin(b * 0.4), waves: [[0, SHUT, 0.6], [0, HOME, 0.6], [0, 156, 0.5]] });
+      const half = Math.min(LAST.length - 1, Math.max(0, Math.floor((b - 145.5) * 2))), seen = path(b - 0.12), calm = at(b, 145.4, 0.4);
+      u.uGaze.value.set(Math.max(-0.2, Math.min(0.2, (seen[0] / ball.iris) * 0.2)) * calm, Math.max(-0.12, Math.min(0.12, (seen[1] / ball.iris) * 0.15)) * calm);
       ball.heat(1, 0, 0, at(b, 146, 1.6, ease.soft) * 4.6, 1 - at(b, 146.9, 0.8));
       ball.film(LAST[half], at(b, 145.5 + half / 2, 0.3, ease.out) * 1.5, at(b, 145.4, 0.3) * (1 - at(b, 149.4, 0.2)), LAST[Math.max(0, half - 1)]);
 
@@ -72,19 +81,18 @@ export const close: SceneDef = {
       strip.grow(at(b, LINK, 0.8, ease.soft));
       link.userData.letters.forEach((l, i) => {
         const on = LINK + 0.25 + i * 0.028, k = spring(b, on, 1, 5);
-        l.position.set(l.userData.x, mix(1, 0, k), mix(3, 0, k));
-        l.visible = b > on && l !== dot;
+        l.position.set(l.userData.x, mix(1, 0, k), Math.max(0, mix(3, 0, k))); // 弹过头时不沉到纸条后面
+        l.visible = b > on;
       });
 
-      // 触点：从合上的眼缝里弹出来，落成网址里的点
-      const go = clamp01((b - 151.35) / (DOT - 151.35)), pop = at(b, 151.1, 0.3), land = pressAt(b, DOT), sit = b > DOT ? 1 : 0;
-      dab.set(mix(0, spot.x, ease.soft(go)), mix(-0.1, spot.y, go) + Math.sin(go * Math.PI) * 2.6, mix(1.9, spot.z, go) + Math.sin(go * Math.PI) * 3.4, { press: land, since: b - DOT, size: mix(0.75, 0.24, ease.soft(go)) * (1 + 0.16 * sit * (hit(b, 154, 0.3) + hit(b, 156.2, 0.3) + hit(b, 158, 0.3))), show: pop });
+      const out2 = at(b, 145, 1, ease.soft);
+      fly.fly(b, path, { press: Math.max(pressAt(b, HOME), pressAt(b, 156)), since: b - HOME, size: mix(0.8, 1, out2), show: b > 145 ? 1 : 0, turn: 0.12 });
 
       chips.at(b, (i, t, o) => {
-        const n = i % 2, v = t - (n ? DOT : 146);
+        const n = i % 2, v = t - (n ? HOME : 146);
         if (v < 0 || v > 1.7) return false;
         const a = rnd(i, 7) * Math.PI * 2, sp = (n ? 1.6 : 4) + (n ? 3 : 7) * rnd(i, 8), q = (1 - Math.exp(-v * 1.8)) / 1.8;
-        o.position.set((n ? spot.x : 0) + Math.cos(a) * sp * q * 1.4, (n ? spot.y : 0) + Math.sin(a) * sp * q - v * v * 1.1, (n ? 2.4 : 0.6) + 5 * rnd(i, 9) * q);
+        o.position.set(Math.cos(a) * (n + sp * q * 1.4), (n ? rest[1] : 0) + Math.sin(a) * (n + sp * q) - v * v * 1.1, (n ? 1.6 : 0.6) + 5 * rnd(i, 9) * q);
         o.rotation.set(v * 5, v * 5 * rnd(i, 10), a);
         o.scale.multiplyScalar((1 - v / 1.8) * (n ? 0.6 : 1));
         return true;

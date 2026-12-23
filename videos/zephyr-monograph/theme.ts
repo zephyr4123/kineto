@@ -32,7 +32,7 @@ export const toBeat = (f: number) => (f / FPS - LEAD) / BEAT_S;
 export const secBeat = (s: number) => (s - LEAD) / BEAT_S;
 
 export const B = {
-  eye: 0, // 睁眼：瞳孔成为触点，虹膜里映出十六支影片
+  eye: 0, // 睁眼：蝴蝶起飞，虹膜里映出十六支影片
   title: 16, // 落拍：天马、片名与五个数字
   kineto: 32, // 石像活过来，胶片拉出画外
   snug: 48, // 屏幕立成神殿，手机不动、天地更换

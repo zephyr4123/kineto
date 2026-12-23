@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { makeCamera } from "../components/camera";
 import type { Asset, SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { type Flight, makeButterfly, pressAt, WINGS } from "../components/butterfly";
 import { lights } from "../components/paint";
 import { SITE, type Quad } from "../data/art";
-import { at, B, clamp01, ease, W, H } from "../theme";
+import { at, B, clamp01, ease, mix, W, H } from "../theme";
 
-// 第 96–112 拍（第二次落拍）：网站。首屏滚到第一幅画，触点点进画里那块屏，里面是网站的下一处；
+// 第 96–112 拍（第二次落拍）：网站。首屏滚到第一幅画，蝴蝶飞进画里那块屏，里面是网站的下一处；
 // 一屏套一屏一直往里走：胶片格 → 手机 → 笔记本 → 岸上的大屏 → 举起的手机 → 胶片格 → 树环，树环里是十六支影片。
 // 每一层相对上一层只差一次平移、旋转与缩放，画面绕着不动点推进，因此永远没有接缝。
 
@@ -47,9 +47,9 @@ export const site: SceneDef = {
   id: "site",
   from: B.site,
   to: B.films,
-  images: ["groundH", "groundN", ...PAGES.map((p) => p.key)],
+  images: ["groundH", "groundN", ...PAGES.map((p) => p.key), ...WINGS],
   clips: [{ key: "vHome", from: 96.3, to: 100, start: 0, rate: 1.5, hold: 4 }],
-  peeks: { id: "films", from: 108.6 },
+  peeks: { id: "films", from: 107 },
   build: (s) => {
     const scene = new THREE.Scene(), flat = new THREE.OrthographicCamera(-0.5, 0.5, H / W / 2, -H / W / 2, -10, 10);
     const sheet = (map: THREE.Texture | null, aspect: number, order: number, geometry = new THREE.PlaneGeometry(1, aspect)) => {
@@ -68,7 +68,7 @@ export const site: SceneDef = {
       return g;
     };
     scene.background = new THREE.Color("#E8B4C2");
-    const skirts = PAGES.map((p, i) => sheet(s.tex(p.key), aspect[i], 0, spread(aspect[i]))), beyond = sheet(null, H / W, 0, spread(H / W));
+    const skirts = PAGES.map((p, i) => sheet(s.tex(p.key), aspect[i], (PAGES.length - i) / 10, spread(aspect[i]))), beyond = sheet(null, H / W, 0, spread(H / W)), under = sheet(s.tex("siteWall"), 9 / 16, -1, spread(9 / 16));
     // 第 n+1 页放进第 n 页那块屏里要做的变换
     const into = PAGES.map((p, i): Move => {
       const pts = p.quad!.map(([x, y]): Pt => [x - 0.5, (0.5 - y) * aspect[i]]), c: Pt = [pts.reduce((m, q) => m + q[0], 0) / 4, pts.reduce((m, q) => m + q[1], 0) / 4];
@@ -81,14 +81,34 @@ export const site: SceneDef = {
     const near = PAGES.map((_, i) => (PAGES[i + 1]?.view ? 1 : 2.1)), swell = (k: number): Move => ({ a: [k, 0], b: [0, 0] });
     const hop = into.map((t, i) => then(undo(rest[i]), then(t, rest[i + 1])));
 
-    const front = new THREE.Scene(), cam = makeCamera(30), dab = makeDab(s, 0.42), span = 2 * 14 * Math.tan((15 * Math.PI) / 180) * (W / H);
+    const front = new THREE.Scene(), cam = makeCamera(30), fly = makeButterfly(s, 0.86), span = 2 * 14 * Math.tan((15 * Math.PI) / 180) * (W / H);
     lights(front, { span: 9, key: 2.4, fill: 1.5 });
-    front.add(dab);
+    front.add(fly);
     cam.set([0, 0, 14], [0, 0, 0]);
 
+    /** 第 b 拍镜头在第几页、走了几成、取景在哪里 */
+    const look = (b: number, k = Math.min(PAGES.length - 1, TAPS.filter((t) => b >= t + 1.25).length)) => {
+      const tap = TAPS[k], go = 0.045 * ease.soft(clamp01((b - tap + 0.75) / 0.75)) + 0.955 * at(b, tap, 1.2, ease.inOut), lean = 0.07 * Math.sin(go * Math.PI) * (k % 2 ? 1 : -1);
+      return { k, go, eye: undo(then(then(rest[k], part(hop[k], go)), { a: [Math.cos(lean), Math.sin(lean)], b: [0, 0] })) };
+    };
+    /** 第 k 页那块屏在画面上的位置 */
+    const door = (b: number, k: number): Pt => then(look(b, k).eye, into[k]).b;
+    // 蝴蝶：在首屏上往上扬两下，落进画里那块屏，越飞越深；在里面那一页又从深处飞出来，绕半圈落进下一块屏
+    const path: Flight = (b) => {
+      const n = TAPS.filter((t) => b >= t).length;
+      if (n === 0) {
+        const t = clamp01((b - 95.6) / (TAPS[0] - 95.6)), e = ease.soft(t), to = door(Math.min(b, TAPS[0]), 0), wave = Math.sin(t * Math.PI);
+        return [mix(-0.62, to[0], e) * span, (mix(-0.1, to[1], e) + 0.2 * wave * Math.sin(t * 7)) * span, 1.6 * wave + 0.3];
+      }
+      const from = door(TAPS[n - 1], n - 1), next = Math.min(n, TAPS.length - 1), t0 = TAPS[n - 1] + 0.3, t = clamp01((b - t0) / (TAPS[next] - t0)), e = ease.soft(t), to = n === TAPS.length ? [0, 0] : door(Math.max(Math.min(b, TAPS[next]), TAPS[next - 1] + 1.25), next), side = n % 2 ? 1 : -1, wave = Math.sin(t * Math.PI);
+      const x = mix(mix(from[0], 0, clamp01(t * 2.5)), to[0], e) + side * 0.16 * wave * Math.sin(t * Math.PI * 1.5), y = mix(mix(from[1], 0, clamp01(t * 2.5)), to[1], e) + 0.12 * wave;
+      return [x * span, y * span, 0.3 + 1.8 * wave];
+    };
+    /** 进屏后越来越小，再从里面那一页长回来 */
+    const depth = (b: number) => TAPS.reduce((m, t, i) => Math.min(m, b < t ? 1 : 1 - at(b, t + 0.05, 0.5, ease.in) * (1 - (i === TAPS.length - 1 ? 0 : 0.94 * at(b, t + 0.6, 0.9, ease.soft)))), 1);
+
     return (b, out) => {
-      const k = Math.min(PAGES.length - 1, TAPS.filter((t) => b >= t + 1.25).length), tap = TAPS[k], go = 0.045 * ease.soft(clamp01((b - tap + 0.75) / 0.75)) + 0.955 * at(b, tap, 1.2, ease.inOut);
-      const lean = 0.07 * Math.sin(go * Math.PI) * (k % 2 ? 1 : -1), view = then(then(rest[k], part(hop[k], go)), { a: [Math.cos(lean), Math.sin(lean)], b: [0, 0] }), eye = undo(view);
+      const { k, go, eye } = look(b), tap = TAPS[k];
       const show = (m: THREE.Mesh, g: Move) => {
         const f = then(eye, g);
         m.visible = true;
@@ -96,7 +116,7 @@ export const site: SceneDef = {
         m.rotation.z = Math.atan2(f.a[1], f.a[0]);
         m.scale.setScalar(Math.hypot(...f.a));
       };
-      [...pages, ...skirts, beyond].forEach((m) => (m.visible = false));
+      [...pages, ...skirts, beyond, under].forEach((m) => (m.visible = false));
       last.visible = home.visible = false;
       const one: Move = { a: [1, 0], b: [0, 0] };
       // 正在走过的这一页，绕着入口多放大一些
@@ -104,14 +124,18 @@ export const site: SceneDef = {
       let g = one;
       for (let i = k; i <= Math.min(PAGES.length, k + 4); i++) {
         if (i === PAGES.length) {
-          if (b > 108.7) {
+          if (b > 107.05) {
             (last.material as THREE.MeshBasicMaterial).map = (beyond.material as THREE.MeshBasicMaterial).map = s.peek("films", b);
             show(last, g);
             if (k === PAGES.length - 1) show(beyond, g);
           }
         } else show(pages[i], i === k ? grown : g);
+        // 这一页比外面那块屏窄一点时，由它自己的边接着铺满
+        if (i === k && k < PAGES.length) show(skirts[k], grown);
         if (i < PAGES.length) g = then(g, into[i]);
         if (i === k && k + 1 < PAGES.length) show(skirts[k + 1], g);
+        // 镜像接出去的页上也有屏，垫一层画，免得露出空屏
+        if (i === k) show(under, g);
       }
       if (k > 0) {
         const up = (j: number) => then(swell(near[j]), undo(into[j])), one1 = then(grown, up(k - 1));
@@ -125,11 +149,8 @@ export const site: SceneDef = {
       s.r.setRenderTarget(out);
       s.r.render(scene, flat);
 
-      // 触点：先在首屏上往上推两下，之后每次都落在下一块屏的正中
-      const target = then(eye, into[k]).b, pr = Math.max(pressAt(b, tap), k > 0 ? pressAt(b, TAPS[k - 1]) : 0, b < 98.5 ? pressAt(b, 96.35) * 0.8 : 0);
-      const from: Pt = k === 0 ? [0.3, 0.12 - 0.25 * (1 - at(b, 96.4, 1.6, ease.soft))] : [0.36, -0.24], come = at(b, tap - 0.72, 0.66, ease.soft), x = from[0] + (target[0] - from[0]) * come, y = from[1] + (target[1] - from[1]) * come;
-      const seen = b < tap ? at(b, k === 0 ? 96.1 : tap - 0.75, 0.2) : 1 - at(b, tap + 0.28, 0.32);
-      dab.set(x * span, y * span + Math.sin(come * Math.PI) * 0.5, 0.4 * (1 - pr), { press: pr, since: b - tap, show: seen });
+      const past = TAPS.filter((t) => b >= t).pop();
+      fly.fly(b, path, { press: Math.max(pressAt(b, tap), k > 0 ? pressAt(b, TAPS[k - 1]) : 0), since: past && b - past < 0.4 ? b - past : 9, size: depth(b), show: depth(b) < 0.03 ? 0 : 1, turn: 0.25 });
       s.overlay(out, front, cam.c);
     };
   },

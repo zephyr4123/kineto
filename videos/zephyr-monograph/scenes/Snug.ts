@@ -2,19 +2,21 @@ import * as THREE from "three";
 import { art, layer, spot } from "../components/art";
 import { makeCamera } from "../components/camera";
 import { rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { makeButterfly, pressAt, route, type Stop, WINGS } from "../components/butterfly";
 import { flakes } from "../components/flakes";
 import { nameplate, tag } from "../components/letters";
 import { ground, lights } from "../components/paint";
 import { CUTS } from "../data/art";
-import { at, B, C, clamp01, ease, hit, hits, mix, spring, track } from "../theme";
+import { at, B, C, ease, hit, hits, mix, spring, track } from "../theme";
 
-// 第 48–64 拍：茅屋的门是一部手机，Mac 的画面在里面缩成一条；触点一按，茅屋立成神殿，画面铺满整屏。
+// 第 48–64 拍：茅屋的门是一部手机，Mac 的桌面横在里面，上下全是黑边；蝴蝶落下，茅屋立成神殿，同一张网页竖着铺满整屏。
 // 镜头推到手机前，手机从此停在正中不动，四周的天地每两拍换一幅：举着它的手、向日葵、相触的两只手、铺红布的桌。
 
 const FULL = 17.4;
 /** 神殿一幅里手机的位置（占整幅） */
 const GATE = [0.4931, 0.624, 0.1875, 0.5658] as const;
+/** 茅屋一幅里手机的位置，折合到神殿那块屏里：横、纵中心（左下为零）、宽；横屏的 Mac 桌面按原比例横在这里，DESK 是它的高 */
+const DOOR = [0.471, 0.363, 0.604] as const, DESK = ((DOOR[2] * GATE[2] * 1.5) / GATE[3]) * (492 / 756);
 /** 换天地的拍 */
 const TURN = [55, 57, 59, 61] as const;
 /** 每幅天地旁的标签：[文字, 字高, 横、纵位置]，位置按手机与平板让出的空处排 */
@@ -29,18 +31,19 @@ export const snug: SceneDef = {
   id: "snug",
   from: B.snug,
   to: B.speakmore,
-  images: ["groundH", "groundN", "artSnugA", "artSnugB", "artSnugMap", "artSea", "cutTemple", "cutOldMan", "cutOldWoman", "cutHandPhone", "cutSunflowers", "cutPhone", "cutHandUp", "cutHandDown", "cutTablet", "cutPhoneT", "cutCloth"],
+  images: ["groundH", "groundN", "artSnugA", "artSnugB", "artSnugMap", "artSea", "cutTemple", "cutOldMan", "cutOldWoman", "cutHandPhone", "cutSunflowers", "cutPhone", "cutHandUp", "cutHandDown", "cutTablet", "cutPhoneT", "cutCloth", ...WINGS],
   clips: [
-    { key: "vPhPromo", from: 48, to: 57.6, start: 0, rate: 0.55 },
+    { key: "vMac", from: 48, to: 52.4 },
+    { key: "vPhone", from: 50, to: 57.6, hold: 2.2 },
     { key: "vPhSun", from: 56.9, to: 59.6, start: 0.2 },
-    { key: "vPhAsk", from: 58.9, to: 61.6, start: 0, rate: 0.6 },
-    { key: "vPhTo", from: 60.9, to: 64, start: 0, rate: 0.5 },
+    { key: "vPhAsk", from: 58.9, to: 61.6, start: 0.2 },
+    { key: "vPhTo", from: 60.9, to: 64, start: 0.45, rate: 0.4 },
     { key: "vTabTo", from: 60.9, to: 64, start: 0 },
   ],
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30);
     const { key } = lights(scene, { span: 17, key: 2.45, fill: 1.5, from: [-8, 10, 15] });
-    const promo = s.clip("vPhPromo").texture;
+    const promo = s.clip("vPhone").texture;
 
     // 第一幕：同一幅画的前后两态，天地在后，屋与人在前
     const first = new THREE.Group();
@@ -49,10 +52,14 @@ export const snug: SceneDef = {
       lit: 0.45,
       into: { map: s.tex("artSnugB"), order: s.tex("artSnugMap") },
       panes: [{ quad: [[0.3993, 0.3411], [0.5868, 0.3411], [0.5868, 0.9069], [0.3993, 0.9069]], map: promo }],
-      uniforms: { uFit: { value: 0 } },
-      head: "uniform float uFit;",
-      // 画面起初缩在中间一条，按下后撑满
-      color: "{ vec3 h = uQuad0 * vec3(q, 1.); vec2 w = h.xy / h.z; float half_ = mix(.085, .52, uFit); if (screen > 0.) { vec2 z = vec2(w.x, mix((w.y - .5) / .17 + .5, w.y, uFit)); shot = abs(w.y - .5) < half_ ? texture2D(uShot0, clamp(z, .002, .998)).rgb * screen * uOn[0] : vec3(.012, .01, .012) * screen; P = mix(P, vec3(0.), screen * step(.5, uOn[0])); } }",
+      uniforms: { uFit: { value: 0 }, uMac: { value: s.clip("vMac").texture } },
+      head: "uniform float uFit; uniform sampler2D uMac;",
+      // 起初是横屏的 Mac 桌面，按原比例横在中间；按下后同一张网页从中心等比放大，像点开一个 App，最后铺满神殿那块屏
+      color: `{ vec3 h = uQuad0 * vec3(q, 1.); vec2 w = h.xy / h.z; if (screen > 0.) {
+        vec2 door = vec2(${DOOR[0]}, ${DOOR[1]}), m = (w - door) / vec2(${DOOR[2]}, ${DESK.toFixed(4)}) + .5, z = (w - mix(door, vec2(.5), min(uFit, 1.))) / max(uFit, .001) + .5, box = vec2(1., ${(GATE[3] / (GATE[2] * 1.5)).toFixed(4)});
+        vec3 desk = all(greaterThan(m, vec2(0.))) && all(lessThan(m, vec2(1.))) ? texture2D(uMac, m).rgb * (1. - .75 * smoothstep(0., .5, uFit)) : vec3(.012, .01, .012);
+        vec2 e = abs(z - .5) * box - box * .5 + .1; float inside = 1. - smoothstep(-.004, .004, length(max(e, 0.)) + min(max(e.x, e.y), 0.) - .1);
+        shot = mix(desk, texture2D(uShot0, clamp(z, .002, .998)).rgb, inside) * screen * uOn[0]; P = mix(P, vec3(0.), screen * step(.5, uOn[0])); } }`,
     });
     const sea = art(s, s.tex("artSea"), FULL * 1.12, { cast: false, relief: 1.4 });
     sea.position.z = -4.2;
@@ -104,17 +111,30 @@ export const snug: SceneDef = {
         return { t, x, y };
       }),
     );
-    const petals = flakes(s, 260, ["#F9B24A", "#F2644A", "#FFD27A", C.cream, "#CF3A2B", "#58B4DC"], 0.24), dab = makeDab(s, 0.46);
-    scene.add(petals, dab);
+    const petals = flakes(s, 260, ["#F9B24A", "#F2644A", "#FFD27A", C.cream, "#CF3A2B", "#58B4DC"], 0.24), fly = makeButterfly(s, 1.05);
+    scene.add(petals, fly);
 
     const gate = spot({ size: [2304, 1536] }, FULL, GATE[0], GATE[1]);
+    /** 落在屏幕下沿，不挡画面；拨屏时顺势往上一扬 */
+    const SIT = [1.15, -2.75] as const, rel = (t: number, x: number, y: number, z: number, stay?: number): Stop => [t, gate.x + x, gate.y + y, z, stay];
+    const path = route([
+      rel(48.7, 9.5, 3.5, 6),
+      rel(50, 0.3, -3.45, 1.3, 0.7),
+      rel(51.9, 2.5, 1.9, 1.6, 0.35),
+      rel(52.6, 1.9, 0.5, 1.9),
+      rel(53, 2.7, 3, 2.4),
+      rel(53.6, 1.9, 0.5, 1.9),
+      rel(54, 2.8, 3, 2.6),
+      ...TURN.flatMap((t, i) => [rel(t, SIT[0] * (i % 2 ? -1 : 1), SIT[1], 1.7, 0.75), i < 3 ? rel(t + 1.45, i % 2 ? -3.4 : 3.4, 1.6, 3.2) : rel(t + 1.5, 7.3, 2.3, 3.2)]),
+      rel(63.6, 13, 8, 8),
+    ]);
     return (b, out) => {
       // 第一幕
       const rise = at(b, 50, 1.9, ease.soft), full = spring(b, 50.6, 0.8, 4.6), first2 = b < TURN[0];
       first.visible = first2;
       hut.u.uLife.value = rise;
       hut.u.uOn.value[0] = 1;
-      hut.u.uFit.value = clamp01(full);
+      hut.u.uFit.value = Math.max(0, full);
       // 立柱成形后，换成能分层的那一组
       const split = b > 52.2;
       hut.visible = !split;
@@ -140,10 +160,10 @@ export const snug: SceneDef = {
         g.position.set(gate.x + (1 - k) * from[0] + gone * to[0], gate.y + (1 - k) * from[1] + gone * to[1], 0.2 + i * 0.25 + (1 - k) * 2.5);
         g.rotation.z = (1 - k) * [0, 0.25, -0.3, 0.1][i] + gone * [0.3, -0.35, 0.2, 0][i] + 0.012 * Math.sin(b * 1.7 + i);
       });
-      // 两只手探向手机，指尖同时碰到
-      const reach = spring(b, 59.35, 0.8, 4.2), knock = hit(b, 60, 0.25) * 0.35;
-      handUp.position.set(w2.off.x + (1 - reach) * 7 + knock * 0.4, w2.off.y + (1 - reach) * 6 + knock * 0.4, 0.9);
-      handDown.position.set(w2.off.x - (1 - reach) * 7 - knock * 0.4, w2.off.y - (1 - reach) * 6 - knock * 0.4, 0.9);
+      // 两只手探向手机，指尖同时碰到；手机落下时各自沿来路收回
+      const reach = spring(b, 59.35, 0.8, 4.2), knock = hit(b, 60, 0.25) * 0.35, away = at(b, TURN[3], 0.55, ease.in);
+      handUp.position.set(w2.off.x + (1 - reach) * 7 + knock * 0.4 + away * 14, w2.off.y + (1 - reach) * 6 + knock * 0.4 + away * 27, 0.9);
+      handDown.position.set(w2.off.x - (1 - reach) * 7 - knock * 0.4 - away * 12, w2.off.y - (1 - reach) * 6 - knock * 0.4, 0.9);
       // 红布被一把抽走，掀向镜头
       const yank = at(b, 63.05, 1.03, ease.in);
       tableTop.position.set(w3s.off.x, w3s.off.y + yank * 9, yank * 13);
@@ -158,11 +178,9 @@ export const snug: SceneDef = {
         }),
       );
 
-      // 触点：按亮门里的手机，拨一下画面，之后每次落在屏上换一幅天地
-      const presses = [50, 52.6, 53.6, ...TURN], pr = Math.max(...presses.map((t) => pressAt(b, t))), last = presses.filter((t) => b >= t).pop() ?? 40;
-      const swipe = (t: number) => (b > t && b < t + 0.6 ? ease.soft((b - t) / 0.6) * 2.4 : b >= t + 0.6 && b < t + 1 ? 2.4 * (1 - ease.soft((b - t - 0.6) / 0.4)) : 0);
-      const inn = at(b, 48.9, 0.95, ease.soft), away = at(b, 62.2, 0.7, ease.in);
-      dab.set(gate.x + mix(8, 0.35, inn) + away * 10, gate.y + mix(-7, -0.6, inn) + swipe(52.6) + swipe(53.6) - away * 5, 1.6 + (1 - pr) * 0.9, { press: pr, since: b - last, size: b > 54.4 ? mix(1, 0.8, at(b, 54.4, 0.5)) : 1, show: at(b, 48.9, 0.3) * (1 - away) });
+      // 蝴蝶：落在门里的手机上，扬两下把网页往上拨，之后每落一次换一幅天地
+      const presses = [50, ...TURN], last = presses.filter((t) => b >= t).pop() ?? 40;
+      fly.fly(b, path, { press: Math.max(...presses.map((t) => pressAt(b, t))), since: b - last, turn: n % 2 === 1 ? -0.35 : 0.35, pitch: -0.2 });
 
       petals.at(b, (i, t, o) => {
         const c = i % 4, on = [50, TURN[1], TURN[2], 63.05][c], v = t - on;

@@ -13,9 +13,11 @@ export const FRAME = { w: 11.2, h: 4.75 };
 
 export type Lids = THREE.Group & { set: (open: number, b: number, o?: { x?: number; y?: number; w?: number; h?: number; tilt?: number; /** 沿缝传开的水波：[起点 x, 起拍, 高度] */ waves?: readonly (readonly [number, number, number])[] }) => void };
 
+/** 合着时眼缝在 x 处的高低 */
+export const seam = (x: number, b: number) => 0.85 * Math.sin(x * 0.17 + 0.5 + b * 0.02) + 0.22 * Math.sin(x * 0.46 + 1.3);
+
 export const makeLids = (s: Stage, o: { half?: number; reach?: number; /** 上眼皮的薄厚两色，垫字时用深一些的 */ red?: readonly [string, string] } = {}): Lids => {
   const half = o.half ?? 17, reach = o.reach ?? 15, g = new THREE.Group() as Lids;
-  const seam = (x: number, b: number) => 0.85 * Math.sin(x * 0.17 + 0.5 + b * 0.02) + 0.22 * Math.sin(x * 0.46 + 1.3);
 
   const side = (dir: 1 | -1) => {
     const n = (NX + 1) * (NY + 1), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx: number[] = [], geo = new THREE.BufferGeometry();

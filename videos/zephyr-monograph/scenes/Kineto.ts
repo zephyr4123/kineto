@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { art, cell, layer, spot } from "../components/art";
 import { makeCamera } from "../components/camera";
 import { rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { type Flight, makeButterfly, pressAt, route, WINGS } from "../components/butterfly";
 import { flakes } from "../components/flakes";
 import { nameplate, tag, word } from "../components/letters";
 import { makeLids } from "../components/lids";
@@ -12,11 +12,11 @@ import { CUTS, FILM } from "../data/art";
 import { FILMS } from "../data/films";
 import { at, B, C, clamp01, ease, hit, mix, spring, track } from "../theme";
 
-// 第 32–48 拍：眼皮睁开，触点碰在相握的手上，石像沿着笔触活过来，胶片各格依次亮起影片。
-// 第 36 拍触点抓住胶片一拉，胶片出画，镜头沿着它飞过十二支影片；末格里大炮一响，小角色冲出画格，拖着彩虹扑满画面。
+// 第 32–48 拍：眼皮睁开，蝴蝶落在相握的手上，石像沿着笔触活过来，胶片各格依次亮起影片。
+// 第 36 拍蝴蝶衔住胶片一拉，胶片出画，镜头沿着它飞过十二支影片；末格里大炮一响，小角色冲出画格，拖着彩虹扑满画面。
 
 const FULL = 17.4, WIDE = FULL * 1.5, PITCH = 6.3, HIGH = 4.9, START = WIDE / 2 - 2.6;
-const HAND = [0.372, 0.352] as const, BIG = [0.83, 0.68] as const;
+const HAND = [0.318, 0.352] as const, BIG = [0.83, 0.68] as const;
 const WORDS = [["统一入口", 2.9], ["素材溯源", 5.6], ["渲染留档", 8.3], ["存储可换", 11]] as const;
 /** 大炮在末格里开火的那一拍 */
 const FIRE = 46.1;
@@ -25,7 +25,7 @@ export const kineto: SceneDef = {
   id: "kineto",
   from: B.kineto,
   to: B.snug,
-  images: ["groundH", "groundN", "artKinetoA", "artKinetoB", "artKinetoMap", "cutPygA", "cutPygB", "cutRobot"],
+  images: ["groundH", "groundN", "artKinetoA", "artKinetoB", "artKinetoMap", "cutPygA", "cutPygB", "cutRobot", ...WINGS],
   clips: [
     { key: "vAll", from: 33, to: 48, start: 0.2, rate: 0.5, hold: 1.2 },
     { key: "vShot", from: 45, to: 48, hold: 5 },
@@ -69,8 +69,8 @@ export const kineto: SceneDef = {
     cubes.castShadow = cubes.receiveShadow = true;
     cubes.frustumCulled = false;
     scene.add(cubes);
-    const sparks = flakes(s, 200, [C.red, C.cream, "#FFC27A", C.blue, "#FF9A5C"], 0.2), dab = makeDab(s, 0.46), lids = makeLids(s, { half: 14, reach: 12 });
-    scene.add(sparks, dab, lids);
+    const sparks = flakes(s, 200, [C.red, C.cream, "#FFC27A", C.blue, "#FF9A5C"], 0.2), wings = makeButterfly(s), lids = makeLids(s, { half: 14, reach: 12 });
+    scene.add(sparks, wings, lids);
 
     const hand = spot({ size: [2304, 1536] }, FULL, ...HAND), big = spot({ size: [2304, 1536] }, FULL, ...BIG);
     /** 胶片中线：从画的右缘出来，起伏着往右 */
@@ -80,6 +80,16 @@ export const kineto: SceneDef = {
     };
     const p = new THREE.Vector3(), q = new THREE.Vector3();
     const lastX = START + 12.5 * PITCH;
+    /** 胶片拉出来多少（0–1），末端就是蝴蝶衔着的地方 */
+    const pulled = (b: number) => at(b, 36.1, 1.7, ease.inOut);
+    const come = route([[32, hand.x + 6.5, hand.y + 3.2, 4.6], [33, hand.x + 0.15, hand.y + 0.5, 0.75, 1.15], [36, big.x + 2.2, big.y, 0.5, 0.1]]), back2 = route([[44, lastX + 9.5, 6, 6], [45.3, lastX + 1.75, -1.15, 1.35, 0.8], [47.3, lastX + 12, 9, 7]]), tip = new THREE.Vector3();
+    const trip: Flight = (b) => {
+      if (b < 36.1) return come(b);
+      if (b > 41) return back2(b);
+      line(b)(clamp01((pulled(b) * 4.2 - 0.12) / 13), tip);
+      const up = at(b, 37.45, 1.5, ease.in);
+      return [tip.x + up * 5, tip.y + up * 11, tip.z + 0.55 + up * 5];
+    };
 
     return (b, out) => {
       const cut = wall.u.uCut.value as THREE.Vector4[];
@@ -96,8 +106,8 @@ export const kineto: SceneDef = {
       });
       pair.position.x = -0.02;
 
-      // 胶片：第 36 拍被抓住，随触点往外拉
-      const pull = at(b, 36.1, 1.7, ease.inOut), c = line(b);
+      // 胶片：第 36 拍被衔住，随蝴蝶往外拉
+      const pull = pulled(b), c = line(b);
       strip.mesh.visible = b > 36.05;
       strip.u.uGrow.value = b < 37.7 ? pull * 4.2 : 4.2 + at(b, 37.6, 2.4, ease.line) * 10;
       strip.shape(c, (u) => 0.1 * Math.sin(u * 24 - b * 0.8) * clamp01(u * 9) * (1 - clamp01((u - 0.84) / 0.08)));
@@ -167,19 +177,9 @@ export const kineto: SceneDef = {
         return true;
       });
 
-      // 触点：碰手；抓住胶片往外拉；最后按响大炮那一格
-      const drop = at(b, 32.3, 0.66, ease.in), hop = at(b, 34.6, 1.25, ease.soft), press = Math.max(pressAt(b, 33), pressAt(b, 45.3));
-      const hold = b > 35.9 && b < 37.7 ? 1 : 0;
-      c(clamp01((pull * 4.2 - 0.12) / 13), q);
-      let x = mix(hand.x, big.x + 2.2, hop), y = mix(hand.y, big.y, hop) + Math.sin(hop * Math.PI) * 2.6, z = 0.7 + (1 - drop) * 3.4;
-      if (b > 36.1) [x, y, z] = [q.x, q.y, q.z + 0.55];
-      let show = at(b, 32.3, 0.3) * (1 - at(b, 37.7, 0.4));
-      if (b > 44) {
-        const k = at(b, 44.2, 1, ease.soft);
-        [x, y, z] = [mix(lastX + 9, lastX + 0.2, k), mix(-6, -0.4, k), 1.1 + (1 - k) * 3];
-        show = at(b, 44.2, 0.3) * (1 - at(b, 45.8, 0.3));
-      }
-      dab.set(x, y, z, { press: Math.max(press, hold * 0.6 * at(b, 35.9, 0.2)), since: b < 40 ? (b < 35.95 ? b - 33 : b - 36) : b - 45.3, show, lean: [0.5 * hold * pull, 0] });
+      // 蝴蝶：落在手上；衔住胶片往外拉；最后落在大炮那一格，炮一响就惊飞
+      const near = at(b, 33.4, 1.5, ease.inOut);
+      wings.fly(b, trip, { press: Math.max(pressAt(b, 33), pressAt(b, 36) * 0.6, pressAt(b, 45.3)), since: b < 40 ? (b < 35.95 ? b - 33 : b - 36) : b - 45.3, size: b < 41 ? mix(0.56, 1.25, near) : 0.8, show: b < 39 || b > 44 ? 1 : 0, turn: b < 35 ? -0.35 : 0.3, pitch: -0.35 });
 
       // 镜头：贴着手 → 退开看全 → 追着胶片 → 冲向末格
       const wide = at(b, 33.15, 2.2, ease.inOut), go = at(b, 36.4, 1.5, ease.inOut), u = clamp01(ride / 13);

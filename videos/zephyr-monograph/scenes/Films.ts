@@ -3,7 +3,7 @@ import { art, type ArtMesh, cell, layer } from "../components/art";
 import { makeCamera } from "../components/camera";
 import { panel } from "../components/cards";
 import { type Asset, rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { type Flight, makeButterfly, pressAt, WINGS } from "../components/butterfly";
 import { flakes } from "../components/flakes";
 import { tag } from "../components/letters";
 import { lights, paint } from "../components/paint";
@@ -11,7 +11,7 @@ import { CUTS, PAINTINGS, type Quad } from "../data/art";
 import { FILMS } from "../data/films";
 import { at, B, C, clamp01, ease, hits, mix, spring } from "../theme";
 
-// 第 112–128 拍：十六支影片的首图围成一圈，镜头站在正中，一拍转到一幅。触点一碰，画里的主角跨出画框，影片在身后放起来。
+// 第 112–128 拍：十六支影片的首图围成一圈，镜头站在正中，一拍转到一幅。蝴蝶一落，画里的主角跨出画框，影片在身后放起来。
 // 最后四支加快；随后镜头升到圈外，十六支同时在放，再一头扎进圈底的天空。
 
 type Hero = keyof typeof CUTS;
@@ -34,6 +34,12 @@ const LIVE: readonly { film: Asset; heroes: readonly Hero[]; tall?: boolean }[] 
   { film: "vDyzB", heroes: ["cutRiderB"] },
   { film: "vByrB", heroes: [] },
 ];
+/** 画里的屏幕是手机、平板或电脑的，放同样形状的真实录像；没写的放这支影片自己 */
+const REAL: Partial<Record<Asset, readonly Asset[]>> = {
+  coverPromo: ["vPhone"], coverDemo: ["vDesk", "vMac", "vPhone"], coverSunlogin: ["vPhSun"], coverAsk: ["vPhAsk"], coverTodesk: ["vPhTo", "vTabTo"],
+  cutHandPhone: ["vPhone"], cutMonitor: ["vDesk"], cutSunflowers: ["vPhSun"], cutPhone: ["vPhAsk"], cutPhoneT: ["vPhTo"], cutTablet: ["vTabTo"],
+};
+const SCREENS = [...new Set(Object.values(REAL).flat())];
 /** 转到第 n 幅的拍 */
 const TURN = LIVE.map((_, i) => (i < 12 ? 112 + i : 124 + (i - 12) * 0.5));
 const OUT = 126, STEP = (Math.PI * 2) / LIVE.length, FAR = 19.5, NEAR = 12.6;
@@ -42,8 +48,8 @@ export const films: SceneDef = {
   id: "films",
   from: B.films,
   to: B.crowd,
-  images: ["groundH", "groundN", "horsesPlate", ...FILMS.map((f) => f.covers[f.covers.length - 1]), ...new Set(LIVE.flatMap((l) => l.heroes))],
-  clips: [{ key: "vAll", from: 110, to: 128, start: 0, rate: 0.45 }, ...LIVE.map((l, i) => ({ key: l.film, from: TURN[i] - 0.1, to: Math.min(OUT, TURN[i] + 2.1), start: 0.4, hold: 1.2 }))],
+  images: ["groundH", "groundN", "horsesPlate", ...FILMS.map((f) => f.covers[f.covers.length - 1]), ...new Set(LIVE.flatMap((l) => l.heroes)), ...WINGS],
+  clips: [...SCREENS.map((key) => ({ key, from: 110, to: 128, start: key === "vPhTo" ? 0.45 : key === "vPhAsk" ? 0.8 : 0, rate: key === "vPhTo" ? 0.05 : key === "vPhone" ? 0.6 : 0.3 })), { key: "vAll", from: 110, to: 128, start: 0, rate: 0.45 }, ...LIVE.map((l, i) => ({ key: l.film, from: TURN[i] - 0.1, to: Math.min(OUT, TURN[i] + 2.1), start: 0.4, hold: 1.2 }))],
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30), all = s.clip("vAll").texture;
     const { key } = lights(scene, { span: 14, key: 2.35, fill: 1.6 });
@@ -76,11 +82,12 @@ export const films: SceneDef = {
 
     const stands = LIVE.map((l, i) => {
       const f = FILMS[i], key2 = f.covers[f.covers.length - 1], meta = (PAINTINGS as Partial<Record<Asset, { panes?: readonly Quad[] }>>)[key2], h = l.tall ? 6.3 : 5, w = l.tall ? h / 1.5 : h * 1.5;
-      const g = new THREE.Group(), painting = art(s, s.tex(key2), h, { panes: meta?.panes?.map((quad) => ({ quad, map: all, window: cell(i) })), rag: 0.12, relief: 1.4, lit: 0.42 });
+      const fill = (key: Asset, panes?: readonly Quad[]) => panes?.map((quad, j) => (REAL[key] ? { quad, map: s.clip(REAL[key][j]).texture } : { quad, map: all, window: cell(i) }));
+      const g = new THREE.Group(), painting = art(s, s.tex(key2), h, { panes: fill(key2, meta?.panes), rag: 0.12, relief: 1.4, lit: 0.42 });
       const pw = l.tall ? 3.24 : 7.5, ph = l.tall ? 5.76 : pw * 0.5625, film = panel(s, s.clip(l.film).texture, pw, ph, { rag: 0.1, lit: 0.12 });
       film.position.set(l.tall ? 3.85 : 0, l.tall ? 0 : 0.1, 0.5);
       const heroes = l.heroes.map((k) => {
-        const c = CUTS[k] as (typeof CUTS)[Hero] & { panes?: readonly Quad[] }, m = layer(s, s.tex(k), h, { meta: c, panes: c.panes?.map((quad) => ({ quad, map: all, window: cell(i) })), relief: 1.4, sway: 0.004 });
+        const c = CUTS[k] as (typeof CUTS)[Hero] & { panes?: readonly Quad[] }, m = layer(s, s.tex(k), h, { meta: c, panes: fill(k, c.panes), relief: 1.4, sway: 0.004 });
         g.add(m);
         return m as ArtMesh;
       });
@@ -92,8 +99,11 @@ export const films: SceneDef = {
       scene.add(g);
       return { g, film, heroes, label, l, w, h, own: s.clip(l.film).texture };
     });
-    const chips = flakes(s, 240, [C.cream, "#FFC27A", "#F78A3E", C.red, C.blue, "#F6A9BF"], 0.13), dab = makeDab(s, 0.36);
-    scene.add(chips, dab);
+    const chips = flakes(s, 240, [C.cream, "#FFC27A", "#F78A3E", C.red, C.blue, "#F6A9BF"], 0.13), fly = makeButterfly(s, 0.66), ring = new THREE.Group();
+    ring.add(fly);
+    scene.add(chips, ring);
+    /** 落在第 k 幅的哪里：左右两沿轮换，不挡影片正中，也不压左下的片名牌 */
+    const aim = (k: number): [number, number] => [(k % 2 ? 1 : -1) * (2.62 + 0.25 * rnd(k, 5)), 0.05 + 0.75 * rnd(k, 6)];
 
     return (b, out) => {
       // 转到第几幅：落在拍上
@@ -125,16 +135,22 @@ export const films: SceneDef = {
         st.label.set(b, t - 0.75 * len, Math.min(OUT - 0.1, end + 0.3));
       });
 
-      // 触点：一拍一碰
-      const n = Math.max(0, i), since = b - TURN[n], pr = Math.max(pressAt(b, TURN[n]), n + 1 < TURN.length ? pressAt(b, TURN[n + 1]) : 0);
-      const aim = (k: number): [number, number] => [(rnd(k, 5) - 0.5) * 4.4, (rnd(k, 6) - 0.5) * 1.4 - 0.7], [ax, ay] = aim(n), [bx, by] = aim(n + 1), move = turn - i, ang = Math.max(0, turn) * STEP, reach = NEAR - 2.2 - 0.6 * (1 - pr), px = mix(ax, bx, move);
-      dab.set(Math.sin(ang) * reach + Math.cos(ang) * px, mix(ay, by, move) + 0.9 * Math.sin(move * Math.PI), -Math.cos(ang) * reach + Math.sin(ang) * px, { press: pr, since, show: at(b, 111.6, 0.3) * (1 - at(b, OUT, 0.35)) });
-      dab.rotation.y = -ang;
+      // 蝴蝶：随镜头转，一拍落一幅；画面在它身后滑过，它自己就得一直扇
+      const n = Math.max(0, i), step = (t: number) => {
+        const j = Math.max(0, TURN.filter((x) => t >= x).length - 1), end = TURN[j + 1] ?? OUT + 0.6, m = clamp01((t - TURN[j] - 0.3 * (end - TURN[j])) / (0.7 * (end - TURN[j])));
+        return { j, m };
+      };
+      const path: Flight = (t) => {
+        const { j, m } = step(t), [ax, ay] = aim(j), [bx, by] = j + 1 < TURN.length ? aim(j + 1) : [7, 6], e = ease.soft(m), w = Math.sin(m * Math.PI);
+        return [mix(ax, bx, e), mix(ay, by, e) + 1.5 * w, -(NEAR - 2.3) + 0.9 * w];
+      };
+      ring.rotation.y = -Math.max(0, turn) * STEP;
+      fly.fly(b, path, { press: Math.max(pressAt(b, TURN[n]), n + 1 < TURN.length ? pressAt(b, TURN[n + 1]) : 0), since: b < OUT ? b - TURN[n] : 9, rush: Math.sin(step(b).m * Math.PI) ** 0.7, show: at(b, 111.3, 0.4) * (1 - at(b, OUT + 0.3, 0.3)), turn: n % 2 ? 0.35 : -0.35 });
 
       chips.at(b, (k, time, o) => {
         const w = Math.floor(k / 15), v = time - TURN[w];
         if (v < 0 || v > 1.3) return false;
-        const a = w * STEP, dir = rnd(k, 7) * Math.PI * 2, sp = 2.5 + 5 * rnd(k, 8), q = (1 - Math.exp(-v * 2)) / 2, x = aim(w)[0] + Math.cos(dir) * sp * q * 2, y = aim(w)[1] + Math.sin(dir) * sp * q * 1.5 - v * v * 1.4, r = NEAR - 1.8 - 5 * rnd(k, 9) * q;
+        const a = w * STEP, dir = rnd(k, 7) * Math.PI * 2, sp = 2.5 + 5 * rnd(k, 8), q = (1 - Math.exp(-v * 2)) / 2, x = aim(w)[0] + Math.cos(dir) * (0.6 + sp * q * 2), y = aim(w)[1] + Math.sin(dir) * (0.6 + sp * q * 1.5) - v * v * 1.4, r = NEAR - 1.8 - 5 * rnd(k, 9) * q;
         o.position.set(Math.sin(a) * r + Math.cos(a) * x, y, -Math.cos(a) * r + Math.sin(a) * x);
         o.rotation.set(v * 6, v * 5 * rnd(k, 10), dir);
         o.scale.multiplyScalar(1 - v / 1.4);

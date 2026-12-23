@@ -1,24 +1,24 @@
 import * as THREE from "three";
 import { makeCamera } from "../components/camera";
 import { rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
-import { eyeball, saccade } from "../components/eyeball";
+import { makeButterfly, pressAt, route, WINGS } from "../components/butterfly";
+import { eyeball } from "../components/eyeball";
 import { flakes } from "../components/flakes";
-import { FRAME, makeLids } from "../components/lids";
+import { FRAME, makeLids, seam } from "../components/lids";
 import { lights } from "../components/paint";
-import { at, B, clamp01, ease, hit, mix, spring, track } from "../theme";
+import { at, B, clamp01, ease, hit, hits, mix, spring, track } from "../theme";
 
-// 第 0–16 拍：朱红与水蓝两片眼皮合着，睁开是一只冰蓝的眼。瞳孔跳出来成了触点，落一下，冰变熔岩；
-// 随后每半拍虹膜里映出一支影片，正好十六支；触点落回瞳孔，镜头钻进去，里面是天马的天空。
+// 第 0–16 拍：朱红与水蓝两片眼皮合着，一只蝴蝶停在缝上，翅膀一扇，缝上走一道水波。它一起飞，眼睛就睁开，目光跟着它走。
+// 它在眼前每扇一下，冰变熔岩、熔岩变冰；每半拍虹膜里映出一支影片，正好十六支。最后它飞进瞳孔深处，镜头跟进去，里面是天马的天空。
 
-/** 触点每次落在虹膜上的位置（以虹膜半径计），落下即换一次冰与熔 */
+/** 蝴蝶每次扇翅时在虹膜前的位置（以虹膜半径计），冰与熔从那里交换。它始终飞在眼前，不碰到眼睛 */
 const TAPS = [[7, 0.1, -0.42], [8, -0.5, 0.1], [10, 0.52, 0.18], [12, -0.3, -0.5], [14, 0.4, -0.36]] as const;
 
 export const eye: SceneDef = {
   id: "eye",
   from: B.eye,
   to: B.title,
-  images: ["groundH", "groundN", "coverByrA", "coverByrB"],
+  images: ["groundH", "groundN", "coverByrA", "coverByrB", ...WINGS],
   clips: [{ key: "vAll", from: 7.9, to: 16, start: 0.4, rate: 0.9 }],
   peeks: { id: "title", from: 14.6 },
   build: (s) => {
@@ -30,48 +30,42 @@ export const eye: SceneDef = {
     const u = ball.u, R = ball.iris;
     const lids = makeLids(s, { half: 19, reach: 16 });
     scene.add(lids);
-    const dab = makeDab(s, 1, { thin: "#2A0616", thick: "#5E1132" });
-    scene.add(dab);
+    const fly = makeButterfly(s, 1.5), path = route([
+      [0, 0, seam(0, 0) - 0.1, 1.75, 2.72],
+      [4, 5.6, 3.1, 3.2],
+      [5.4, -1.6, 2.9, 3.4],
+      ...TAPS.map(([t, x, y]) => [t, x * R, y * R, 2.3] as const),
+      [15.2, 0, 0, 0.7, 0],
+    ]);
+    scene.add(fly);
     const chips = flakes(s, 220, ["#CFEBF7", "#8CC9E4", "#FFFFFF", "#F2644A", "#FF9A5C"], 0.15);
     scene.add(chips);
 
     return (b, out) => {
       const door = at(b, 15.02, 1.02, ease.in);
       if (b > 14.6) u.uNext.value = s.peek("title", b);
-      // 眼皮：缝上先走两道水波，漏出一线风景，第 5 拍节奏进来时全睁；睁开后停在画里的睫毛以内
+      // 眼皮：蝴蝶扇两下，缝上走两道水波；它起飞时漏出一线风景，第 5 拍节奏进来时全睁；睁开后停在画里的睫毛以内
       const open = track(b, [[2.6, 0], [3.4, 0.16, ease.out], [4.45, 0.13], [5.02, 1, ease.inOut], [15.1, 1], [15.9, 2.6, ease.in]]);
-      lids.set(open, b, { ...FRAME, tilt: 0.035 * Math.sin(b * 0.4), waves: [[-3, 1, 0.55], [3, 2, 0.75]] });
+      lids.set(open, b, { ...FRAME, tilt: 0.035 * Math.sin(b * 0.4), waves: [[0, 1, 0.55], [0, 2, 0.75]] });
       lids.position.z = -0.35;
 
-      // 眼珠：每拍扫一下；触点落处发生冷热交换
-      const half = Math.min(15, Math.floor((b - 8) * 2)), gaze = saccade(b, 8, 0.5), calm = 1 - at(b, 14.9, 0.5, ease.inOut), glance = 0.16 * (at(b, 5.5, 0.14) - at(b, 6.05, 0.14));
-      u.uGaze.value.set((gaze[0] + glance) * calm, gaze[1] * calm);
+      // 目光慢半步跟着蝴蝶；它扇翅的地方冷热交换
+      const half = Math.min(15, Math.floor((b - 8) * 2)), seen = path(b - 0.12), calm = at(b, 4.9, 0.5) * (1 - at(b, 14.7, 0.5, ease.inOut));
+      u.uGaze.value.set((seen[0] / R) * 0.2 * calm, (seen[1] / R) * 0.15 * calm);
       const past = TAPS.filter(([t]) => t <= b), last = past[past.length - 1];
       if (last) ball.heat((past.length - 1) % 2, last[1], last[2], at(b, last[0], 1.7, ease.soft) * 4.6, 1 - at(b, last[0] + 0.9, 0.8));
       else ball.heat(0, 0, 0, -1, 0);
       if (half >= 0) ball.film(half, at(b, 8 + half / 2, 0.3, ease.out) * 1.5, clamp01((b - 8) / 0.2) * (1 - at(b, 15.75, 0.25)));
       else ball.film(0, 0, 0);
 
-      // 瞳孔：眼睛全睁后才长出来，缝里只见风景；跳走后收拢成一点；最后张开成门
-      const leave = at(b, 6, 0.3, ease.out), home = at(b, 14.62, 0.42, ease.in);
-      u.uPupil.value = b < 6 ? Math.max(0.012, 0.224 * spring(b, 5, 1.1, 5)) : Math.max(0.012, mix(0.224, 0.03, leave) + home * 0.2 + door * 3.4);
+      // 瞳孔：眼睛全睁后才长出来，缝里只见风景；影片亮起时收小，每次扇翅跟着一缩；最后张开成门
+      const home = at(b, 14.5, 0.55, ease.inOut);
+      u.uPupil.value = Math.max(0.012, mix(0.224, 0.07, at(b, 6.8, 0.9, ease.inOut)) * spring(b, 5, 1.1, 5) + 0.03 * hits(b, TAPS.map(([t]) => t), 0.25) + home * 0.2 + door * 3.4);
       u.uDoor.value = b > 15.02 ? 1 : 0;
 
-      // 触点：从瞳孔里跳出来，逐处落下，最后回到瞳孔
-      const stops = [[6, 0, 0], ...TAPS, [15, 0, 0]] as const;
-      let x = 0, y = 0, z = 0.1, press = 0, since = 9;
-      for (let i = 0; i < stops.length - 1; i++) {
-        const [t0, x0, y0] = stops[i], [t1, x1, y1] = stops[i + 1];
-        if (b < t0) break;
-        const t = clamp01((b - t0) / (t1 - t0)), e = ease.soft(clamp01((t - 0.12) / 0.8));
-        x = mix(x0, x1, e) * R;
-        y = mix(y0, y1, e) * R;
-        z = 0.1 + Math.sin(Math.PI * clamp01(t)) ** 0.8 * (i === 0 ? 4.4 : 2.6);
-        press = Math.max(pressAt(b, t1), i > 0 ? pressAt(b, t0) : 0);
-        since = i > 0 ? b - t0 : 9;
-      }
-      const size = 0.224 * R * (b < 6 ? 0 : 1) * mix(0.96, 0.62, at(b, 6.3, 0.7)) * (1 + 0.45 * home) * (1 + 0.25 * Math.sin(Math.min(1, spring(b, 6, 1.4, 4)) * Math.PI));
-      dab.set(x, y, z, { press, since, size, show: 1 - at(b, 15, 0.08), lean: [0.35 * Math.sin(b * 1.3), -0.2] });
+      // 蝴蝶：停在缝上扇两下，起飞，在眼前一路飞过，末了越飞越远，没入瞳孔
+      const deep = at(b, 14.3, 1.05, ease.in);
+      fly.fly(b, path, { press: Math.max(...[1, 2, ...TAPS.map(([t]) => t)].map((t) => pressAt(b, t))), size: mix(1, 0.08, deep), show: 1 - at(b, 15.25, 0.12), turn: 0.24 });
 
       // 冰屑与火星：每次落下溅起一把
       chips.at(b, (i, t, o) => {

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { art, layer, spot } from "../components/art";
 import { makeCamera } from "../components/camera";
 import { lin, rnd, type SceneDef } from "../components/core";
-import { makeDab, pressAt } from "../components/dab";
+import { makeButterfly, pressAt, route, WINGS } from "../components/butterfly";
 import { nameplate, tag, word } from "../components/letters";
 import { lights, paint, swatch } from "../components/paint";
 import { ribbon } from "../components/ribbon";
@@ -10,7 +10,7 @@ import { CUTS } from "../data/art";
 import { at, B, C, clamp01, ease, hits, KICKS, mix, spring, track } from "../theme";
 
 // 第 64–80 拍（退段）：她朝海上开口，每一声是一片写着字的碎布；说到橘色，云就橘了，改口说玫瑰色，云跟着变。
-// 触点弹走口头禅与说错的词，剩下三片首尾相接成一句，流进电脑；三只鹦鹉随即各衔出一条外文长幅。
+// 蝴蝶掠过，把口头禅与说错的词扇走，剩下三片首尾相接成一句，流进电脑；三只鹦鹉随即各衔出一条外文长幅。
 
 const FULL = 20, SHIFT = [-3.5, -2.9] as const, S = 0.98;
 /** [文字, 开口的拍, 停在哪里 x、y, 倾斜, 去处]：去处为数字的是整句里的第几段，否则为被弹走的拍 */
@@ -37,7 +37,7 @@ export const speakmore: SceneDef = {
   id: "speakmore",
   from: B.speakmore,
   to: B.vidoc,
-  images: ["groundH", "groundN", "artDusk", "cutHer", "cutParrots"],
+  images: ["groundH", "groundN", "artDusk", "cutHer", "cutParrots", ...WINGS],
   clips: [],
   build: (s) => {
     const scene = new THREE.Scene(), cam = makeCamera(30);
@@ -114,12 +114,14 @@ export const speakmore: SceneDef = {
       scene.add(bare);
       return bare;
     });
-    const plate = nameplate(s, "Speakmore", "语音输入 · 语音翻译 · 划词翻译", { size: 2.9, note: 0.82 }), offline = tag(s, "离线识别", 0.95), foreign = tag(s, "中文口述 外文写入", 0.95), dab = makeDab(s, 0.44);
-    scene.add(plate, offline, foreign, dab);
+    const plate = nameplate(s, "Speakmore", "语音输入 · 语音翻译 · 划词翻译", { size: 2.9, note: 0.82 }), offline = tag(s, "离线识别", 0.95), foreign = tag(s, "中文口述 外文写入", 0.95), fly = makeButterfly(s, 1.02);
+    scene.add(plate, offline, foreign, fly);
 
     const pour = new THREE.CatmullRomCurve3([[-9.4, 4.2, 1.2], [-5, 4.7, 1.6], [0, 4.2, 1.8], [4.5, 4.7, 1.6], [8.8, 4.2, 1.6], [10.8, 1.4, 1.6], [9.2, -2.4, 1.6], [5.6, -3.9, 1.1], [3.8, -4.4, 0.4]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
     pour.arcLengthDivisions = 400;
     const run = pour.getLength(), CLOTH = 0.84, lead = 9.4 + 1.05 - (total * CLOTH) / 2;
+    // 从右上飞进来，扫过三个口头禅，折返拨掉说错的词，再点一下把句子缝上
+    const path = route([[69.9, 14, 8, 6], [70.62, -1.6, 4.4, 3.4], [70.95, 0.6, 3.7, 3], [71.21, 6, 3.6, 3], [71.42, 7.8, 2.4, 3], [71.62, 6.6, 0.4, 3], [SEW, 3.3, 0.5, 2.7, 0.35], [73.7, 13, 7, 8]]);
     const p = new THREE.Vector3(), q = new THREE.Vector3(), e = new THREE.Euler(), m = new THREE.Quaternion(), beak = new THREE.Vector3();
 
     return (b, out) => {
@@ -219,10 +221,7 @@ export const speakmore: SceneDef = {
         );
       });
 
-      // 触点：扫过口头禅，拨掉说错的词，再点一下把句子缝上
-      const px = track(b, [[70.4, 11], [70.85, 0, ease.soft], [71.3, 7.4, ease.line], [71.48, 7.2], [71.72, 6.2, ease.soft], [72.05, 3.2, ease.soft], [72.4, 3.2], [73.1, 13, ease.in]]), py = track(b, [[70.4, 6.5], [70.85, 3.7, ease.soft], [71.3, 3.7, ease.line], [71.48, 2.1], [71.72, 0.1, ease.soft], [72.05, 0.5, ease.soft], [72.4, 0.2], [73.1, -4, ease.in]]);
-      const pr = Math.max(...[70.95, 71.08, 71.21, 71.5, 71.62, SEW].map((t) => pressAt(b, t)));
-      dab.set(px, py, 3 + (1 - pr) * 0.5, { press: pr * (b > SEW - 0.3 ? 1 : 0.45), since: b > SEW ? b - SEW : b > 71.5 ? b - 71.5 : b - 70.95, show: at(b, 70.4, 0.25) * (1 - at(b, 73, 0.2)) });
+      fly.fly(b, path, { press: pressAt(b, SEW), since: b - SEW, show: b > 69.9 && b < 73.8 ? 1 : 0, turn: 0.3, pitch: -0.2 });
 
       // 镜头：从红裙退开 → 听她说 → 看句子落进电脑 → 随长幅抬头 → 翻身扎进云里
       const back = at(b, 64, 1.7, ease.out), listen = at(b, 66.1, 1.2, ease.inOut), end = at(b, 79.1, 0.92, ease.in), kick = hits(b, KICKS.filter((k) => k < 79), 0.18);
