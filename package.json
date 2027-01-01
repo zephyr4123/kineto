@@ -43,7 +43,7 @@
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.551",
     "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/three": "0.187.0",
     "@types/web": "0.0.369",
     "eslint": "9.39.5",
